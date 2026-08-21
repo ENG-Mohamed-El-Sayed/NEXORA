@@ -1,0 +1,15 @@
+{
+  "name": "nexora",
+  "version": "1.0.0",
+  "description": "NEXORA - local-first educational platform built with Express, HTML, CSS, and JavaScript.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

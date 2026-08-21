@@ -1,0 +1,115 @@
+{
+  "accounts": {
+    "mohamed": {
+      "displayName": "MOHAMED",
+      "salt": "481f2b3f5c3f5856c8ac8949317e50aa",
+      "passwordHash": "9c2187a73b484da766a2e43821540254b10b3ed938c2aa19f7e87f4516e455e1",
+      "data": {
+        "user": {
+          "accountId": "mohamed",
+          "displayName": "MOHAMED",
+          "profile": {
+            "displayName": "MOHAMED",
+            "age": "",
+            "country": "",
+            "educationLevel": ""
+          },
+          "points": 35,
+          "badges": [
+            "Student learner",
+            "Future mapper"
+          ],
+          "streak": 1,
+          "goals": [],
+          "roadmap": [
+            "وضح نقاط قوتك وطريقة التعلم المناسبة لك",
+            "ابن الأساسيات لمسار الامن السيبرانى",
+            "أنشئ ملف إنجازات مدرسية",
+            "قارن بين الجامعات والمنح ومتطلبات القبول",
+            "راجع تقدمك شهريا وعدل خطتك"
+          ],
+          "assessments": {},
+          "accessibility": {
+            "fontScale": 1,
+            "highContrast": false,
+            "readingMode": false
+          }
+        },
+        "sis": {
+          "goals": [
+            {
+              "id": "1787328341210-8b20b84c5318c",
+              "title": "مذاكرة مادة الفزيا",
+              "dueDate": "2026-08-22",
+              "completed": true,
+              "createdAt": "2026-08-21T16:05:41.210Z"
+            }
+          ],
+          "sessions": [
+            {
+              "id": "1787328451516-99ec46d9cf7c98",
+              "day": "Saturday",
+              "subject": "فزيا",
+              "start": "19:07",
+              "end": "20:00"
+            }
+          ],
+          "tasks": [
+            {
+              "id": "1787328538787-2a50d639048448",
+              "title": "مذاكرة اول ثلاث دروس فزيا",
+              "priority": "Medium",
+              "deadline": "2026-08-21T19:08",
+              "completed": true,
+              "createdAt": "2026-08-21T16:08:58.787Z"
+            }
+          ],
+          "timerLogs": [
+            {
+              "id": "1787330077225-67312c5659059",
+              "minutes": 25,
+              "date": "2026-08-21T16:34:37.225Z"
+            }
+          ],
+          "activityDates": [
+            "2026-08-21"
+          ],
+          "unlocked": [
+            "first-session",
+            "first-pomodoro",
+            "first-goal"
+          ]
+        },
+        "hub": {
+          "groups": [],
+          "joinedGroupIds": [],
+          "posts": [],
+          "questions": [],
+          "notes": [],
+          "subjects": [],
+          "resources": [],
+          "points": 30,
+          "badges": [
+            "New Member",
+            "groupStarter",
+            "teamPlayer"
+          ],
+          "unlocked": [
+            "first-group",
+            "team-player"
+          ]
+        },
+        "inc": {
+          "fontScale": 1,
+          "highContrast": false,
+          "darkMode": true,
+          "readingMode": false,
+          "dyslexiaMode": false,
+          "colorTheme": "default"
+        }
+      },
+      "createdAt": "2026-07-30T12:26:41.271Z",
+      "updatedAt": "2026-08-21T17:18:40.400Z"
+    }
+  }
+}

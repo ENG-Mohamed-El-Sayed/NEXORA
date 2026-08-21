@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="picture/Screenshot 2026-06-24 203807.png" type="image/x-icon">
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="particles" aria-hidden="true"></div>
+  <section class="intro-screen" id="introScreen" aria-label="Welcome">
+    <div class="intro-ring" aria-hidden="true"></div>
+    <div class="intro-logo">Welcome To NEXORA</div>
+    <div class="intro-line" aria-hidden="true"></div>
+  </section>
+
+  <section class="auth-screen hidden" id="authScreen" aria-label="Student login">
+    <form class="auth-panel" id="authForm">
+      <span class="auth-kicker">Student Account</span>
+      <h1>Welcome To NEXORA</h1>
+      <p>Use the same account name and password to continue your points, progress, plans, and settings from any device.</p>
+      <label>
+        <span>Account display name</span>
+        <input name="displayName" required minlength="2" maxlength="48" autocomplete="username" placeholder="Your name on NEXORA">
+      </label>
+      <label>
+        <span>Password</span>
+        <input name="password" type="password" required minlength="4" autocomplete="current-password" placeholder="At least 4 characters">
+      </label>
+      <button class="primary-button large" type="submit">Open account</button>
+      <small id="authMessage" role="status"></small>
+    </form>
+  </section>
+
+  <header class="nav">
+    <a class="brand" href="#home" aria-label="NEXORA home">
+      <span class="brand-mark">N</span>
+      <span>NEXORA</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#platform" data-i18n="navPlatform">Platform</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+    </nav>
+    
+    <div class="nav-actions">
+      <button class="ghost-button hidden" id="logoutButton" type="button">Log out</button>
+      <button class="icon-button" id="themeToggle" title="Theme">●</button>
+      <button class="ghost-button" id="langToggle">العربية</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero reveal" id="home">
+      <div class="hero-orbit" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="hero-content">
+        <div class="logo-stage">
+          <div class="nexora-logo">NEXORA</div>
+          <div class="logo-sub" data-i18n="heroKicker">Future-ready learning for every student</div>
+        </div>
+        <h1 data-i18n="heroTitle">Map your future. Stay in school. Learn together.</h1>
+        <p data-i18n="heroText">A local-first educational platform that blends career planning, study organization, student collaboration, and accessibility tools.</p>
+        <div class="hero-actions">
+          <button class="primary-button large" id="heroStart" data-i18n="startNow">Start now</button>
+          <a class="ghost-link" href="#features" data-i18n="exploreFeatures">Explore features</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="features">
+      <div class="section-heading">
+        <p data-i18n="featuresKicker">One connected learning space</p>
+        <h2 data-i18n="featuresTitle">Four platforms inside NEXORA</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="premium-card"><span>◇</span><h3 data-i18n="futureMap">Future Map</h3><p data-i18n="futureMapDesc">Assess personality, interests, and skills to build an educational roadmap.</p></article>
+        <article class="premium-card"><span>▣</span><h3 data-i18n="staySchool">Stay In School</h3><p data-i18n="staySchoolDesc">Track goals, weekly progress, achievements, and study streaks.</p></article>
+        <article class="premium-card"><span>✦</span><h3 data-i18n="studentHub">Student Hub</h3><p data-i18n="studentHubDesc">Create local discussions, study groups, and question threads.</p></article>
+        <article class="premium-card"><span>◎</span><h3 data-i18n="inclusive">Inclusive Learning</h3><p data-i18n="inclusiveDesc">Adjust font size, contrast, and reading mode for easier study.</p></article>
+      </div>
+    </section>
+
+    <section class="app-shell hidden" id="platform">
+      <aside class="side-panel">
+        <div>
+          <p class="eyebrow" data-i18n="dashboard">Dashboard</p>
+          <h2 id="welcomeName">NEXORA</h2>
+        </div>
+        <div class="reward-box">
+          <span data-i18n="points">Points</span>
+          <strong id="pointsValue">0</strong>
+          <small id="badgeList"></small>
+        </div>
+        <button class="tab active" data-view="select" data-i18n="platforms">Platforms</button>
+        <button class="tab" data-view="future" data-i18n="futureMap">Future Map</button>
+        <button class="tab" data-view="school" data-i18n="staySchool">Stay In School</button>
+        <button class="tab" data-view="hub" data-i18n="studentHub">Student Hub</button>
+        <button class="tab" data-view="inclusive" data-i18n="inclusive">Inclusive Learning</button>
+      </aside>
+
+      <div class="workspace">
+        <section class="view active" id="view-select">
+          <div class="platform-grid">
+            <article class="platform-card" data-enter="future"><span>◇</span><h3 data-i18n="futureMap">Future Map</h3><p data-i18n="futureMapDesc"></p><button data-i18n="enter">Enter</button></article>
+            <article class="platform-card" data-enter="school"><span>▣</span><h3 data-i18n="staySchool">Stay In School</h3><p data-i18n="staySchoolDesc"></p><button data-i18n="enter">Enter</button></article>
+            <article class="platform-card" data-enter="hub"><span>✦</span><h3 data-i18n="studentHub">Student Hub</h3><p data-i18n="studentHubDesc"></p><button data-i18n="enter">Enter</button></article>
+            <article class="platform-card" data-enter="inclusive"><span>◎</span><h3 data-i18n="inclusive">Inclusive Learning</h3><p data-i18n="inclusiveDesc"></p><button data-i18n="enter">Enter</button></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-future">
+          <div class="tool-header"><h2 data-i18n="futureMap">Future Map</h2><p data-i18n="futureIntro">Create a practical path from who you are to where you want to go.</p></div>
+          <form class="tool-form" id="assessmentForm">
+            <input name="personality" data-i18n-placeholder="personalityPh" placeholder="Your personality style">
+            <input name="interests" data-i18n-placeholder="interestsPh" placeholder="Your interests">
+            <input name="skills" data-i18n-placeholder="skillsPh" placeholder="Skills you have or want">
+            <input name="career" data-i18n-placeholder="careerPh" placeholder="Career to explore">
+            <input name="university" data-i18n-placeholder="universityPh" placeholder="University or major to explore">
+            <button class="primary-button" data-i18n="buildRoadmap">Build roadmap</button>
+          </form>
+          <div class="roadmap" id="roadmapList"></div>
+        </section>
+
+        <section class="view" id="view-school">
+          <div class="tool-header stay-header">
+            <div>
+              <h2 data-i18n="staySchool">Stay In School</h2>
+              <p data-i18n="schoolIntro">Turn study plans into visible weekly progress.</p>
+            </div>
+            <div class="streak-chip"><span data-i18n="studyStreak">Study Streak</span><strong id="sisHeroStreak">0 days</strong></div>
+          </div>
+
+          <div class="sis-dashboard">
+            <article><span data-i18n="completedGoals">Completed Goals</span><strong id="sisDashGoals">0</strong></article>
+            <article><span data-i18n="todayTasks">Today's Tasks</span><strong id="sisDashTasks">0/0</strong></article>
+            <article><span data-i18n="studyHours">Study Hours</span><strong id="sisDashHours">0h</strong></article>
+            <article><span data-i18n="achievements">Achievements</span><strong id="sisDashAchievements">0</strong></article>
+          </div>
+
+          <div class="sis-section">
+            <div class="sis-section-head"><h3 data-i18n="studyGoals">Study Goals</h3></div>
+            <form class="sis-form" id="sisGoalForm">
+              <input type="hidden" name="id">
+              <input name="title" required maxlength="100" data-i18n-placeholder="studyGoalPh" placeholder="Study goal">
+              <input name="dueDate" type="date">
+              <button class="primary-button" type="submit" data-i18n="addGoal">Add Goal</button>
+              <button class="ghost-button hidden" type="button" id="sisCancelGoalEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="sis-list" id="sisGoalList"></div>
+          </div>
+
+          <div class="sis-section">
+            <div class="sis-section-head"><h3 data-i18n="weeklyPlanner">Weekly Planner</h3></div>
+            <form class="sis-form sis-session-form" id="sisSessionForm">
+              <input type="hidden" name="id">
+              <select name="day" required>
+                <option value="Saturday" data-i18n="saturday">Saturday</option><option value="Sunday" data-i18n="sunday">Sunday</option><option value="Monday" data-i18n="monday">Monday</option><option value="Tuesday" data-i18n="tuesday">Tuesday</option><option value="Wednesday" data-i18n="wednesday">Wednesday</option><option value="Thursday" data-i18n="thursday">Thursday</option><option value="Friday" data-i18n="friday">Friday</option>
+              </select>
+              <input name="subject" required maxlength="80" data-i18n-placeholder="subjectPh" placeholder="Subject">
+              <input name="start" type="time" required>
+              <input name="end" type="time" required>
+              <button class="primary-button" type="submit" data-i18n="addSession">Add Session</button>
+              <button class="ghost-button hidden" type="button" id="sisCancelSessionEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="sis-calendar" id="sisCalendar"></div>
+          </div>
+
+          <div class="sis-section">
+            <div class="sis-section-head"><h3 data-i18n="dailyTaskManager">Daily Task Manager</h3></div>
+            <form class="sis-form" id="sisTaskForm">
+              <input type="hidden" name="id">
+              <input name="title" required maxlength="100" data-i18n-placeholder="dailyTaskPh" placeholder="Daily task">
+              <select name="priority"><option value="High" data-i18n="high">High</option><option value="Medium" selected data-i18n="medium">Medium</option><option value="Low" data-i18n="low">Low</option></select>
+              <input name="deadline" type="datetime-local" required>
+              <button class="primary-button" type="submit" data-i18n="addTask">Add Task</button>
+              <button class="ghost-button hidden" type="button" id="sisCancelTaskEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="sis-list" id="sisTaskList"></div>
+          </div>
+
+          <div class="sis-two-col">
+            <div class="sis-section">
+              <div class="sis-section-head"><h3 data-i18n="studyTimer">Study Timer</h3></div>
+              <div class="sis-timer-card">
+                <div class="sis-timer-ring" id="sisTimerRing"><span id="sisTimerDisplay">25:00</span></div>
+                <strong id="sisTimerMode">Focus Session</strong>
+                <small id="sisTimerStatus">Ready</small>
+                <div class="sis-actions">
+                  <button class="primary-button" id="sisStartTimer" data-i18n="start">Start</button>
+                  <button class="ghost-button" id="sisPauseTimer" data-i18n="pause">Pause</button>
+                  <button class="ghost-button" id="sisResumeTimer" data-i18n="resume">Resume</button>
+                  <button class="ghost-button" id="sisResetTimer" data-i18n="reset">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sis-section">
+              <div class="sis-section-head"><h3 data-i18n="studyProgress">Study Progress</h3><button class="ghost-button" id="sisClearData" data-i18n="clearLocalData">Clear Local Data</button></div>
+              <div class="sis-progress-grid">
+                <article class="sis-ring-card"><div class="sis-mini-ring" id="sisWeeklyRing"><span id="sisWeeklyValue">0%</span></div><strong data-i18n="weekly">Weekly</strong></article>
+                <article class="sis-ring-card"><div class="sis-mini-ring" id="sisMonthlyRing"><span id="sisMonthlyValue">0%</span></div><strong data-i18n="monthly">Monthly</strong></article>
+              </div>
+              <div class="sis-chart-card"><h4 data-i18n="completedWork">Completed Work</h4><div class="sis-bar-chart" id="sisCompletionChart"></div></div>
+              <div class="sis-chart-card"><h4 data-i18n="studyHoursByDay">Study Hours by Day</h4><div class="sis-bar-chart" id="sisHoursChart"></div></div>
+            </div>
+          </div>
+
+          <div class="sis-section">
+            <div class="sis-section-head"><h3 data-i18n="achievements">Achievements</h3></div>
+            <div class="sis-achievements" id="sisAchievementList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-hub">
+          <div class="tool-header hub-header">
+            <div>
+              <h2 data-i18n="studentHub">Student Hub</h2>
+              <p data-i18n="hubIntro">Ask questions, post ideas, and build study momentum locally.</p>
+            </div>
+            <div class="hub-level-card">
+              <span data-i18n="communityLevel">Community Level</span>
+              <strong id="hubLevel">Level 1</strong>
+              <small id="hubBadges">New Member</small>
+            </div>
+          </div>
+
+          <div class="hub-dashboard">
+            <article><span data-i18n="groupsJoined">Groups Joined</span><strong id="hubGroupsJoined">0</strong></article>
+            <article><span data-i18n="postsCreated">Posts Created</span><strong id="hubPostsCreated">0</strong></article>
+            <article><span data-i18n="questionsAsked">Questions Asked</span><strong id="hubQuestionsAsked">0</strong></article>
+            <article><span data-i18n="answersGiven">Answers Given</span><strong id="hubAnswersGiven">0</strong></article>
+            <article><span data-i18n="communityPoints">Community Points</span><strong id="hubPoints">0</strong></article>
+          </div>
+
+          <div class="hub-section">
+            <div class="hub-section-head"><h3 data-i18n="studyGroups">Study Groups</h3></div>
+            <form class="hub-form" id="hubGroupForm">
+              <input type="hidden" name="id">
+              <input name="name" required maxlength="80" data-i18n-placeholder="groupNamePh" placeholder="Group name">
+              <input name="subject" required maxlength="60" data-i18n-placeholder="subjectPh" placeholder="Subject">
+              <input name="description" maxlength="180" data-i18n-placeholder="shortDescriptionPh" placeholder="Short description">
+              <button class="primary-button" type="submit" data-i18n="createGroup">Create Group</button>
+              <button class="ghost-button hidden" type="button" id="hubCancelGroupEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="hub-grid" id="hubGroupList"></div>
+          </div>
+
+          <div class="hub-section">
+            <div class="hub-section-head"><h3 data-i18n="discussionBoard">Discussion Board</h3></div>
+            <form class="hub-form hub-post-form" id="hubPostForm">
+              <input type="hidden" name="id">
+              <input name="title" required maxlength="100" data-i18n-placeholder="postTitlePh" placeholder="Post title">
+              <textarea name="body" required rows="3" maxlength="600" data-i18n-placeholder="postBodyPh" placeholder="Share an update, idea, or question"></textarea>
+              <button class="primary-button" type="submit" data-i18n="createPost">Create Post</button>
+              <button class="ghost-button hidden" type="button" id="hubCancelPostEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="hub-list" id="hubPostList"></div>
+          </div>
+
+          <div class="hub-section">
+            <div class="hub-section-head">
+              <h3 data-i18n="questionsAnswers">Questions & Answers</h3>
+              <input class="hub-search" id="hubQuestionSearch" data-i18n-placeholder="searchQuestionsPh" placeholder="Search questions">
+            </div>
+            <form class="hub-form hub-question-form" id="hubQuestionForm">
+              <input type="hidden" name="id">
+              <input name="title" required maxlength="120" data-i18n-placeholder="questionTitlePh" placeholder="Question title">
+              <textarea name="details" required rows="3" maxlength="700" data-i18n-placeholder="questionDetailsPh" placeholder="Explain what you need help with"></textarea>
+              <button class="primary-button" type="submit" data-i18n="askQuestion">Ask Question</button>
+              <button class="ghost-button hidden" type="button" id="hubCancelQuestionEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="hub-list" id="hubQuestionList"></div>
+          </div>
+
+          <div class="hub-two-col">
+            <div class="hub-section">
+              <div class="hub-section-head"><h3 data-i18n="notesSharing">Notes Sharing</h3></div>
+              <form class="hub-form hub-note-form" id="hubNoteForm">
+                <input type="hidden" name="id">
+                <input name="title" required maxlength="90" data-i18n-placeholder="noteTitlePh" placeholder="Note title">
+                <input name="subject" required maxlength="60" data-i18n-placeholder="resourceSubjectPh" placeholder="Your subject">
+                <textarea name="content" required rows="4" maxlength="900" data-i18n-placeholder="noteContentPh" placeholder="Write your note"></textarea>
+                <button class="primary-button" type="submit" data-i18n="createNote">Create Note</button>
+                <button class="ghost-button hidden" type="button" id="hubCancelNoteEdit" data-i18n="cancel">Cancel</button>
+              </form>
+              <div class="hub-list" id="hubNoteList"></div>
+            </div>
+
+            <div class="hub-section">
+              <div class="hub-section-head">
+                <h3 data-i18n="resourcesLibrary">Resources Library</h3>
+                <button class="ghost-button" type="button" id="hubShowSubjectForm" data-i18n="addSubject">+ Add</button>
+              </div>
+              <form class="hub-form hub-subject-form hidden" id="hubSubjectForm">
+                <input name="subject" required maxlength="60" data-i18n-placeholder="subjectPh" placeholder="Subject">
+                <button class="primary-button" type="submit" data-i18n="addSubject">+ Add</button>
+                <button class="ghost-button" type="button" id="hubCancelSubject" data-i18n="cancel">Cancel</button>
+              </form>
+              <div class="hub-subjects" id="hubSubjectList"></div>
+              <form class="hub-form hub-resource-form" id="hubResourceForm">
+                <input name="title" required maxlength="90" data-i18n-placeholder="resourceTitlePh" placeholder="Resource title">
+                <select name="subject" required></select>
+                <input name="url" maxlength="220" data-i18n-placeholder="resourceUrlPh" placeholder="Optional link or location">
+                <button class="primary-button" type="submit" data-i18n="saveResource">Save Resource</button>
+              </form>
+              <div class="hub-list" id="hubResourceList"></div>
+            </div>
+          </div>
+
+          <div class="hub-section">
+            <div class="hub-section-head"><h3 data-i18n="rewardSystem">Reward System</h3></div>
+            <div class="hub-rewards" id="hubRewardList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-inclusive">
+          <div class="tool-header inc-header">
+            <div>
+              <h2 data-i18n="inclusive">Inclusive Learning</h2>
+              <p data-i18n="inclusiveIntro">Tune the interface to match your reading needs.</p>
+            </div>
+            <div class="inc-score-card">
+              <span data-i18n="accessibilityScore">Accessibility Score</span>
+              <strong id="incScore">0%</strong>
+              <small id="incActiveCount">0 active features</small>
+            </div>
+          </div>
+
+          <div class="inc-dashboard">
+            <article><span data-i18n="fontSizeTitle">Font Size</span><strong id="incFontValue">100%</strong></article>
+            <article><span data-i18n="contrast">Contrast</span><strong id="incContrastValue">Off</strong></article>
+            <article><span data-i18n="theme">Theme</span><strong id="incThemeValue">Dark</strong></article>
+            <article><span data-i18n="reading">Reading</span><strong id="incReadingValue">Off</strong></article>
+            <article><span data-i18n="colorTheme">Color Theme</span><strong id="incColorValue">Default</strong></article>
+          </div>
+
+          <div class="inc-grid">
+            <section class="inc-panel">
+              <div class="inc-panel-head">
+                <h3 data-i18n="accessibilitySettings">Accessibility Settings</h3>
+                <span class="inc-kbd">+ / - / 0</span>
+              </div>
+              <div class="inc-stepper">
+                <button class="ghost-button" id="incDecreaseFont" type="button" data-i18n="decrease">Decrease</button>
+                <input id="incFontRange" type="range" min="0.85" max="1.6" step="0.05" value="1">
+                <button class="ghost-button" id="incIncreaseFont" type="button" data-i18n="increase">Increase</button>
+                <button class="primary-button" id="incResetFont" type="button" data-i18n="resetFont">Reset Font</button>
+              </div>
+            </section>
+
+            <section class="inc-panel">
+              <div class="inc-panel-head">
+                <h3 data-i18n="displayModes">Display Modes</h3>
+                <span class="inc-kbd">H / D / R / Y</span>
+              </div>
+              <div class="inc-toggle-list">
+                <label><span data-i18n="highContrastMode">High Contrast Mode</span><input id="incHighContrast" type="checkbox"></label>
+                <label><span data-i18n="darkMode">Dark Mode</span><input id="incDarkMode" type="checkbox"></label>
+                <label><span data-i18n="readingModeTitle">Reading Mode</span><input id="incReadingMode" type="checkbox"></label>
+                <label><span data-i18n="dyslexiaMode">Dyslexia-Friendly Mode</span><input id="incDyslexiaMode" type="checkbox"></label>
+              </div>
+            </section>
+          </div>
+
+          <section class="inc-panel">
+            <div class="inc-panel-head">
+              <h3 data-i18n="colorBlindSupport">Color Blind Support</h3>
+              <span data-i18n="switchInstantly">Switch instantly</span>
+            </div>
+            <div class="inc-theme-options" id="incColorThemes">
+              <button class="inc-theme active" data-inc-theme="default" type="button"><span></span><b data-i18n="defaultTheme">Default</b></button>
+              <button class="inc-theme" data-inc-theme="protanopia" type="button"><span></span><b data-i18n="protanopia">Protanopia</b></button>
+              <button class="inc-theme" data-inc-theme="deuteranopia" type="button"><span></span><b data-i18n="deuteranopia">Deuteranopia</b></button>
+              <button class="inc-theme" data-inc-theme="tritanopia" type="button"><span></span><b data-i18n="tritanopia">Tritanopia</b></button>
+            </div>
+          </section>
+
+          <div class="inc-grid">
+            <section class="inc-panel">
+              <div class="inc-panel-head"><h3 data-i18n="keyboardNavigation">Keyboard Navigation</h3></div>
+              <div class="inc-shortcuts">
+                <div><strong>Tab</strong><span data-i18n="shortcutTab">Move between controls</span></div>
+                <div><strong>Enter / Space</strong><span data-i18n="shortcutActivate">Activate focused controls</span></div>
+                <div><strong>+</strong><span data-i18n="shortcutIncrease">Increase font size</span></div>
+                <div><strong>-</strong><span data-i18n="shortcutDecrease">Decrease font size</span></div>
+                <div><strong>0</strong><span data-i18n="shortcutReset">Reset font size</span></div>
+                <div><strong>H</strong><span data-i18n="shortcutContrast">Toggle high contrast</span></div>
+                <div><strong>D</strong><span data-i18n="shortcutDark">Toggle dark mode</span></div>
+                <div><strong>R</strong><span data-i18n="shortcutReading">Toggle reading mode</span></div>
+                <div><strong>Y</strong><span data-i18n="shortcutDyslexia">Toggle dyslexia mode</span></div>
+              </div>
+            </section>
+
+            <section class="inc-panel inc-preview">
+              <div class="inc-panel-head"><h3 data-i18n="readablePreview">Readable Preview</h3></div>
+              <article>
+                <h4 data-i18n="previewTitle">Every student deserves a clear path to learning.</h4>
+                <p data-i18n="previewText">Inclusive Learning adjusts the whole Nexora interface instantly, so students can choose the text size, spacing, contrast, color support, and reading style that helps them focus.</p>
+              </article>
+            </section>
+          </div>
+
+          <section class="inc-panel">
+            <div class="inc-panel-head">
+              <h3 data-i18n="currentSettings">Current Settings</h3>
+              <button class="ghost-button" id="incResetAll" type="button" data-i18n="resetAll">Reset All</button>
+            </div>
+            <div class="inc-current" id="incCurrentSettings"></div>
+          </section>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="about">
+    <strong>NEXORA</strong>
+    <span data-i18n="footerText">Local educational platform for future-ready learners.</span>
+  </footer>
+
+  <div class="toast" id="sisToast" role="status" aria-live="polite"></div>
+  <div class="toast" id="hubToast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
