@@ -1,34 +1,78 @@
 const express = require("express");
 const crypto = require("crypto");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const publicDir = path.join(__dirname, "public");
-const dataDir = path.join(__dirname, "data");
-const accountsFile = path.join(dataDir, "accounts.json");
+const bundledDataDir = path.join(__dirname, "data");
+const bundledAccountsFile = path.join(bundledDataDir, "accounts.json");
+const writableDataDir = process.env.NEXORA_DATA_DIR || path.join(os.tmpdir(), "nexora-data");
+const writableAccountsFile = path.join(writableDataDir, "accounts.json");
+const preferWritableStore = Boolean(process.env.VERCEL || process.env.NEXORA_DATA_DIR);
+let activeAccountsFile = bundledAccountsFile;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(publicDir));
 
+function emptyStore() {
+  return { accounts: {} };
+}
+
+function isWritableError(error) {
+  return ["EROFS", "EACCES", "EPERM", "ENOENT"].includes(error?.code);
+}
+
+function ensureWritableStore(seedStore = emptyStore()) {
+  fs.mkdirSync(writableDataDir, { recursive: true });
+  if (!fs.existsSync(writableAccountsFile)) {
+    fs.writeFileSync(writableAccountsFile, JSON.stringify(seedStore, null, 2));
+  }
+  activeAccountsFile = writableAccountsFile;
+}
+
 function ensureStore() {
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-  if (!fs.existsSync(accountsFile)) fs.writeFileSync(accountsFile, JSON.stringify({ accounts: {} }, null, 2));
+  if (preferWritableStore && fs.existsSync(writableAccountsFile)) {
+    activeAccountsFile = writableAccountsFile;
+    return;
+  }
+
+  try {
+    if (!fs.existsSync(bundledDataDir)) fs.mkdirSync(bundledDataDir, { recursive: true });
+    if (!fs.existsSync(bundledAccountsFile)) fs.writeFileSync(bundledAccountsFile, JSON.stringify(emptyStore(), null, 2));
+    activeAccountsFile = bundledAccountsFile;
+    if (preferWritableStore) ensureWritableStore(readStoreFile(bundledAccountsFile));
+  } catch (error) {
+    if (!isWritableError(error)) throw error;
+    ensureWritableStore(readStoreFile(bundledAccountsFile));
+  }
+}
+
+function readStoreFile(file) {
+  try {
+    if (!fs.existsSync(file)) return emptyStore();
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return emptyStore();
+  }
 }
 
 function readStore() {
   ensureStore();
-  try {
-    return JSON.parse(fs.readFileSync(accountsFile, "utf8"));
-  } catch {
-    return { accounts: {} };
-  }
+  return readStoreFile(activeAccountsFile);
 }
 
 function writeStore(store) {
   ensureStore();
-  fs.writeFileSync(accountsFile, JSON.stringify(store, null, 2));
+  try {
+    fs.writeFileSync(activeAccountsFile, JSON.stringify(store, null, 2));
+  } catch (error) {
+    if (!isWritableError(error) || activeAccountsFile === writableAccountsFile) throw error;
+    ensureWritableStore(store);
+    fs.writeFileSync(writableAccountsFile, JSON.stringify(store, null, 2));
+  }
 }
 
 function accountIdFromName(displayName) {
@@ -65,7 +109,7 @@ function createProfile(displayName, accountId) {
   };
 }
 
-app.post("/api/auth/login", (req, res) => {
+function loginHandler(req, res) {
   const displayName = String(req.body.displayName || "").trim();
   const password = String(req.body.password || "");
   const accountId = accountIdFromName(displayName);
@@ -96,9 +140,9 @@ app.post("/api/auth/login", (req, res) => {
   };
   writeStore(store);
   res.status(201).json({ accountId, displayName, data });
-});
+}
 
-app.post("/api/accounts/:accountId/save", (req, res) => {
+function saveAccountHandler(req, res) {
   const accountId = accountIdFromName(req.params.accountId);
   const store = readStore();
   const account = store.accounts[accountId];
@@ -114,12 +158,31 @@ app.post("/api/accounts/:accountId/save", (req, res) => {
   account.updatedAt = new Date().toISOString();
   writeStore(store);
   res.json({ ok: true, updatedAt: account.updatedAt });
+}
+
+app.post("/api/auth/login", loginHandler);
+app.post("/auth/login", loginHandler);
+app.post("/api/accounts/:accountId/save", saveAccountHandler);
+app.post("/accounts/:accountId/save", saveAccountHandler);
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: `API endpoint not found: ${req.method} ${req.originalUrl}` });
+});
+
+app.use((error, req, res, next) => {
+  if (!req.path.startsWith("/api")) return next(error);
+  console.error(error);
+  res.status(500).json({ message: "Server error while processing the account request.", detail: error.message });
 });
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(publicDir, "index.html"));
 });
 
-app.listen(PORT, () => {
-  console.log(`NEXORA is running locally at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`NEXORA is running locally at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

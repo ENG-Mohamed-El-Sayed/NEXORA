@@ -182,13 +182,38 @@ function accountPayload() {
   return { user: state.user, sis, hub, inc };
 }
 
+async function parseApiResponse(response) {
+  const contentType = response.headers.get("content-type") || "";
+  const isJson = contentType.includes("application/json");
+  const body = isJson ? await response.json() : await response.text();
+
+  if (!response.ok) {
+    if (isJson) throw new Error(body.message || `API request failed with status ${response.status}.`);
+    const preview = body.trim().slice(0, 120) || response.statusText || "No response body";
+    throw new Error(`API returned ${response.status} ${response.statusText || ""} as ${contentType || "unknown content type"}: ${preview}`);
+  }
+
+  if (!isJson) {
+    const preview = body.trim().slice(0, 120) || "empty response";
+    throw new Error(`API returned ${contentType || "unknown content type"} instead of JSON: ${preview}`);
+  }
+
+  return body;
+}
+
+async function apiRequest(url, options) {
+  const response = await fetch(url, options);
+  return parseApiResponse(response);
+}
+
 function saveAccountNow() {
   if (!state.authenticated || !state.accountId) return Promise.resolve();
-  return fetch(`/api/accounts/${encodeURIComponent(state.accountId)}/save`, {
+  return apiRequest(`/api/accounts/${encodeURIComponent(state.accountId)}/save`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(accountPayload())
-  }).catch(() => {
+  }).catch((error) => {
+    console.error(error);
     localStorage.setItem("nexora_pending_account_save", JSON.stringify(accountPayload()));
   });
 }
@@ -230,13 +255,11 @@ $("#authForm").addEventListener("submit", async (event) => {
   form.querySelector("button").disabled = true;
 
   try {
-    const response = await fetch("/api/auth/login", {
+    const result = await apiRequest("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "Could not open account.");
 
     state.accountId = result.accountId;
     state.authenticated = true;

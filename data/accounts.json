@@ -110,6 +110,116 @@
       },
       "createdAt": "2026-07-30T12:26:41.271Z",
       "updatedAt": "2026-08-21T17:18:40.400Z"
+    },
+    "ahmed": {
+      "displayName": "AHMED",
+      "salt": "f8c8ca7ea1cdccf271d9727dcc8fa0f0",
+      "passwordHash": "a23805169d2b25d73938088c45336fbcd2820a07f9ca4a76989aa0fe7713d811",
+      "data": {
+        "user": {
+          "accountId": "ahmed",
+          "displayName": "AHMED",
+          "profile": {
+            "displayName": "AHMED",
+            "age": "",
+            "country": "",
+            "educationLevel": ""
+          },
+          "points": 0,
+          "badges": [
+            "Student learner"
+          ],
+          "streak": 1,
+          "goals": [],
+          "roadmap": [],
+          "assessments": {},
+          "accessibility": {
+            "fontScale": 1,
+            "highContrast": false,
+            "readingMode": false
+          }
+        },
+        "sis": {
+          "goals": [],
+          "sessions": [],
+          "tasks": [],
+          "timerLogs": [],
+          "activityDates": [],
+          "unlocked": []
+        },
+        "hub": {
+          "groups": [],
+          "joinedGroupIds": [],
+          "posts": [],
+          "questions": [],
+          "notes": [],
+          "subjects": [],
+          "resources": [],
+          "points": 0,
+          "badges": [
+            "New Member"
+          ],
+          "unlocked": []
+        },
+        "inc": null
+      },
+      "createdAt": "2026-09-01T09:07:39.382Z",
+      "updatedAt": "2026-09-01T09:07:39.382Z"
+    },
+    "omar": {
+      "displayName": "OMAR",
+      "salt": "0274af45d1e22ecc8ffd06e0c8479e0f",
+      "passwordHash": "f8b6d540c38446e6c29726d9f0f05869e203127cac6c1da7c0e5a6a198ef473b",
+      "data": {
+        "user": {
+          "accountId": "omar",
+          "displayName": "OMAR",
+          "profile": {
+            "displayName": "OMAR",
+            "age": "",
+            "country": "",
+            "educationLevel": ""
+          },
+          "points": 0,
+          "badges": [
+            "Student learner"
+          ],
+          "streak": 1,
+          "goals": [],
+          "roadmap": [],
+          "assessments": {},
+          "accessibility": {
+            "fontScale": 1,
+            "highContrast": false,
+            "readingMode": false
+          }
+        },
+        "sis": {
+          "goals": [],
+          "sessions": [],
+          "tasks": [],
+          "timerLogs": [],
+          "activityDates": [],
+          "unlocked": []
+        },
+        "hub": {
+          "groups": [],
+          "joinedGroupIds": [],
+          "posts": [],
+          "questions": [],
+          "notes": [],
+          "subjects": [],
+          "resources": [],
+          "points": 0,
+          "badges": [
+            "New Member"
+          ],
+          "unlocked": []
+        },
+        "inc": null
+      },
+      "createdAt": "2026-09-01T09:18:38.523Z",
+      "updatedAt": "2026-09-01T09:18:38.523Z"
     }
   }
 }
