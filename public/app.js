@@ -265,6 +265,7 @@ $("#authForm").addEventListener("submit", async (event) => {
     state.authenticated = true;
     localStorage.setItem("nexora_last_account", data.displayName.trim());
     applyAccountData(result.data || {});
+    await loadSharedHub();
     hideAuth();
     renderUser();
     location.hash = "platform";
@@ -801,6 +802,7 @@ $("#sisClearData").addEventListener("click", () => {
 
 const HUB_KEY = "nexora_student_hub_v1";
 const HUB_SUBJECT_LIMIT = 7;
+const HUB_SHARED_KEYS = ["groups", "posts", "questions", "notes", "subjects", "resources"];
 const hubRewards = [
   { id: "first-group", icon: "G", titleKey: "groupStarter", test: (m) => m.groupsCreated >= 1 },
   { id: "team-player", icon: "J", titleKey: "teamPlayer", test: (m) => m.groupsJoined >= 1 },
@@ -819,11 +821,13 @@ const hubDefault = {
   notes: [],
   subjects: [],
   resources: [],
+  likedPostIds: [],
   points: 0,
   badges: ["New Member"],
   unlocked: []
 };
 let hub = loadHub();
+let hubDeleted = Object.fromEntries(HUB_SHARED_KEYS.map((key) => [key, []]));
 
 function loadHub() {
   try {
@@ -835,13 +839,78 @@ function loadHub() {
 
 function normalizeHub(data) {
   const hubData = { ...hubDefault, ...data };
+  HUB_SHARED_KEYS.forEach((key) => {
+    hubData[key] = Array.isArray(hubData[key]) ? hubData[key] : [];
+  });
+  hubData.joinedGroupIds = Array.isArray(hubData.joinedGroupIds) ? hubData.joinedGroupIds : [];
+  hubData.likedPostIds = Array.isArray(hubData.likedPostIds) ? hubData.likedPostIds : [];
+  hubData.badges = Array.isArray(hubData.badges) ? hubData.badges : ["New Member"];
+  hubData.unlocked = Array.isArray(hubData.unlocked) ? hubData.unlocked : [];
+  hubData.points = Number.isFinite(Number(hubData.points)) ? Number(hubData.points) : 0;
+  hubData.posts = hubData.posts.map((post) => {
+    const item = post && typeof post === "object" ? post : {};
+    return {
+      likes: 0,
+      replies: [],
+      ...item,
+      likes: Number.isFinite(Number(item.likes)) ? Number(item.likes) : 0,
+      replies: Array.isArray(item.replies) ? item.replies : []
+    };
+  });
+  hubData.questions = hubData.questions.map((question) => {
+    const item = question && typeof question === "object" ? question : {};
+    return {
+      answers: [],
+      ...item,
+      answers: Array.isArray(item.answers) ? item.answers : []
+    };
+  });
   const resourceSubjects = (hubData.resources || []).map((resource) => resource.subject || resource.category).filter(Boolean);
   hubData.subjects = [...new Set([...(hubData.subjects || []), ...resourceSubjects].map((subject) => String(subject).trim()).filter(Boolean))].slice(0, HUB_SUBJECT_LIMIT);
   return hubData;
 }
 
+function sharedHubPayload() {
+  return Object.fromEntries(HUB_SHARED_KEYS.map((key) => [key, hub[key] || []]));
+}
+
+function stampHubItem(item = {}) {
+  return { creatorId: state.accountId || "local", ...item };
+}
+
+function stampHubChild(item = {}) {
+  return { authorId: state.accountId || "local", ...item };
+}
+
+function markHubDeleted(key, id) {
+  if (!hubDeleted[key]) hubDeleted[key] = [];
+  if (!hubDeleted[key].includes(id)) hubDeleted[key].push(id);
+}
+
+async function loadSharedHub() {
+  if (!state.authenticated) return;
+  const result = await apiRequest("/api/hub");
+  hub = normalizeHub({ ...hub, ...(result.hub || {}) });
+  localStorage.setItem(HUB_KEY, JSON.stringify(hub));
+}
+
+function saveSharedHub() {
+  if (!state.authenticated) return Promise.resolve();
+  const deleted = structuredClone(hubDeleted);
+  return apiRequest("/api/hub", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ accountId: state.accountId, hub: sharedHubPayload(), deleted })
+  }).then((result) => {
+    hub = normalizeHub({ ...hub, ...(result.hub || {}) });
+    hubDeleted = Object.fromEntries(HUB_SHARED_KEYS.map((key) => [key, []]));
+    localStorage.setItem(HUB_KEY, JSON.stringify(hub));
+  });
+}
+
 function saveHub() {
   localStorage.setItem(HUB_KEY, JSON.stringify(hub));
+  saveSharedHub().catch(console.error);
   saveAccount();
 }
 
@@ -863,18 +932,19 @@ function addHubPoints(points, reason) {
 }
 
 function hubMetrics() {
-  const answersGiven = hub.questions.reduce((sum, question) => sum + question.answers.length, 0);
-  const bestAnswers = hub.questions.reduce((sum, question) => sum + question.answers.filter((answer) => answer.best).length, 0);
+  const accountId = state.accountId || "local";
+  const answersGiven = hub.questions.reduce((sum, question) => sum + question.answers.filter((answer) => (answer.authorId || answer.creatorId || accountId) === accountId).length, 0);
+  const bestAnswers = hub.questions.reduce((sum, question) => sum + question.answers.filter((answer) => answer.best && (answer.authorId || answer.creatorId || accountId) === accountId).length, 0);
   const level = Math.max(1, Math.floor(hub.points / 100) + 1);
   return {
-    groupsCreated: hub.groups.length,
+    groupsCreated: hub.groups.filter((group) => (group.creatorId || accountId) === accountId).length,
     groupsJoined: hub.joinedGroupIds.length,
-    postsCreated: hub.posts.length,
-    questionsAsked: hub.questions.length,
+    postsCreated: hub.posts.filter((post) => (post.creatorId || accountId) === accountId).length,
+    questionsAsked: hub.questions.filter((question) => (question.creatorId || accountId) === accountId).length,
     answersGiven,
     bestAnswers,
-    notes: hub.notes.length,
-    resources: hub.resources.length,
+    notes: hub.notes.filter((note) => (note.creatorId || accountId) === accountId).length,
+    resources: hub.resources.filter((resource) => (resource.creatorId || accountId) === accountId).length,
     level
   };
 }
@@ -934,7 +1004,7 @@ function renderHubPosts() {
       <p>${escapeHtml(post.body)}</p>
       <small>${t("created")} ${new Date(post.createdAt).toLocaleString()}</small>
       <div class="hub-actions">
-        <button class="ghost-button" data-hub-post-like="${post.id}">${post.liked ? t("unlike") : t("like")}</button>
+        <button class="ghost-button" data-hub-post-like="${post.id}">${hub.likedPostIds.includes(post.id) ? t("unlike") : t("like")}</button>
         <button class="ghost-button" data-hub-post-edit="${post.id}">${t("edit")}</button>
         <button class="ghost-button" data-hub-post-delete="${post.id}">${t("delete")}</button>
       </div>
@@ -1057,7 +1127,7 @@ $("#hubGroupForm").addEventListener("submit", (event) => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.id) Object.assign(hub.groups.find((group) => group.id === data.id), { name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim() });
   else {
-    hub.groups.unshift({ id: hubUid(), name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), createdAt: new Date().toISOString() });
+    hub.groups.unshift(stampHubItem({ id: hubUid(), name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), createdAt: new Date().toISOString() }));
     addHubPoints(20, t("createGroup"));
   }
   saveHub();
@@ -1084,6 +1154,7 @@ $("#hubGroupList").addEventListener("click", (event) => {
     $("#hubCancelGroupEdit").classList.remove("hidden");
   }
   if (event.target.dataset.hubGroupDelete) {
+    markHubDeleted("groups", id);
     hub.groups = hub.groups.filter((item) => item.id !== id);
     hub.joinedGroupIds = hub.joinedGroupIds.filter((groupId) => groupId !== id);
   }
@@ -1099,7 +1170,7 @@ $("#hubPostForm").addEventListener("submit", (event) => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.id) Object.assign(hub.posts.find((post) => post.id === data.id), { title: data.title.trim(), body: data.body.trim() });
   else {
-    hub.posts.unshift({ id: hubUid(), title: data.title.trim(), body: data.body.trim(), likes: 0, liked: false, replies: [], createdAt: new Date().toISOString() });
+    hub.posts.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), body: data.body.trim(), likes: 0, replies: [], createdAt: new Date().toISOString() }));
     addHubPoints(15, t("createPost"));
   }
   saveHub();
@@ -1112,9 +1183,10 @@ $("#hubPostList").addEventListener("click", (event) => {
   if (!id) return;
   const post = hub.posts.find((item) => item.id === id);
   if (event.target.dataset.hubPostLike) {
-    post.liked = !post.liked;
-    post.likes += post.liked ? 1 : -1;
-    if (post.liked) addHubPoints(2, t("like"));
+    const liked = hub.likedPostIds.includes(id);
+    hub.likedPostIds = liked ? hub.likedPostIds.filter((postId) => postId !== id) : [...hub.likedPostIds, id];
+    post.likes = Math.max(0, (Number(post.likes) || 0) + (liked ? -1 : 1));
+    if (!liked) addHubPoints(2, t("like"));
   }
   if (event.target.dataset.hubPostEdit) {
     const form = $("#hubPostForm");
@@ -1124,7 +1196,10 @@ $("#hubPostList").addEventListener("click", (event) => {
     form.querySelector(".primary-button").textContent = t("savePost");
     $("#hubCancelPostEdit").classList.remove("hidden");
   }
-  if (event.target.dataset.hubPostDelete) hub.posts = hub.posts.filter((item) => item.id !== id);
+  if (event.target.dataset.hubPostDelete) {
+    markHubDeleted("posts", id);
+    hub.posts = hub.posts.filter((item) => item.id !== id);
+  }
   saveHub();
   renderHubApp();
 });
@@ -1134,7 +1209,7 @@ $("#hubPostList").addEventListener("submit", (event) => {
   event.preventDefault();
   const post = hub.posts.find((item) => item.id === event.target.dataset.hubPostReply);
   const body = new FormData(event.target).get("reply").trim();
-  post.replies.push({ id: hubUid(), body, createdAt: new Date().toISOString() });
+  post.replies.push(stampHubChild({ id: hubUid(), body, createdAt: new Date().toISOString() }));
   addHubPoints(5, t("reply"));
   saveHub();
   renderHubApp();
@@ -1148,7 +1223,7 @@ $("#hubQuestionForm").addEventListener("submit", (event) => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.id) Object.assign(hub.questions.find((question) => question.id === data.id), { title: data.title.trim(), details: data.details.trim() });
   else {
-    hub.questions.unshift({ id: hubUid(), title: data.title.trim(), details: data.details.trim(), answers: [], createdAt: new Date().toISOString() });
+    hub.questions.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), details: data.details.trim(), answers: [], createdAt: new Date().toISOString() }));
     addHubPoints(12, t("askQuestion"));
   }
   saveHub();
@@ -1168,7 +1243,10 @@ $("#hubQuestionList").addEventListener("click", (event) => {
     form.querySelector(".primary-button").textContent = t("saveQuestion");
     $("#hubCancelQuestionEdit").classList.remove("hidden");
   }
-  if (event.target.dataset.hubQuestionDelete) hub.questions = hub.questions.filter((item) => item.id !== id);
+  if (event.target.dataset.hubQuestionDelete) {
+    markHubDeleted("questions", id);
+    hub.questions = hub.questions.filter((item) => item.id !== id);
+  }
   if (event.target.dataset.hubBestAnswer) {
     question.answers.forEach((answer) => { answer.best = answer.id === event.target.dataset.answerId; });
     addHubPoints(10, t("bestAnswer"));
@@ -1182,7 +1260,7 @@ $("#hubQuestionList").addEventListener("submit", (event) => {
   event.preventDefault();
   const question = hub.questions.find((item) => item.id === event.target.dataset.hubQuestionAnswer);
   const body = new FormData(event.target).get("answer").trim();
-  question.answers.push({ id: hubUid(), body, best: false, createdAt: new Date().toISOString() });
+  question.answers.push(stampHubChild({ id: hubUid(), body, best: false, createdAt: new Date().toISOString() }));
   addHubPoints(8, t("answer"));
   saveHub();
   renderHubApp();
@@ -1197,7 +1275,7 @@ $("#hubNoteForm").addEventListener("submit", (event) => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.id) Object.assign(hub.notes.find((note) => note.id === data.id), { title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim() });
   else {
-    hub.notes.unshift({ id: hubUid(), title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim(), createdAt: new Date().toISOString() });
+    hub.notes.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim(), createdAt: new Date().toISOString() }));
     addHubPoints(10, t("createNote"));
   }
   saveHub();
@@ -1218,7 +1296,10 @@ $("#hubNoteList").addEventListener("click", (event) => {
     form.querySelector(".primary-button").textContent = t("saveNote");
     $("#hubCancelNoteEdit").classList.remove("hidden");
   }
-  if (event.target.dataset.hubNoteDelete) hub.notes = hub.notes.filter((item) => item.id !== id);
+  if (event.target.dataset.hubNoteDelete) {
+    markHubDeleted("notes", id);
+    hub.notes = hub.notes.filter((item) => item.id !== id);
+  }
   saveHub();
   renderHubApp();
 });
@@ -1257,6 +1338,8 @@ $("#hubSubjectForm").addEventListener("submit", (event) => {
 $("#hubSubjectList").addEventListener("click", (event) => {
   const subject = event.target.dataset.hubSubjectDelete;
   if (!subject) return;
+  markHubDeleted("subjects", subject);
+  hub.resources.filter((resource) => (resource.subject || resource.category) === subject).forEach((resource) => markHubDeleted("resources", resource.id));
   hub.subjects = hub.subjects.filter((item) => item !== subject);
   hub.resources = hub.resources.filter((resource) => (resource.subject || resource.category) !== subject);
   saveHub();
@@ -1267,7 +1350,7 @@ $("#hubResourceForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
   if (!hub.subjects.includes(data.subject)) return;
-  hub.resources.unshift({ id: hubUid(), subject: data.subject, title: data.title.trim(), url: data.url.trim(), createdAt: new Date().toISOString() });
+  hub.resources.unshift(stampHubItem({ id: hubUid(), subject: data.subject, title: data.title.trim(), url: data.url.trim(), createdAt: new Date().toISOString() }));
   addHubPoints(8, t("saveResource"));
   event.currentTarget.reset();
   saveHub();
@@ -1276,6 +1359,7 @@ $("#hubResourceForm").addEventListener("submit", (event) => {
 
 $("#hubResourceList").addEventListener("click", (event) => {
   if (!event.target.dataset.hubResourceDelete) return;
+  markHubDeleted("resources", event.target.dataset.hubResourceDelete);
   hub.resources = hub.resources.filter((resource) => resource.id !== event.target.dataset.hubResourceDelete);
   saveHub();
   renderHubApp();

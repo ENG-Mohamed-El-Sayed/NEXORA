@@ -17,8 +17,19 @@ let activeAccountsFile = bundledAccountsFile;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(publicDir));
 
+const emptyHub = {
+  groups: [],
+  posts: [],
+  questions: [],
+  notes: [],
+  subjects: [],
+  resources: []
+};
+
+const hubSharedKeys = Object.keys(emptyHub);
+
 function emptyStore() {
-  return { accounts: {} };
+  return { accounts: {}, sharedHub: structuredClone(emptyHub) };
 }
 
 function isWritableError(error) {
@@ -53,7 +64,7 @@ function ensureStore() {
 function readStoreFile(file) {
   try {
     if (!fs.existsSync(file)) return emptyStore();
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return normalizeStore(JSON.parse(fs.readFileSync(file, "utf8")));
   } catch {
     return emptyStore();
   }
@@ -77,6 +88,78 @@ function writeStore(store) {
 
 function accountIdFromName(displayName) {
   return String(displayName || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9\u0600-\u06ff-]/g, "").slice(0, 48);
+}
+
+function uniqueById(items) {
+  const seen = new Set();
+  return (Array.isArray(items) ? items : []).filter((item) => {
+    if (!item?.id || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
+function normalizeSharedHub(hub = {}) {
+  const shared = { ...structuredClone(emptyHub), ...hub };
+  hubSharedKeys.forEach((key) => {
+    if (key === "subjects") {
+      shared.subjects = [...new Set((Array.isArray(shared.subjects) ? shared.subjects : []).map((subject) => String(subject).trim()).filter(Boolean))].slice(0, 7);
+      return;
+    }
+    shared[key] = uniqueById(shared[key]);
+  });
+  const resourceSubjects = shared.resources.map((resource) => resource.subject || resource.category).filter(Boolean);
+  shared.subjects = [...new Set([...(shared.subjects || []), ...resourceSubjects].map((subject) => String(subject).trim()).filter(Boolean))].slice(0, 7);
+  return shared;
+}
+
+function mergeSharedHub(baseHub, incomingHub, creatorId, deleted = {}) {
+  const next = normalizeSharedHub(baseHub);
+  hubSharedKeys.forEach((key) => {
+    if (key === "subjects") {
+      const deletedSubjects = new Set((Array.isArray(deleted.subjects) ? deleted.subjects : []).map((subject) => String(subject).trim()).filter(Boolean));
+      next.subjects = [...new Set([...(next.subjects || []), ...(Array.isArray(incomingHub?.subjects) ? incomingHub.subjects : [])].map((subject) => String(subject).trim()).filter(Boolean))]
+        .filter((subject) => !deletedSubjects.has(subject))
+        .slice(0, 7);
+      return;
+    }
+    const deletedIds = new Set(Array.isArray(deleted[key]) ? deleted[key] : []);
+    const existing = new Map(next[key].map((item) => [item.id, item]));
+    deletedIds.forEach((id) => existing.delete(id));
+    (Array.isArray(incomingHub?.[key]) ? incomingHub[key] : []).forEach((item) => {
+      if (!item?.id) return;
+      if (deletedIds.has(item.id)) return;
+      existing.set(item.id, { creatorId: item.creatorId || creatorId, ...existing.get(item.id), ...item });
+    });
+    next[key] = [...existing.values()];
+  });
+  return normalizeSharedHub(next);
+}
+
+function accountHubPersonal(hub = {}) {
+  return {
+    joinedGroupIds: Array.isArray(hub.joinedGroupIds) ? hub.joinedGroupIds : [],
+    likedPostIds: Array.isArray(hub.likedPostIds) ? hub.likedPostIds : [],
+    points: Number.isFinite(Number(hub.points)) ? Number(hub.points) : 0,
+    badges: Array.isArray(hub.badges) ? hub.badges : ["New Member"],
+    unlocked: Array.isArray(hub.unlocked) ? hub.unlocked : []
+  };
+}
+
+function mergeAccountHub(accountHub, sharedHub) {
+  return { ...normalizeSharedHub(sharedHub), ...accountHubPersonal(accountHub) };
+}
+
+function normalizeStore(store = emptyStore()) {
+  const normalized = { accounts: store.accounts || {}, sharedHub: normalizeSharedHub(store.sharedHub) };
+  Object.entries(normalized.accounts).forEach(([accountId, account]) => {
+    const hub = account?.data?.hub;
+    if (hub) {
+      normalized.sharedHub = mergeSharedHub(normalized.sharedHub, hub, accountId);
+      account.data.hub = accountHubPersonal(hub);
+    }
+  });
+  return normalized;
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
@@ -125,7 +208,7 @@ function loginHandler(req, res) {
     if (!verifyPassword(password, existing)) {
       return res.status(401).json({ message: "Wrong password for this account." });
     }
-    return res.json({ accountId, displayName: existing.displayName, data: existing.data });
+    return res.json({ accountId, displayName: existing.displayName, data: { ...existing.data, hub: mergeAccountHub(existing.data.hub, store.sharedHub) } });
   }
 
   const passwordData = hashPassword(password);
@@ -152,7 +235,7 @@ function saveAccountHandler(req, res) {
   account.data = {
     user: req.body.user || account.data.user,
     sis: req.body.sis || account.data.sis,
-    hub: req.body.hub || account.data.hub,
+    hub: accountHubPersonal(req.body.hub || account.data.hub),
     inc: req.body.inc ?? account.data.inc
   };
   account.updatedAt = new Date().toISOString();
@@ -160,10 +243,27 @@ function saveAccountHandler(req, res) {
   res.json({ ok: true, updatedAt: account.updatedAt });
 }
 
+function loadHubHandler(req, res) {
+  const store = readStore();
+  res.json({ hub: normalizeSharedHub(store.sharedHub) });
+}
+
+function saveHubHandler(req, res) {
+  const store = readStore();
+  const creatorId = accountIdFromName(req.body.accountId || req.body.creatorId || "");
+  store.sharedHub = mergeSharedHub(store.sharedHub, req.body.hub || {}, creatorId || "shared", req.body.deleted || {});
+  writeStore(store);
+  res.json({ ok: true, hub: store.sharedHub, updatedAt: new Date().toISOString() });
+}
+
 app.post("/api/auth/login", loginHandler);
 app.post("/auth/login", loginHandler);
 app.post("/api/accounts/:accountId/save", saveAccountHandler);
 app.post("/accounts/:accountId/save", saveAccountHandler);
+app.get("/api/hub", loadHubHandler);
+app.get("/hub", loadHubHandler);
+app.post("/api/hub", saveHubHandler);
+app.post("/hub", saveHubHandler);
 
 app.use("/api", (req, res) => {
   res.status(404).json({ message: `API endpoint not found: ${req.method} ${req.originalUrl}` });
@@ -172,7 +272,8 @@ app.use("/api", (req, res) => {
 app.use((error, req, res, next) => {
   if (!req.path.startsWith("/api")) return next(error);
   console.error(error);
-  res.status(500).json({ message: "Server error while processing the account request.", detail: error.message });
+  const status = Number(error?.status || error?.statusCode) || (error?.type === "entity.parse.failed" ? 400 : 500);
+  res.status(status).json({ message: "Server error while processing the account request.", detail: error.message });
 });
 
 app.get("*", (req, res) => {

@@ -81,14 +81,11 @@
           ]
         },
         "hub": {
-          "groups": [],
-          "joinedGroupIds": [],
-          "posts": [],
-          "questions": [],
-          "notes": [],
-          "subjects": [],
-          "resources": [],
-          "points": 30,
+          "joinedGroupIds": [
+            "1788255747203-ef4fbd8bdae91"
+          ],
+          "likedPostIds": [],
+          "points": 40,
           "badges": [
             "New Member",
             "groupStarter",
@@ -109,7 +106,7 @@
         }
       },
       "createdAt": "2026-07-30T12:26:41.271Z",
-      "updatedAt": "2026-08-21T17:18:40.400Z"
+      "updatedAt": "2026-09-01T10:15:02.506Z"
     },
     "ahmed": {
       "displayName": "AHMED",
@@ -148,23 +145,30 @@
           "unlocked": []
         },
         "hub": {
-          "groups": [],
-          "joinedGroupIds": [],
-          "posts": [],
-          "questions": [],
-          "notes": [],
-          "subjects": [],
-          "resources": [],
-          "points": 0,
-          "badges": [
-            "New Member"
+          "joinedGroupIds": [
+            "1788255747203-ef4fbd8bdae91"
           ],
-          "unlocked": []
+          "likedPostIds": [],
+          "points": 10,
+          "badges": [
+            "New Member",
+            "teamPlayer"
+          ],
+          "unlocked": [
+            "team-player"
+          ]
         },
-        "inc": null
+        "inc": {
+          "fontScale": 1,
+          "highContrast": false,
+          "darkMode": true,
+          "readingMode": false,
+          "dyslexiaMode": false,
+          "colorTheme": "default"
+        }
       },
       "createdAt": "2026-09-01T09:07:39.382Z",
-      "updatedAt": "2026-09-01T09:07:39.382Z"
+      "updatedAt": "2026-09-01T10:14:33.352Z"
     },
     "omar": {
       "displayName": "OMAR",
@@ -203,13 +207,72 @@
           "unlocked": []
         },
         "hub": {
-          "groups": [],
+          "joinedGroupIds": [
+            "1788255747203-ef4fbd8bdae91"
+          ],
+          "likedPostIds": [],
+          "points": 30,
+          "badges": [
+            "New Member",
+            "groupStarter",
+            "teamPlayer"
+          ],
+          "unlocked": [
+            "first-group",
+            "team-player"
+          ]
+        },
+        "inc": {
+          "fontScale": 1,
+          "highContrast": false,
+          "darkMode": true,
+          "readingMode": false,
+          "dyslexiaMode": false,
+          "colorTheme": "default"
+        }
+      },
+      "createdAt": "2026-09-01T09:18:38.523Z",
+      "updatedAt": "2026-09-01T09:42:59.012Z"
+    },
+    "عمر": {
+      "displayName": "عمر",
+      "salt": "5ca4d80158eae49c75a23946696690ae",
+      "passwordHash": "aa7abf57066d0031d74c305940cafcad8f0e118ffef6858e0c5f102871076629",
+      "data": {
+        "user": {
+          "accountId": "عمر",
+          "displayName": "عمر",
+          "profile": {
+            "displayName": "عمر",
+            "age": "",
+            "country": "",
+            "educationLevel": ""
+          },
+          "points": 0,
+          "badges": [
+            "Student learner"
+          ],
+          "streak": 1,
+          "goals": [],
+          "roadmap": [],
+          "assessments": {},
+          "accessibility": {
+            "fontScale": 1,
+            "highContrast": false,
+            "readingMode": false
+          }
+        },
+        "sis": {
+          "goals": [],
+          "sessions": [],
+          "tasks": [],
+          "timerLogs": [],
+          "activityDates": [],
+          "unlocked": []
+        },
+        "hub": {
           "joinedGroupIds": [],
-          "posts": [],
-          "questions": [],
-          "notes": [],
-          "subjects": [],
-          "resources": [],
+          "likedPostIds": [],
           "points": 0,
           "badges": [
             "New Member"
@@ -218,8 +281,25 @@
         },
         "inc": null
       },
-      "createdAt": "2026-09-01T09:18:38.523Z",
-      "updatedAt": "2026-09-01T09:18:38.523Z"
+      "createdAt": "2026-09-01T09:58:30.950Z",
+      "updatedAt": "2026-09-01T09:58:30.950Z"
     }
+  },
+  "sharedHub": {
+    "groups": [
+      {
+        "creatorId": "omar",
+        "id": "1788255747203-ef4fbd8bdae91",
+        "name": "المتفوقين",
+        "subject": "عربى",
+        "description": "شرح نحو",
+        "createdAt": "2026-09-01T09:42:27.203Z"
+      }
+    ],
+    "posts": [],
+    "questions": [],
+    "notes": [],
+    "subjects": [],
+    "resources": []
   }
 }
