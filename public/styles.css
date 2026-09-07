@@ -15,6 +15,7 @@ svg,
 video,
 canvas {
   max-width: 100%;
+  height: auto;
 }
 
 :root {
@@ -654,6 +655,7 @@ button:hover, .ghost-link:hover, .platform-card:hover {
 
 input, textarea, select {
   width: 100%;
+  max-width: 100%;
   min-height: 48px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1167,8 +1169,15 @@ body.light .sis-mini-ring span {
 
 .hub-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+.hub-group-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.6fr);
+  gap: 12px;
+  align-items: stretch;
 }
 
 .hub-list {
@@ -1184,6 +1193,49 @@ body.light .sis-mini-ring span {
 
 .hub-card p {
   line-height: 1.55;
+}
+
+.hub-group-members {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.hub-group-members > small {
+  color: var(--muted);
+}
+
+.hub-members-list {
+  display: grid;
+  gap: 9px;
+}
+
+.hub-member-progress {
+  display: grid;
+  gap: 5px;
+}
+
+.hub-member-progress > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.hub-member-progress span {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.hub-member-progress progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--accent);
 }
 
 .hub-row,
@@ -1216,6 +1268,31 @@ body.light .sis-mini-ring span {
 
 .hub-pill.blue { background: var(--accent-2); }
 .hub-pill.gold { background: var(--accent-3); }
+
+.hub-group-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-left: 2px solid rgba(54, 244, 181, 0.38);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.hub-group-progress label {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.hub-group-progress input {
+  min-width: 0;
+  padding: 7px;
+}
+
+.hub-group-progress span {
+  color: var(--muted);
+  font-weight: 800;
+}
 
 .hub-reply-box,
 .hub-answer-box {
@@ -1538,10 +1615,17 @@ body.reading-mode .inc-panel {
   .inc-dashboard,
   .sis-achievements,
   .hub-dashboard,
-  .hub-grid,
   .hub-rewards,
   .inc-theme-options {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hub-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hub-group-pair {
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
   }
 
   .sis-two-col,
@@ -1566,6 +1650,68 @@ body.reading-mode .inc-panel {
 
   .hub-category {
     flex-basis: 130px;
+  }
+}
+
+@media (max-width: 800px) {
+  .nav {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .nav-actions {
+    margin-inline-start: auto;
+  }
+
+  .feature-grid,
+  .platform-grid,
+  .settings-grid,
+  .sis-dashboard,
+  .sis-achievements,
+  .hub-dashboard,
+  .hub-rewards,
+  .inc-dashboard,
+  .inc-theme-options,
+  .inc-toggle-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sis-two-col,
+  .hub-two-col,
+  .inc-grid,
+  .hub-group-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-header,
+  .stay-header,
+  .hub-header,
+  .inc-header,
+  .section-heading,
+  .footer,
+  .sis-section-head,
+  .hub-section-head,
+  .inc-panel-head {
+    display: grid;
+  }
+
+  .hub-level-card,
+  .inc-score-card,
+  .streak-chip {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hub-group-members {
+    border-left-width: 1px;
+    border-top: 3px solid var(--accent-2);
   }
 }
 
@@ -1633,7 +1779,15 @@ body.reading-mode .inc-panel {
     max-width: calc(100% - 112px);
   }
 
-  .nav-actions { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .nav-actions { width: 100%; margin-inline-start: 0; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .hub-group-progress {
+    grid-template-columns: minmax(0, 1fr) 58px auto;
+  }
+
+  .hub-group-progress button {
+    grid-column: 1 / -1;
+  }
+
   .hero { min-height: 80vh; padding-top: 50px; }
   .section,
   .app-shell {
@@ -1728,6 +1882,10 @@ body.reading-mode .inc-panel {
 
   .hub-category {
     flex: 1 1 130px;
+  }
+
+  .hub-member-progress > div {
+    font-size: 0.8rem;
   }
 
   .toast {

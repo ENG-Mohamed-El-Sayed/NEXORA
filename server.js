@@ -99,11 +99,44 @@ function uniqueById(items) {
   });
 }
 
+function normalizeGroupMembers(members) {
+  const seen = new Set();
+  return (Array.isArray(members) ? members : []).reduce((validMembers, member) => {
+    const accountId = String(member?.accountId || "").trim();
+    if (!accountId || seen.has(accountId)) return validMembers;
+    seen.add(accountId);
+    validMembers.push({
+      ...member,
+      accountId,
+      displayName: String(member.displayName || "").trim().slice(0, 80),
+      progress: Math.min(100, Math.max(0, Number(member.progress) || 0))
+    });
+    return validMembers;
+  }, []);
+}
+
+function normalizeGroup(group) {
+  return { ...(group || {}), members: normalizeGroupMembers(group?.members) };
+}
+
+function mergeGroupMembers(existingMembers, incomingMembers, accountId, hasIncomingMembers) {
+  const members = new Map(normalizeGroupMembers(existingMembers).map((member) => [member.accountId, member]));
+  if (!hasIncomingMembers) return [...members.values()];
+  const incomingMember = normalizeGroupMembers(incomingMembers).find((member) => member.accountId === accountId);
+  if (incomingMember) members.set(accountId, incomingMember);
+  else if (accountId) members.delete(accountId);
+  return [...members.values()];
+}
+
 function normalizeSharedHub(hub = {}) {
   const shared = { ...structuredClone(emptyHub), ...hub };
   hubSharedKeys.forEach((key) => {
     if (key === "subjects") {
       shared.subjects = [...new Set((Array.isArray(shared.subjects) ? shared.subjects : []).map((subject) => String(subject).trim()).filter(Boolean))].slice(0, 7);
+      return;
+    }
+    if (key === "groups") {
+      shared.groups = uniqueById(shared.groups).map(normalizeGroup);
       return;
     }
     shared[key] = uniqueById(shared[key]);
@@ -129,6 +162,16 @@ function mergeSharedHub(baseHub, incomingHub, creatorId, deleted = {}) {
     (Array.isArray(incomingHub?.[key]) ? incomingHub[key] : []).forEach((item) => {
       if (!item?.id) return;
       if (deletedIds.has(item.id)) return;
+      if (key === "groups") {
+        const previous = existing.get(item.id) || {};
+        existing.set(item.id, normalizeGroup({
+          creatorId: item.creatorId || creatorId,
+          ...previous,
+          ...item,
+          members: mergeGroupMembers(previous.members, item.members, creatorId, Array.isArray(item.members))
+        }));
+        return;
+      }
       existing.set(item.id, { creatorId: item.creatorId || creatorId, ...existing.get(item.id), ...item });
     });
     next[key] = [...existing.values()];
@@ -158,6 +201,21 @@ function normalizeStore(store = emptyStore()) {
       normalized.sharedHub = mergeSharedHub(normalized.sharedHub, hub, accountId);
       account.data.hub = accountHubPersonal(hub);
     }
+  });
+  Object.entries(normalized.accounts).forEach(([accountId, account]) => {
+    const joinedGroupIds = account?.data?.hub?.joinedGroupIds || [];
+    const displayName = String(account?.displayName || accountId).trim();
+    joinedGroupIds.forEach((groupId) => {
+      const group = normalized.sharedHub.groups.find((item) => item.id === groupId);
+      if (!group || group.members.some((member) => member.accountId === accountId)) return;
+      group.members.push({ accountId, displayName, progress: 0 });
+    });
+  });
+  const accountNames = new Map(Object.entries(normalized.accounts).map(([accountId, account]) => [accountId, String(account?.displayName || accountId).trim()]));
+  normalized.sharedHub.groups.forEach((group) => {
+    group.members.forEach((member) => {
+      if (!member.displayName) member.displayName = accountNames.get(member.accountId) || member.accountId;
+    });
   });
   return normalized;
 }

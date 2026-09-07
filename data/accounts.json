@@ -211,7 +211,7 @@
             "1788255747203-ef4fbd8bdae91"
           ],
           "likedPostIds": [],
-          "points": 30,
+          "points": 50,
           "badges": [
             "New Member",
             "groupStarter",
@@ -232,7 +232,7 @@
         }
       },
       "createdAt": "2026-09-01T09:18:38.523Z",
-      "updatedAt": "2026-09-01T09:42:59.012Z"
+      "updatedAt": "2026-09-07T14:16:37.542Z"
     },
     "عمر": {
       "displayName": "عمر",
@@ -293,7 +293,23 @@
         "name": "المتفوقين",
         "subject": "عربى",
         "description": "شرح نحو",
-        "createdAt": "2026-09-01T09:42:27.203Z"
+        "createdAt": "2026-09-01T09:42:27.203Z",
+        "members": [
+          {
+            "accountId": "mohamed",
+            "progress": 0
+          },
+          {
+            "accountId": "ahmed",
+            "progress": 0
+          },
+          {
+            "accountId": "omar",
+            "progress": 0,
+            "displayName": "",
+            "updatedAt": "2026-09-07T14:08:10.152Z"
+          }
+        ]
       }
     ],
     "posts": [],

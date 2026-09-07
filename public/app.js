@@ -3,7 +3,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const copy = {
   en: {
-    navHome: "Home", navPlatform: "Platform", navAbout: "About",
+    navHome: "Home", navPlatform: "Platform", navAbout: "About", navFeatures: "Features",
     heroKicker: "Future-ready learning for every student",
     heroTitle: "Map your future. Stay in school. Learn together.",
     heroText: "A local-first educational platform that blends career planning, study organization, student collaboration, and accessibility tools.",
@@ -47,7 +47,7 @@ const copy = {
     questionsAnswers: "Questions & Answers", searchQuestionsPh: "Search questions", questionTitlePh: "Question title", questionDetailsPh: "Explain what you need help with", askQuestion: "Ask Question", saveQuestion: "Save Question",
     notesSharing: "Notes Sharing", noteTitlePh: "Note title", noteContentPh: "Write your note", createNote: "Create Note", saveNote: "Save Note",
     resourcesLibrary: "Resources Library", resourceTitlePh: "Resource title", resourceSubjectPh: "Your subject", resourceUrlPh: "Optional link or location", saveResource: "Save Resource", rewardSystem: "Reward System", addSubject: "+ Add", subjectLimit: "You can add up to 7 subjects.", noSubjects: "No subjects yet.", noResourcesInSubject: "No resources saved for this subject yet.",
-    noDescription: "No description yet.", member: "You are a member", openGroup: "Open group", leave: "Leave", join: "Join", noStudyGroups: "No study groups yet.", noStudyGroupsHint: "Create the first group for your class.",
+    noDescription: "No description yet.", member: "You are a member", openGroup: "Open group", leave: "Leave", join: "Join", members: "members", myProgress: "My progress", groupProgress: "Group progress", noMembersYet: "No members yet.", progressPercent: "Progress percentage", saveProgress: "Save progress", noStudyGroups: "No study groups yet.", noStudyGroupsHint: "Create the first group for your class.",
     likes: "likes", created: "Created", unlike: "Unlike", like: "Like", noReplies: "No replies yet.", replyPostPh: "Reply to this post", reply: "Reply", noPostsYet: "No posts yet.", noPostsHint: "Create a post to start the discussion board.",
     answers: "answers", asked: "Asked", bestAnswer: "Best Answer", markBest: "Mark Best", noAnswers: "No answers yet.", answerQuestionPh: "Answer this question", answer: "Answer", noMatchingQuestions: "No matching questions.", noMatchingQuestionsHint: "Ask one or change the search.",
     noSharedNotes: "No shared notes yet.", noSharedNotesHint: "Create a note and organize it by subject.", notes: "notes", savedLocally: "Saved locally without a link", noResources: "No resources saved yet.", noResourcesHint: "Press + Add to add up to 7 subjects, then save resources for them.", locked: "Locked",
@@ -61,7 +61,8 @@ const copy = {
     currentSettings: "Current Settings", resetAll: "Reset All", enabled: "Enabled", disabled: "Disabled", dyslexiaFriendly: "Dyslexia-friendly", colorBlindTheme: "Color blind theme"
   },
   ar: {
-    navHome: "الرئيسية", navPlatform: "المنصة", navAbout: "عن نكسورا",
+    members: "\u0639\u0636\u0648", myProgress: "\u062a\u0642\u062f\u0645\u064a", groupProgress: "\u062a\u0642\u062f\u0645 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629", noMembersYet: "\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0639\u0636\u0627\u0621 \u0628\u0639\u062f.", progressPercent: "\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0642\u062f\u0645", saveProgress: "\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645",
+    navHome: "الرئيسية", navPlatform: "المنصة", navAbout: "عن نكسورا", navFeatures: "المزايا",
     heroKicker: "تعلم جاهز للمستقبل لكل طالب",
     heroTitle: "ارسم مستقبلك. استمر في الدراسة. تعلم مع الآخرين.",
     heroText: "منصة تعليمية محلية تجمع تخطيط المستقبل وتنظيم الدراسة والتعاون الطلابي وأدوات الوصول.",
@@ -843,6 +844,20 @@ function normalizeHub(data) {
     hubData[key] = Array.isArray(hubData[key]) ? hubData[key] : [];
   });
   hubData.joinedGroupIds = Array.isArray(hubData.joinedGroupIds) ? hubData.joinedGroupIds : [];
+  hubData.groups = hubData.groups.map((group) => {
+    const item = group && typeof group === "object" ? group : {};
+    const seenMemberIds = new Set();
+    return {
+      ...item,
+      members: (Array.isArray(item.members) ? item.members : []).reduce((validMembers, member) => {
+        const accountId = String(member?.accountId || "").trim();
+        if (!accountId || seenMemberIds.has(accountId)) return validMembers;
+        seenMemberIds.add(accountId);
+        validMembers.push({ ...member, accountId, displayName: String(member.displayName || "").trim().slice(0, 80), progress: Math.min(100, Math.max(0, Number(member.progress) || 0)) });
+        return validMembers;
+      }, [])
+    };
+  });
   hubData.likedPostIds = Array.isArray(hubData.likedPostIds) ? hubData.likedPostIds : [];
   hubData.badges = Array.isArray(hubData.badges) ? hubData.badges : ["New Member"];
   hubData.unlocked = Array.isArray(hubData.unlocked) ? hubData.unlocked : [];
@@ -880,6 +895,14 @@ function stampHubItem(item = {}) {
 
 function stampHubChild(item = {}) {
   return { authorId: state.accountId || "local", ...item };
+}
+
+function hubMemberIdentity() {
+  const accountId = state.accountId || "local";
+  return {
+    accountId,
+    displayName: state.user?.profile?.displayName || state.user?.displayName || accountId
+  };
 }
 
 function markHubDeleted(key, id) {
@@ -981,18 +1004,46 @@ function renderHubApp() {
 
 function renderHubGroups() {
   $("#hubGroupList").innerHTML = hub.groups.length ? hub.groups.map((group) => {
-    const joined = hub.joinedGroupIds.includes(group.id);
+    const accountId = state.accountId || "local";
+    const member = group.members.find((item) => item.accountId === accountId);
+    const joined = Boolean(member) || hub.joinedGroupIds.includes(group.id);
+    const membersCount = group.members.length + (joined && !member ? 1 : 0);
+    const progress = member?.progress || 0;
+    const membersList = group.members.length ? group.members.map((item) => `
+      <div class="hub-member-progress">
+        <div><strong>${escapeHtml(item.displayName || item.accountId)}</strong><span>${item.progress}%</span></div>
+        <progress value="${item.progress}" max="100">${item.progress}%</progress>
+      </div>
+    `).join("") : `<small>${t("noMembersYet")}</small>`;
     return `
-      <article class="hub-card">
+      <div class="hub-group-pair">
+        <article class="hub-card">
         <div class="hub-row"><strong>${escapeHtml(group.name)}</strong><span class="hub-pill blue">${escapeHtml(group.subject)}</span></div>
         <p>${escapeHtml(group.description || t("noDescription"))}</p>
-        <small>${joined ? t("member") : t("openGroup")}</small>
+        <div class="hub-meta">
+          <span class="hub-pill gold">${membersCount} ${t("members")}</span>
+          <small>${joined ? t("member") : t("openGroup")}</small>
+        </div>
+        ${joined ? `
+          <form class="hub-group-progress" data-hub-group-progress="${group.id}">
+            <label for="group-progress-${group.id}">${t("myProgress")}</label>
+            <input id="group-progress-${group.id}" name="progress" type="number" min="0" max="100" step="1" value="${progress}" aria-label="${t("progressPercent")}">
+            <span>%</span>
+            <button class="ghost-button" type="submit">${t("saveProgress")}</button>
+          </form>
+        ` : ""}
         <div class="hub-actions">
           <button class="ghost-button" data-hub-group-toggle="${group.id}">${joined ? t("leave") : t("join")}</button>
           <button class="ghost-button" data-hub-group-edit="${group.id}">${t("edit")}</button>
           <button class="ghost-button" data-hub-group-delete="${group.id}">${t("delete")}</button>
         </div>
-      </article>
+        </article>
+        <aside class="hub-group-members">
+          <small>${t("groupProgress")}</small>
+          <strong>${escapeHtml(group.name)}</strong>
+          <div class="hub-members-list">${membersList}</div>
+        </aside>
+      </div>
     `;
   }).join("") : `<article class="hub-card"><strong>${t("noStudyGroups")}</strong><small>${t("noStudyGroupsHint")}</small></article>`;
 }
@@ -1127,7 +1178,10 @@ $("#hubGroupForm").addEventListener("submit", (event) => {
   const data = Object.fromEntries(new FormData(form).entries());
   if (data.id) Object.assign(hub.groups.find((group) => group.id === data.id), { name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim() });
   else {
-    hub.groups.unshift(stampHubItem({ id: hubUid(), name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), createdAt: new Date().toISOString() }));
+    const member = hubMemberIdentity();
+    const groupId = hubUid();
+    hub.groups.unshift(stampHubItem({ id: groupId, name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), members: [{ ...member, progress: 0, joinedAt: new Date().toISOString() }], createdAt: new Date().toISOString() }));
+    if (!hub.joinedGroupIds.includes(groupId)) hub.joinedGroupIds.push(groupId);
     addHubPoints(20, t("createGroup"));
   }
   saveHub();
@@ -1141,7 +1195,16 @@ $("#hubGroupList").addEventListener("click", (event) => {
   const group = hub.groups.find((item) => item.id === id);
   if (event.target.dataset.hubGroupToggle) {
     const joined = hub.joinedGroupIds.includes(id);
-    hub.joinedGroupIds = joined ? hub.joinedGroupIds.filter((groupId) => groupId !== id) : [...hub.joinedGroupIds, id];
+    const member = hubMemberIdentity();
+    const accountId = member.accountId;
+    group.members = Array.isArray(group.members) ? group.members : [];
+    if (joined) {
+      hub.joinedGroupIds = hub.joinedGroupIds.filter((groupId) => groupId !== id);
+      group.members = group.members.filter((member) => member.accountId !== accountId);
+    } else {
+      hub.joinedGroupIds = [...hub.joinedGroupIds, id];
+      group.members.push({ ...member, progress: 0, joinedAt: new Date().toISOString() });
+    }
     if (!joined) addHubPoints(10, t("join"));
   }
   if (event.target.dataset.hubGroupEdit) {
@@ -1158,6 +1221,19 @@ $("#hubGroupList").addEventListener("click", (event) => {
     hub.groups = hub.groups.filter((item) => item.id !== id);
     hub.joinedGroupIds = hub.joinedGroupIds.filter((groupId) => groupId !== id);
   }
+  saveHub();
+  renderHubApp();
+});
+
+$("#hubGroupList").addEventListener("submit", (event) => {
+  const form = event.target.closest("[data-hub-group-progress]");
+  if (!form) return;
+  event.preventDefault();
+  const group = hub.groups.find((item) => item.id === form.dataset.hubGroupProgress);
+  const member = group?.members?.find((item) => item.accountId === (state.accountId || "local"));
+  if (!member) return;
+  member.progress = Math.min(100, Math.max(0, Number(form.elements.progress.value) || 0));
+  member.updatedAt = new Date().toISOString();
   saveHub();
   renderHubApp();
 });
