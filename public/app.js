@@ -8,11 +8,29 @@ const copy = {
     heroTitle: "Map your future. Stay in school. Learn together.",
     heroText: "A local-first educational platform that blends career planning, study organization, student collaboration, and accessibility tools.",
     startNow: "Start now", exploreFeatures: "Explore features",
-    featuresKicker: "One connected learning space", featuresTitle: "Four platforms inside NEXORA",
+    featuresKicker: "One connected learning space", featuresTitle: "Five platforms inside NEXORA",
     futureMap: "Future Map", futureMapDesc: "Assess personality, interests, and skills to build an educational roadmap.",
     staySchool: "Stay In School", staySchoolDesc: "Track goals, weekly progress, achievements, and study streaks.",
     studentHub: "Student Hub", studentHubDesc: "Create local discussions, study groups, and question threads.",
     inclusive: "Inclusive Learning", inclusiveDesc: "Adjust font size, contrast, and reading mode for easier study.",
+    personalAssistant: "Personal Assistant", assistantDesc: "Ask Gemini questions and get help with PDF and image files.",
+    voiceAssistant: "Voice Assistant — المساعد الصوتي", voiceAssistantDesc: "Talk naturally with NEXORA and control the platform by voice.",
+    voiceStart: "Start conversation", voiceStop: "Stop conversation", voiceReconnect: "Reconnect", voiceNew: "New conversation",
+    voiceListening: "Nexora is listening...", voiceProcessing: "Nexora is thinking...", voiceSpeaking: "Nexora is speaking...", voiceDisconnected: "Connection error",
+    voiceReady: "Tap Nexora to start talking", voiceConnecting: "Connecting...", voiceMute: "Mute microphone", voiceUnmute: "Unmute microphone", voicePermission: "Microphone permission is required.", voiceConnectionError: "Voice connection failed. Try again.",
+    voiceNoConversations: "Your voice conversations will appear here.", voiceHistory: "Conversation history", voiceClear: "Clear voice history",
+    voiceClearConfirm: "Clear all voice conversations? This cannot be undone.", voiceDeleteConfirm: "Delete this voice conversation?",
+    voiceTranscript: "Live transcript", voicePrivacy: "Voice transcripts are saved to your account. Permanent API keys never reach your browser.",
+    voiceAttachFiles: "Choose PDF or image", voiceAttachHint: "Choose a file, start the voice conversation, then ask your question by voice.",
+    newChat: "New chat", assistantMessagePh: "Ask your personal assistant", attachFiles: "Attach PDF or images",
+    clearChats: "Delete all chats", deleteChat: "Delete chat", deleteChatConfirm: "Delete this conversation?", deleteAllChatsConfirm: "Delete all saved conversations? This cannot be undone.",
+    nexoraName: "NEXORA", chatsDeleted: "Conversations deleted.",
+    sendMessage: "Send", assistantPrivacy: "Messages are saved to your account. Attached files are sent to Google Gemini for this reply and are not stored.",
+    assistantWelcome: "Hi! Ask a question or attach a PDF or image to get started.", assistantNoChats: "Your saved conversations will appear here.",
+    assistantOlderMessages: "Showing the latest {count} messages for smoother scrolling.",
+    assistantThinking: "Thinking...", assistantReady: "Your conversation is saved automatically.", assistantFileLimit: "Choose up to 3 PDF or image files, with a combined size of 6 MB or less.",
+    assistantFileType: "Only PDF, JPEG, PNG, and WebP files are supported.", assistantSendError: "Could not send your message.",
+    backToPlatform: "Back to platform", futureMapPoints: "Future Map points", schoolPoints: "Stay In School points",
     dashboard: "Dashboard", points: "Points", platforms: "Platforms", enter: "Enter",
     futureIntro: "Create a practical path from who you are to where you want to go.",
     personalityPh: "Your personality style", interestsPh: "Your interests", skillsPh: "Skills you have or want",
@@ -58,20 +76,42 @@ const copy = {
     colorBlindSupport: "Color Blind Support", switchInstantly: "Switch instantly", protanopia: "Protanopia", deuteranopia: "Deuteranopia", tritanopia: "Tritanopia",
     keyboardNavigation: "Keyboard Navigation", shortcutTab: "Move between controls", shortcutActivate: "Activate focused controls", shortcutIncrease: "Increase font size", shortcutDecrease: "Decrease font size", shortcutReset: "Reset font size", shortcutContrast: "Toggle high contrast", shortcutDark: "Toggle dark mode", shortcutReading: "Toggle reading mode", shortcutDyslexia: "Toggle dyslexia mode",
     readablePreview: "Readable Preview", previewTitle: "Every student deserves a clear path to learning.", previewText: "Inclusive Learning adjusts the whole Nexora interface instantly, so students can choose the text size, spacing, contrast, color support, and reading style that helps them focus.",
-    currentSettings: "Current Settings", resetAll: "Reset All", enabled: "Enabled", disabled: "Disabled", dyslexiaFriendly: "Dyslexia-friendly", colorBlindTheme: "Color blind theme"
+    currentSettings: "Current Settings", resetAll: "Reset All", enabled: "Enabled", disabled: "Disabled", dyslexiaFriendly: "Dyslexia-friendly", colorBlindTheme: "Color blind theme",
+    accountProfile: "Account Profile", accountInformation: "Account information", displayName: "Display name", accountId: "Account ID", age: "Age", country: "Country", educationLevel: "Education level", passwordNotShown: "Your password is private and is never shown here.", pointsProgress: "Points & progress", learningPoints: "Learning points", totalPoints: "Total points", weeklyProgress: "Weekly progress", monthlyProgress: "Monthly progress", learningSummary: "Learning summary", badges: "Badges",
+    authLoginKicker: "Student login", authLoginTitle: "Welcome back", authLoginDescription: "Sign in to continue your points, progress, plans, and settings.", authRegisterKicker: "New student account", authRegisterTitle: "Create your account", authRegisterDescription: "Create an account to save your points, progress, plans, and settings.", authNameLabel: "Account display name", authNamePlaceholder: "Your name on NEXORA", authPasswordLabel: "Password", authPasswordPlaceholder: "At least 4 characters", authLoginSubmit: "Sign in", authRegisterSubmit: "Create account", authNoAccount: "New to NEXORA?", authCreateLink: "Create an account", authHaveAccount: "Already have an account?", authLoginLink: "Sign in", authSigningIn: "Signing in...", authCreating: "Creating account...", authLoggedOut: "Logged out. Sign in again to continue.",
+    adminDashboard: "Admin dashboard", adminDashboardIntro: "Account activity across NEXORA.", adminAccounts: "Registered accounts", refresh: "Refresh", totalAccounts: "Total accounts", activeAccounts: "Active now", inactiveAccounts: "Inactive", lastLogin: "Last login", never: "Never", adminProgress: "Progress", adminTotalPoints: "Total points", adminGoalsDone: "Goals completed", adminTasksDone: "Tasks completed", adminStudyHours: "Study hours", adminStreak: "Study streak", adminPointsBreakdown: "Points: Learning {learning} • School {school} • Community {community}", adminDeleteAccount: "Delete account", adminDeleteConfirm: "Delete this account and all its saved data? This cannot be undone."
   },
   ar: {
+    authLoginKicker: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authLoginTitle: "\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649", authLoginDescription: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0627\u0633\u062a\u0645\u0631\u0627\u0631 \u0641\u064a \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authRegisterKicker: "\u062d\u0633\u0627\u0628 \u0637\u0627\u0644\u0628 \u062c\u062f\u064a\u062f", authRegisterTitle: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0643", authRegisterDescription: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b \u0644\u062d\u0641\u0638 \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authNameLabel: "\u0627\u0633\u0645 \u0627\u0644\u062d\u0633\u0627\u0628", authNamePlaceholder: "\u0627\u0633\u0645\u0643 \u0639\u0644\u0649 NEXORA", authPasswordLabel: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631", authPasswordPlaceholder: "4 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", authLoginSubmit: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authRegisterSubmit: "\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628", authNoAccount: "\u0644\u064a\u0633 \u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628\u061f", authCreateLink: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b", authHaveAccount: "\u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628 \u0628\u0627\u0644\u0641\u0639\u0644\u061f", authLoginLink: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643", authSigningIn: "\u062c\u0627\u0631\u064d \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644...", authCreating: "\u062c\u0627\u0631\u064d \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628...", authLoggedOut: "\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c. \u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0645\u062a\u0627\u0628\u0639\u0629.", adminDashboard: "\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u062f\u064a\u0631", adminDashboardIntro: "\u0645\u062a\u0627\u0628\u0639\u0629 \u062d\u0633\u0627\u0628\u0627\u062a NEXORA \u0648\u0646\u0634\u0627\u0637\u0647\u0627.", adminAccounts: "\u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u0644\u0629", refresh: "\u062a\u062d\u062f\u064a\u062b", totalAccounts: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a", activeAccounts: "\u0646\u0634\u0637 \u0627\u0644\u0622\u0646", inactiveAccounts: "\u063a\u064a\u0631 \u0646\u0634\u0637", lastLogin: "\u0622\u062e\u0631 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644", never: "\u0644\u0645 \u064a\u0633\u062c\u0644 \u062f\u062e\u0648\u0644", adminProgress: "\u0627\u0644\u062a\u0642\u062f\u0645", adminTotalPoints: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0646\u0642\u0627\u0637", adminGoalsDone: "\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminTasksDone: "\u0627\u0644\u0645\u0647\u0627\u0645 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminStudyHours: "\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629", adminStreak: "\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062f\u0631\u0627\u0633\u0629", adminPointsBreakdown: "\u0627\u0644\u0646\u0642\u0627\u0637: \u0627\u0644\u062a\u0639\u0644\u0645 {learning} \u2022 \u0627\u0644\u0645\u062f\u0631\u0633\u0629 {school} \u2022 \u0627\u0644\u0645\u062c\u062a\u0645\u0639 {community}", adminDeleteAccount: "\u062d\u0630\u0641 \u0627\u0644\u062d\u0633\u0627\u0628", adminDeleteConfirm: "\u0647\u0644 \u062a\u0631\u064a\u062f \u062d\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0648\u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647 \u0646\u0647\u0627\u0626\u064a\u064b\u0627\u061f \u0644\u0627 \u064a\u0645\u0643\u0646 \u0627\u0644\u062a\u0631\u0627\u062c\u0639 \u0639\u0646 \u0630\u0644\u0643.",
     members: "\u0639\u0636\u0648", myProgress: "\u062a\u0642\u062f\u0645\u064a", groupProgress: "\u062a\u0642\u062f\u0645 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629", noMembersYet: "\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0639\u0636\u0627\u0621 \u0628\u0639\u062f.", progressPercent: "\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0642\u062f\u0645", saveProgress: "\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645",
     navHome: "الرئيسية", navPlatform: "المنصة", navAbout: "عن نكسورا", navFeatures: "المزايا",
     heroKicker: "تعلم جاهز للمستقبل لكل طالب",
     heroTitle: "ارسم مستقبلك. استمر في الدراسة. تعلم مع الآخرين.",
     heroText: "منصة تعليمية محلية تجمع تخطيط المستقبل وتنظيم الدراسة والتعاون الطلابي وأدوات الوصول.",
     startNow: "ابدأ الآن", exploreFeatures: "استكشف المزايا",
-    featuresKicker: "مساحة تعلم واحدة", featuresTitle: "أربع منصات داخل NEXORA",
+    featuresKicker: "مساحة تعلم واحدة", featuresTitle: "خمس منصات داخل NEXORA",
     futureMap: "خريطة المستقبل", futureMapDesc: "قيّم شخصيتك واهتماماتك ومهاراتك لبناء مسار تعليمي.",
     staySchool: "ابق في المدرسة", staySchoolDesc: "تابع الأهداف والتقدم الأسبوعي والإنجازات وسلسلة الدراسة.",
     studentHub: "مركز الطلاب", studentHubDesc: "أنشئ نقاشات ومجموعات دراسة وأسئلة محلية.",
     inclusive: "تعلم شامل", inclusiveDesc: "اضبط حجم الخط والتباين ووضع القراءة لتعلم أسهل.",
+    personalAssistant: "المساعد الشخصي", assistantDesc: "اسأل Gemini واحصل على مساعدة في ملفات PDF والصور.",
+    voiceAssistant: "المساعد الصوتي — Voice Assistant", voiceAssistantDesc: "تحدث مع نكسورا بشكل طبيعي وتحكم في المنصة بصوتك.",
+    voiceStart: "بدء المحادثة", voiceStop: "إيقاف المحادثة", voiceReconnect: "إعادة الاتصال", voiceNew: "محادثة جديدة",
+    voiceListening: "نكسورا يستمع...", voiceProcessing: "نكسورا يفكر...", voiceSpeaking: "نكسورا يتحدث...", voiceDisconnected: "خطأ في الاتصال",
+    voiceReady: "اضغط على نكسورا لبدء الحديث", voiceConnecting: "جار الاتصال...", voiceMute: "كتم الميكروفون", voiceUnmute: "إلغاء كتم الميكروفون", voicePermission: "يلزم السماح باستخدام الميكروفون.", voiceConnectionError: "فشل الاتصال. حاول مرة أخرى.",
+    voiceNoConversations: "ستظهر محادثاتك الصوتية هنا.", voiceHistory: "سجل المحادثات", voiceClear: "مسح سجل الصوت",
+    voiceClearConfirm: "هل تريد مسح كل المحادثات الصوتية؟ لا يمكن التراجع عن ذلك.", voiceDeleteConfirm: "هل تريد حذف هذه المحادثة الصوتية؟",
+    voiceTranscript: "النص المباشر", voicePrivacy: "يتم حفظ نصوص الصوت في حسابك. لا تصل مفاتيح API الدائمة إلى متصفحك.",
+    voiceAttachFiles: "اختر PDF أو صورة", voiceAttachHint: "اختر الملف، ابدأ المحادثة الصوتية، ثم اسأل بصوتك.",
+    newChat: "محادثة جديدة", assistantMessagePh: "اسأل مساعدك الشخصي", attachFiles: "أرفق PDF أو صورا",
+    clearChats: "مسح كل المحادثات", deleteChat: "حذف المحادثة", deleteChatConfirm: "هل تريد حذف هذه المحادثة؟", deleteAllChatsConfirm: "هل تريد حذف كل المحادثات المحفوظة؟ لا يمكن التراجع عن ذلك.",
+    nexoraName: "نكسورا", chatsDeleted: "تم حذف المحادثات.",
+    sendMessage: "إرسال", assistantPrivacy: "تُحفظ الرسائل في حسابك. تُرسل الملفات إلى Google Gemini للرد ولا تُخزّن.",
+    assistantWelcome: "أهلا! اكتب سؤالك أو أرفق ملف PDF أو صورة للبدء.", assistantNoChats: "ستظهر محادثاتك المحفوظة هنا.",
+    assistantOlderMessages: "يتم عرض آخر {count} رسالة لتسهيل التمرير.",
+    assistantThinking: "جاري التفكير...", assistantReady: "تُحفظ المحادثة تلقائيا.", assistantFileLimit: "اختر حتى 3 ملفات PDF أو صور، بإجمالي لا يتجاوز 6 ميجابايت.",
+    assistantFileType: "الصيغ المدعومة هي PDF وJPEG وPNG وWebP فقط.", assistantSendError: "تعذر إرسال رسالتك.",
+    backToPlatform: "العودة للمنصة", futureMapPoints: "نقاط خريطة المستقبل", schoolPoints: "نقاط ابق في المدرسة",
     dashboard: "لوحة التحكم", points: "النقاط", platforms: "المنصات", enter: "دخول",
     futureIntro: "اصنع مسارا عمليا من قدراتك الحالية إلى هدفك القادم.",
     personalityPh: "نمط شخصيتك", interestsPh: "اهتماماتك", skillsPh: "مهاراتك الحالية أو المطلوبة",
@@ -117,7 +157,8 @@ const copy = {
     colorBlindSupport: "دعم عمى الألوان", switchInstantly: "تبديل فوري", protanopia: "بروتانوبيا", deuteranopia: "ديوترانوبيا", tritanopia: "تريتانوبيا",
     keyboardNavigation: "التنقل بلوحة المفاتيح", shortcutTab: "التنقل بين عناصر التحكم", shortcutActivate: "تفعيل العنصر المحدد", shortcutIncrease: "تكبير حجم الخط", shortcutDecrease: "تصغير حجم الخط", shortcutReset: "إعادة ضبط حجم الخط", shortcutContrast: "تبديل التباين العالي", shortcutDark: "تبديل الوضع الداكن", shortcutReading: "تبديل وضع القراءة", shortcutDyslexia: "تبديل وضع عسر القراءة",
     readablePreview: "معاينة القراءة", previewTitle: "كل طالب يستحق طريقا واضحا للتعلم.", previewText: "يضبط تعلم شامل واجهة نكسورا بالكامل فوريا، حتى يختار الطلاب حجم النص والتباعد والتباين ودعم الألوان وأسلوب القراءة الذي يساعدهم على التركيز.",
-    currentSettings: "الإعدادات الحالية", resetAll: "إعادة ضبط الكل", enabled: "مفعل", disabled: "غير مفعل", dyslexiaFriendly: "مناسب لعسر القراءة", colorBlindTheme: "ثيم عمى الألوان"
+    currentSettings: "الإعدادات الحالية", resetAll: "إعادة ضبط الكل", enabled: "مفعل", disabled: "غير مفعل", dyslexiaFriendly: "مناسب لعسر القراءة", colorBlindTheme: "ثيم عمى الألوان",
+    accountProfile: "ملف الحساب", accountInformation: "بيانات الحساب", displayName: "اسم العرض", accountId: "معرف الحساب", age: "العمر", country: "الدولة", educationLevel: "المرحلة التعليمية", passwordNotShown: "كلمة المرور خاصة ولا تُعرض هنا.", pointsProgress: "النقاط والتقدم", learningPoints: "نقاط التعلم", totalPoints: "إجمالي النقاط", weeklyProgress: "التقدم الأسبوعي", monthlyProgress: "التقدم الشهري", learningSummary: "ملخص التعلم", badges: "الشارات"
   }
 };
 
@@ -140,9 +181,36 @@ let state = {
   user: createGuestUser(),
   lang: localStorage.getItem("nexora_lang") || "en",
   accountId: null,
-  authenticated: false
+  authToken: null,
+  authenticated: false,
+  isAdmin: false
 };
 let saveAccountTimer = null;
+let authMode = "login";
+let assistantChats = [];
+let activeAssistantChatId = null;
+let assistantBusy = false;
+let voiceConversations = [];
+let activeVoiceConversationId = null;
+let voiceSocket = null;
+let voiceAudioContext = null;
+let voiceInputContext = null;
+let voiceInputStream = null;
+let voiceInputSource = null;
+let voiceInputProcessor = null;
+let voiceOutputSources = [];
+let voiceNextAudioTime = 0;
+let voiceSessionMessages = [];
+let voiceSessionStartedAt = null;
+let voiceSetupComplete = false;
+let voiceConnecting = false;
+let voiceMuted = false;
+let voiceConnectionTimeout = null;
+let voiceLastNavigationText = "";
+let voiceNavigationPending = false;
+let voicePendingFiles = [];
+let voicePendingLogout = false;
+let voicePreparedStream = null;
 
 function t(key) {
   return copy[state.lang][key] || copy.en[key] || key;
@@ -169,9 +237,12 @@ function applyLanguage() {
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
   $("#langToggle").textContent = state.lang === "ar" ? "English" : "العربية";
+  $("#authLanguageToggle").textContent = state.lang === "ar" ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064a\u0629";
   $$("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
   $$("[data-i18n-placeholder]").forEach((node) => { node.placeholder = t(node.dataset.i18nPlaceholder); });
   localStorage.setItem("nexora_lang", state.lang);
+  if (typeof renderVoice === "function") renderVoice();
+  updateAuthMode();
 }
 
 function applyTheme() {
@@ -211,7 +282,7 @@ function saveAccountNow() {
   if (!state.authenticated || !state.accountId) return Promise.resolve();
   return apiRequest(`/api/accounts/${encodeURIComponent(state.accountId)}/save`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
     body: JSON.stringify(accountPayload())
   }).catch((error) => {
     console.error(error);
@@ -234,16 +305,30 @@ function applyAccountData(data) {
   if (data.inc) inc = { ...incDefault, ...data.inc };
 }
 
+function updateAuthMode() {
+  const register = authMode === "register";
+  $("#authKicker").textContent = t(register ? "authRegisterKicker" : "authLoginKicker");
+  $("#authTitle").textContent = t(register ? "authRegisterTitle" : "authLoginTitle");
+  $("#authDescription").textContent = t(register ? "authRegisterDescription" : "authLoginDescription");
+  $("#authSubmit").textContent = t(register ? "authRegisterSubmit" : "authLoginSubmit");
+  $("#authModePrompt").textContent = t(register ? "authHaveAccount" : "authNoAccount");
+  $("#authModeToggle").textContent = t(register ? "authLoginLink" : "authCreateLink");
+  $("#authForm").elements.password.autocomplete = register ? "new-password" : "current-password";
+}
+
 function showAuth(message = "") {
   $("#authScreen").classList.remove("hidden");
   $("#logoutButton").classList.add("hidden");
+  $("#accountProfileButton").classList.add("hidden");
   $("#authMessage").textContent = message;
   $("#authMessage").classList.toggle("error", Boolean(message));
+  updateAuthMode();
 }
 
 function hideAuth() {
   $("#authScreen").classList.add("hidden");
   $("#logoutButton").classList.remove("hidden");
+  $("#accountProfileButton").classList.remove("hidden");
 }
 
 $("#authForm").addEventListener("submit", async (event) => {
@@ -251,22 +336,27 @@ $("#authForm").addEventListener("submit", async (event) => {
   const form = event.currentTarget;
   const message = $("#authMessage");
   const data = Object.fromEntries(new FormData(form).entries());
-  message.textContent = "Opening account...";
+  message.textContent = t(authMode === "register" ? "authCreating" : "authSigningIn");
   message.classList.remove("error");
   form.querySelector("button").disabled = true;
 
   try {
-    const result = await apiRequest("/api/auth/login", {
+    const result = await apiRequest(`/api/auth/${authMode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
 
     state.accountId = result.accountId;
+    state.authToken = result.token;
     state.authenticated = true;
+    state.isAdmin = Boolean(result.isAdmin);
     localStorage.setItem("nexora_last_account", data.displayName.trim());
     applyAccountData(result.data || {});
+    sendAccountHeartbeat();
     await loadSharedHub();
+    await loadAssistantChats();
+    await loadVoiceConversations();
     hideAuth();
     renderUser();
     location.hash = "platform";
@@ -278,14 +368,35 @@ $("#authForm").addEventListener("submit", async (event) => {
   }
 });
 
+$("#authModeToggle").addEventListener("click", () => {
+  authMode = authMode === "login" ? "register" : "login";
+  $("#authMessage").textContent = "";
+  $("#authMessage").classList.remove("error");
+  updateAuthMode();
+});
+
+$("#authLanguageToggle").addEventListener("click", () => {
+  state.lang = state.lang === "en" ? "ar" : "en";
+  applyLanguage();
+});
+
 $("#logoutButton").addEventListener("click", async () => {
   await saveAccountNow();
   state.accountId = null;
+  state.authToken = null;
   state.authenticated = false;
+  state.isAdmin = false;
+  assistantChats = [];
+  activeAssistantChatId = null;
+  stopVoiceSession(false);
+  voiceConversations = [];
+  activeVoiceConversationId = null;
+  renderVoice();
+  renderAssistant();
   state.user = createGuestUser();
   $("#platform").classList.add("hidden");
   $("#authForm").reset();
-  showAuth("Logged out. Open your account again to continue.");
+  showAuth(t("authLoggedOut"));
 });
 
 function applyAccessibility(settings = state.user?.accessibility) {
@@ -300,9 +411,13 @@ function applyAccessibility(settings = state.user?.accessibility) {
 }
 
 function setView(view) {
+  if (view === "admin" && !state.isAdmin) return;
   $$(".view").forEach((item) => item.classList.remove("active"));
   $(`#view-${view}`).classList.add("active");
   $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === view));
+  if (view === "assistant") renderAssistant();
+  if (view === "voice") renderVoice();
+  if (view === "admin") loadAdminOverview().catch(console.error);
   location.hash = "platform";
 }
 
@@ -317,23 +432,174 @@ function renderRoadmap() {
 function renderUser() {
   const displayName = state.user.profile.displayName || state.user.displayName || "NEXORA";
   $("#platform").classList.remove("hidden");
+  $("#adminDashboardButton").classList.toggle("hidden", !state.isAdmin);
   $("#welcomeName").textContent = displayName;
-  $("#pointsValue").textContent = state.user.points;
+  renderProfile();
+  renderPointTotals();
   $("#badgeList").textContent = `${state.user.badges.join(" • ")} • ${state.user.streak} ${state.user.streak === 1 ? t("day") : t("days")}`;
   applyAccessibility(state.user.accessibility);
   renderRoadmap();
   renderSchoolApp();
   renderHubApp();
   renderInclusiveApp();
+  renderAssistant();
 }
+
+function adminDate(value) {
+  return value ? new Date(value).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US") : t("never");
+}
+
+async function loadAdminOverview() {
+  if (!state.isAdmin) return;
+  const result = await apiRequest("/api/admin/overview", { headers: { Authorization: `Bearer ${state.authToken}` } });
+  $("#adminSummary").innerHTML = [[t("totalAccounts"), result.totalAccounts], [t("activeAccounts"), result.activeAccounts], [t("inactiveAccounts"), result.inactiveAccounts]]
+    .map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join("");
+  $("#adminAccountList").innerHTML = result.accounts.map((account) => {
+    const progress = account.progress;
+    const breakdown = tf("adminPointsBreakdown", { learning: progress.learningPoints, school: progress.schoolPoints, community: progress.communityPoints });
+    const removeButton = account.accountId === state.accountId ? "" : `<button class="admin-delete-button" type="button" data-admin-delete-account="${escapeHtml(account.accountId)}">${t("adminDeleteAccount")}</button>`;
+    return `<article class="admin-account"><div class="admin-account-identity"><strong>${escapeHtml(account.displayName)}</strong><small>${escapeHtml(account.accountId)}</small></div><span class="admin-status ${account.isActive ? "active" : "inactive"}">${account.isActive ? t("activeAccounts") : t("inactiveAccounts")}</span><small>${t("lastLogin")}: ${escapeHtml(adminDate(account.lastLoginAt))}</small>${removeButton}<section class="admin-progress"><h4>${t("adminProgress")}</h4><div class="admin-progress-stats"><span><b>${progress.totalPoints}</b>${t("adminTotalPoints")}</span><span><b>${progress.completedGoals}</b>${t("adminGoalsDone")}</span><span><b>${progress.completedTasks}</b>${t("adminTasksDone")}</span><span><b>${progress.studyHours}</b>${t("adminStudyHours")}</span><span><b>${progress.streak}</b>${t("adminStreak")}</span></div><small>${escapeHtml(breakdown)}</small></section></article>`;
+  }).join("");
+}
+
+function sendAccountHeartbeat() {
+  if (!state.authenticated || !state.authToken) return;
+  apiRequest("/api/accounts/heartbeat", { method: "POST", headers: { Authorization: `Bearer ${state.authToken}` } }).catch(() => {});
+}
+
+function accountInitial(name) {
+  return Array.from(String(name || "N").trim())[0]?.toLocaleUpperCase() || "N";
+}
+
+function profileValue(value) {
+  const text = String(value || "").trim();
+  return text || "—";
+}
+
+function setProfileProgress(id, value) {
+  const progress = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  $(`#${id}`).value = progress;
+  $(`#${id}Value`).textContent = `${progress}%`;
+}
+
+function renderProfile() {
+  const profile = state.user.profile || {};
+  const displayName = profile.displayName || state.user.displayName || "NEXORA";
+  const school = sisMetrics();
+  const community = hubMetrics();
+  const learningPoints = Number(state.user.points) || 0;
+  const schoolPoints = Number(sis.points) || 0;
+  const communityPoints = Number(hub.points) || 0;
+  const allBadges = [...new Set([...(state.user.badges || []), ...(hub.badges || [])])];
+  const initial = accountInitial(displayName);
+
+  $("#accountProfileButton").textContent = initial;
+  $("#accountProfileButton").setAttribute("aria-label", `${t("accountProfile")}: ${displayName}`);
+  $("#accountProfileButton").title = t("accountProfile");
+  $("#profileAvatar").textContent = initial;
+  $("#profileName").textContent = displayName;
+  $("#profileAccountId").textContent = `${t("accountId")}: ${state.accountId || state.user.accountId || "—"}`;
+  $("#profileDisplayName").textContent = profileValue(displayName);
+  $("#profileAccountValue").textContent = profileValue(state.accountId || state.user.accountId);
+  $("#profileAge").textContent = profileValue(profile.age);
+  $("#profileCountry").textContent = profileValue(profile.country);
+  $("#profileEducation").textContent = profileValue(profile.educationLevel);
+  $("#profileLearningPoints").textContent = learningPoints;
+  $("#profileCommunityPoints").textContent = communityPoints;
+  $("#profileSchoolPoints").textContent = schoolPoints;
+  $("#profileTotalPoints").textContent = learningPoints + schoolPoints + communityPoints;
+  setProfileProgress("profileWeeklyProgress", school.weeklyProgress);
+  setProfileProgress("profileMonthlyProgress", school.monthlyProgress);
+  $("#profileCompletedGoals").textContent = school.completedGoals;
+  $("#profileCompletedTasks").textContent = school.completedTasks;
+  $("#profileStudyHours").textContent = school.studyHours.toFixed(1);
+  $("#profileStreak").textContent = school.streak;
+  $("#profileCommunityLevel").textContent = community.level;
+  $("#profileAchievements").textContent = (sis.unlocked?.length || 0) + (hub.unlocked?.length || 0);
+  $("#profileBadges").innerHTML = allBadges.length
+    ? allBadges.map((badge) => `<span>${escapeHtml(knownBadgeLabel(badge))}</span>`).join("")
+    : `<span>—</span>`;
+}
+
+function renderPointTotals() {
+  const total = (Number(state.user?.points) || 0) + (Number(sis?.points) || 0) + (Number(hub?.points) || 0);
+  $("#pointsValue").textContent = total;
+  $("#profileLearningPoints").textContent = Number(state.user?.points) || 0;
+  $("#profileSchoolPoints").textContent = Number(sis?.points) || 0;
+  $("#profileCommunityPoints").textContent = Number(hub?.points) || 0;
+  $("#profileTotalPoints").textContent = total;
+}
+
+let lastPointsTrigger = null;
+
+function pointsDetailCopy() {
+  const arabic = state.lang === "ar";
+  return arabic ? {
+    label: "النقاط", title: "تفاصيل نقاطك", total: "إجمالي النقاط", learning: "خريطة المستقبل", school: "ابق في المدرسة", community: "مركز الطلاب",
+    intro: "النقاط تُجمع من إنجازاتك في منصات NEXORA المختلفة.", how: "كيف تجمع النقاط؟",
+    learningHow: ["إكمال تقييم خريطة المستقبل وإنشاء المسار: +35 نقطة."],
+    schoolHow: ["إكمال هدف دراسي: +10 نقاط.", "إكمال مهمة يومية: +5 نقاط.", "إكمال جلسة تركيز: +10 نقاط."],
+    communityHow: ["إنشاء مجموعة: +20 نقطة، والانضمام لمجموعة: +10.", "إنشاء منشور: +15، والإعجاب بمنشور: +2، والرد: +5.", "طرح سؤال: +12، والإجابة: +8، وتحديد أفضل إجابة: +10.", "مشاركة ملاحظة: +10، وحفظ مورد: +8."]
+  } : {
+    label: "POINTS", title: "Your points details", total: "Total points", learning: "Future Map", school: "Stay In School", community: "Student Hub",
+    intro: "Points are earned through your activity across the NEXORA platforms.", how: "How to earn points",
+    learningHow: ["Complete the Future Map assessment and create a roadmap: +35 points."],
+    schoolHow: ["Complete a study goal: +10 points.", "Complete a daily task: +5 points.", "Complete a focus session: +10 points."],
+    communityHow: ["Create a group: +20 points; join a group: +10.", "Create a post: +15; like a post: +2; reply: +5.", "Ask a question: +12; answer: +8; mark a best answer: +10.", "Share a note: +10; save a resource: +8."]
+  };
+}
+
+function openPointsDetails(detail = "total", trigger = null) {
+  const modal = $("#pointsDetailsModal");
+  const copy = pointsDetailCopy();
+  const values = {
+    learning: Number(state.user?.points) || 0,
+    school: Number(sis?.points) || 0,
+    community: Number(hub?.points) || 0
+  };
+  const total = values.learning + values.school + values.community;
+  const titles = { learning: copy.learning, school: copy.school, community: copy.community, total: copy.total };
+  const how = detail === "learning" ? copy.learningHow : detail === "school" ? copy.schoolHow : detail === "community" ? copy.communityHow : [...copy.learningHow, ...copy.schoolHow, ...copy.communityHow];
+  lastPointsTrigger = trigger || document.activeElement;
+  $("#pointsDetailsTitle").textContent = titles[detail] || copy.title;
+  $("#pointsDetailsIntro").textContent = copy.intro;
+  $("#pointsDetailsBreakdown").innerHTML = [
+    [copy.learning, values.learning], [copy.school, values.school], [copy.community, values.community], [copy.total, total]
+  ].map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${value}</strong></article>`).join("");
+  $("#pointsDetailsHow").innerHTML = `<h3>${escapeHtml(copy.how)}</h3><ul>${how.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+  modal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+  $("#pointsDetailsClose").focus();
+}
+
+function closePointsDetails() {
+  const modal = $("#pointsDetailsModal");
+  if (modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  document.body.classList.remove("modal-open");
+  lastPointsTrigger?.focus?.();
+}
+
+$("#pointsValue").addEventListener("click", (event) => openPointsDetails("total", event.currentTarget));
+$$("[data-points-detail]").forEach((button) => button.addEventListener("click", (event) => openPointsDetails(event.currentTarget.dataset.pointsDetail, event.currentTarget)));
+$("#pointsDetailsClose").addEventListener("click", closePointsDetails);
+$("#pointsDetailsModal").addEventListener("click", (event) => {
+  if (event.target.closest("[data-close-points-modal]")) closePointsDetails();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closePointsDetails();
+});
 
 $("#langToggle").addEventListener("click", () => {
   state.lang = state.lang === "en" ? "ar" : "en";
   applyLanguage();
+  renderProfile();
   renderRoadmap();
   renderSchoolApp();
   renderHubApp();
   renderInclusiveApp();
+  renderAssistant();
+  if (voiceSocket) setTimeout(() => restartVoiceSession(), 0);
 });
 
 $("#themeToggle").addEventListener("click", () => {
@@ -348,8 +614,49 @@ $("#themeToggle").addEventListener("click", () => {
 });
 
 $("#heroStart").addEventListener("click", () => location.hash = "platform");
+$("#accountProfileButton").addEventListener("click", () => {
+  if (!state.authenticated) return;
+  renderProfile();
+  $("#home").classList.add("hidden");
+  $("#features").classList.add("hidden");
+  $("#platform").classList.add("hidden");
+  $("#profilePage").classList.remove("hidden");
+  $("#about").classList.add("hidden");
+  $(".nav-links").classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("#profileBackButton").addEventListener("click", () => {
+  $("#profilePage").classList.add("hidden");
+  $("#home").classList.remove("hidden");
+  $("#features").classList.remove("hidden");
+  $("#platform").classList.remove("hidden");
+  $("#about").classList.remove("hidden");
+  $(".nav-links").classList.remove("hidden");
+  setView("select");
+  $("#platform").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$(".brand").addEventListener("click", () => {
+  if (!$("#profilePage").classList.contains("hidden")) $("#profileBackButton").click();
+});
+
 $$(".tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
 $$("[data-enter]").forEach((card) => card.addEventListener("click", () => setView(card.dataset.enter)));
+$("#adminRefresh").addEventListener("click", () => loadAdminOverview().catch(console.error));
+$("#adminAccountList").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-admin-delete-account]");
+  if (!button || !state.isAdmin || !confirm(t("adminDeleteConfirm"))) return;
+  button.disabled = true;
+  try {
+    await apiRequest(`/api/admin/accounts/${encodeURIComponent(button.dataset.adminDeleteAccount)}`, { method: "DELETE", headers: { Authorization: `Bearer ${state.authToken}` } });
+    await loadAdminOverview();
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+  }
+});
+setInterval(sendAccountHeartbeat, 60_000);
 
 $("#assessmentForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -396,7 +703,7 @@ const sisAchievements = [
   { id: "weekly-master", icon: "W", titleKey: "weeklyProgressFull", test: (m) => m.weeklyProgress >= 100 },
   { id: "ten-goals", icon: "G10", titleKey: "tenGoalsCompleted", test: (m) => m.completedGoals >= 10 }
 ];
-const sisDefault = { goals: [], sessions: [], tasks: [], timerLogs: [], activityDates: [], unlocked: [] };
+const sisDefault = { goals: [], sessions: [], tasks: [], timerLogs: [], activityDates: [], unlocked: [], points: 0 };
 let sis = loadSis();
 let sisTimer = { mode: "focus", remaining: sisFocusSeconds, duration: sisFocusSeconds, interval: null, running: false, completedFocusSeconds: 0 };
 
@@ -411,6 +718,7 @@ function loadSis() {
 function saveSis() {
   localStorage.setItem(SIS_KEY, JSON.stringify(sis));
   saveAccount();
+  renderPointTotals();
 }
 
 function escapeHtml(value) {
@@ -528,6 +836,7 @@ function renderSchoolApp() {
   $("#sisDashTasks").textContent = `${metrics.todayTasks.filter((task) => task.completed).length}/${metrics.todayTasks.length}`;
   $("#sisDashHours").textContent = `${metrics.studyHours.toFixed(1)}${t("hourSuffix")}`;
   $("#sisDashAchievements").textContent = sis.unlocked.length;
+  $("#sisDashPoints").textContent = Number(sis.points) || 0;
   renderSisGoals();
   renderSisCalendar();
   renderSisTasks();
@@ -648,7 +957,13 @@ $("#sisGoalList").addEventListener("click", (event) => {
   const goal = sis.goals.find((item) => item.id === id);
   if (event.target.dataset.sisGoalComplete) {
     goal.completed = !goal.completed;
-    if (goal.completed) sisMarkActivity();
+    if (goal.completed) {
+      sisMarkActivity();
+      if (!goal.rewarded) {
+        sis.points = (Number(sis.points) || 0) + 10;
+        goal.rewarded = true;
+      }
+    }
   }
   if (event.target.dataset.sisGoalEdit) {
     const form = $("#sisGoalForm");
@@ -717,7 +1032,13 @@ $("#sisTaskList").addEventListener("click", (event) => {
   const task = sis.tasks.find((item) => item.id === id);
   if (event.target.dataset.sisTaskComplete) {
     task.completed = !task.completed;
-    if (task.completed) sisMarkActivity();
+    if (task.completed) {
+      sisMarkActivity();
+      if (!task.rewarded) {
+        sis.points = (Number(sis.points) || 0) + 5;
+        task.rewarded = true;
+      }
+    }
   }
   if (event.target.dataset.sisTaskEdit) {
     const form = $("#sisTaskForm");
@@ -752,6 +1073,7 @@ function sisTickTimer() {
     sisTimer.running = false;
     if (sisTimer.mode === "focus") {
       sis.timerLogs.push({ id: sisUid(), minutes: Math.round(sisTimer.completedFocusSeconds / 60), date: new Date().toISOString() });
+      sis.points = (Number(sis.points) || 0) + 10;
       sisTimer.completedFocusSeconds = 0;
       sisMarkActivity();
       saveSis();
@@ -935,6 +1257,7 @@ function saveHub() {
   localStorage.setItem(HUB_KEY, JSON.stringify(hub));
   saveSharedHub().catch(console.error);
   saveAccount();
+  renderPointTotals();
 }
 
 function hubUid() {
@@ -1572,6 +1895,873 @@ document.addEventListener("keydown", (event) => {
   if (key === "d") updateInclusive(() => { inc.darkMode = !inc.darkMode; });
   if (key === "r") updateInclusive(() => { inc.readingMode = !inc.readingMode; });
   if (key === "y") updateInclusive(() => { inc.dyslexiaMode = !inc.dyslexiaMode; });
+});
+
+async function loadAssistantChats() {
+  try {
+    const result = await apiRequest("/api/assistant/chats", {
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    assistantChats = Array.isArray(result.chats) ? result.chats : [];
+    activeAssistantChatId = assistantChats[0]?.id || null;
+    renderAssistant();
+  } catch (error) {
+    console.error(error);
+    $("#assistantStatus").textContent = error.message;
+  }
+}
+
+function renderAssistant() {
+  const chat = assistantChats.find((item) => item.id === activeAssistantChatId);
+  $("#assistantChatList").innerHTML = assistantChats.length
+    ? [...assistantChats].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).map((item) => `
+      <div class="assistant-chat-item">
+        <button class="assistant-chat-button ${item.id === activeAssistantChatId ? "active" : ""}" type="button" data-assistant-chat="${escapeHtml(item.id)}" ${assistantBusy ? "disabled" : ""}>${escapeHtml(item.title || t("newChat"))}</button>
+        <button class="assistant-delete-chat" type="button" data-delete-assistant-chat="${escapeHtml(item.id)}" aria-label="${t("deleteChat")}" title="${t("deleteChat")}" ${assistantBusy ? "disabled" : ""}>×</button>
+      </div>
+    `).join("")
+    : `<p class="assistant-empty">${t("assistantNoChats")}</p>`;
+  $("#assistantClearChats").disabled = assistantBusy || assistantChats.length === 0;
+  const messageList = $("#assistantMessages");
+  const messages = chat?.messages || [];
+  const visibleMessages = messages.slice(-40);
+  messageList.innerHTML = messages.length
+    ? `${messages.length > visibleMessages.length ? `<p class="assistant-history-note">${tf("assistantOlderMessages", { count: messages.length - visibleMessages.length })}</p>` : ""}
+      ${visibleMessages.map((message) => `
+      <article class="assistant-message ${message.role === "assistant" ? "assistant-message-bot" : "assistant-message-user"}">
+        <strong>${message.role === "assistant" ? t("nexoraName") : escapeHtml(state.user.profile.displayName || state.user.displayName)}</strong>
+        <p>${escapeHtml(message.content || "")}</p>
+        ${message.attachments?.length ? `<small>${message.attachments.map((file) => escapeHtml(file.name)).join(" · ")}</small>` : ""}
+      </article>
+    `).join("")}`
+    : `<p class="assistant-welcome">${t("assistantWelcome")}</p>`;
+  messageList.scrollTop = messageList.scrollHeight;
+  if (!assistantBusy && !$("#assistantStatus").textContent) $("#assistantStatus").textContent = t("assistantReady");
+}
+
+function readAssistantFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+$("#assistantNewChat").addEventListener("click", () => {
+  activeAssistantChatId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  $("#assistantFiles").value = "";
+  $("#assistantFileNames").textContent = "";
+  $("#assistantStatus").textContent = t("assistantReady");
+  renderAssistant();
+});
+
+$("#assistantChatList").addEventListener("click", (event) => {
+  const deleteButton = event.target.closest("[data-delete-assistant-chat]");
+  if (deleteButton) {
+    deleteAssistantChat(deleteButton.dataset.deleteAssistantChat);
+    return;
+  }
+  const button = event.target.closest("[data-assistant-chat]");
+  if (!button) return;
+  activeAssistantChatId = button.dataset.assistantChat;
+  $("#assistantStatus").textContent = t("assistantReady");
+  renderAssistant();
+});
+
+async function deleteAssistantChat(chatId) {
+  if (assistantBusy) return;
+  if (!confirm(t("deleteChatConfirm"))) return;
+  try {
+    await apiRequest(`/api/assistant/chats/${encodeURIComponent(chatId)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    assistantChats = assistantChats.filter((chat) => chat.id !== chatId);
+    if (activeAssistantChatId === chatId) activeAssistantChatId = assistantChats[0]?.id || null;
+    $("#assistantStatus").textContent = t("assistantReady");
+    renderAssistant();
+  } catch (error) {
+    console.error(error);
+    $("#assistantStatus").textContent = error.message || t("assistantSendError");
+  }
+}
+
+$("#assistantClearChats").addEventListener("click", async () => {
+  if (assistantBusy || !assistantChats.length || !confirm(t("deleteAllChatsConfirm"))) return;
+  try {
+    await apiRequest("/api/assistant/chats", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    assistantChats = [];
+    activeAssistantChatId = null;
+    $("#assistantStatus").textContent = t("chatsDeleted");
+    renderAssistant();
+    $("#assistantStatus").textContent = t("chatsDeleted");
+  } catch (error) {
+    console.error(error);
+    $("#assistantStatus").textContent = error.message || t("assistantSendError");
+  }
+});
+
+$("#assistantFiles").addEventListener("change", (event) => {
+  const files = [...event.target.files];
+  $("#assistantFileNames").textContent = files.map((file) => file.name).join(", ");
+});
+
+$("#assistantForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (assistantBusy) return;
+  const form = event.currentTarget;
+  const message = form.elements.message.value.trim();
+  const files = [...$("#assistantFiles").files];
+  const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+  if (files.length > 3 || files.reduce((size, file) => size + file.size, 0) > 6 * 1024 * 1024) {
+    $("#assistantStatus").textContent = t("assistantFileLimit");
+    return;
+  }
+  if (files.some((file) => !allowedTypes.includes(file.type))) {
+    $("#assistantStatus").textContent = t("assistantFileType");
+    return;
+  }
+  if (!message) {
+    $("#assistantStatus").textContent = t("assistantSendError");
+    form.elements.message.focus();
+    return;
+  }
+
+  assistantBusy = true;
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  $("#assistantStatus").textContent = t("assistantThinking");
+  try {
+    const encodedFiles = await Promise.all(files.map(async (file) => ({
+      name: file.name,
+      mimeType: file.type,
+      data: await readAssistantFile(file)
+    })));
+    const chatId = activeAssistantChatId || globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const result = await apiRequest("/api/assistant/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ chatId, message, files: encodedFiles })
+    });
+    const existingIndex = assistantChats.findIndex((chat) => chat.id === result.chat.id);
+    if (existingIndex >= 0) assistantChats[existingIndex] = result.chat;
+    else assistantChats.unshift(result.chat);
+    activeAssistantChatId = result.chat.id;
+    form.reset();
+    $("#assistantFileNames").textContent = "";
+    $("#assistantStatus").textContent = t("assistantReady");
+    renderAssistant();
+  } catch (error) {
+    console.error(error);
+    $("#assistantStatus").textContent = error.message || t("assistantSendError");
+  } finally {
+    assistantBusy = false;
+    submitButton.disabled = false;
+  }
+});
+
+$("#voiceAttachmentFiles").addEventListener("change", (event) => {
+  const files = [...event.target.files];
+  const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+  if (files.length > 3 || files.some((file) => !allowedTypes.includes(file.type)) || files.reduce((size, file) => size + file.size, 0) > 6 * 1024 * 1024) {
+    $("#voiceAttachmentNames").textContent = t("assistantFileLimit");
+    event.target.value = "";
+    voicePendingFiles = [];
+    return;
+  }
+  voicePendingFiles = files;
+  $("#voiceAttachmentNames").textContent = files.map((file) => file.name).join(" • ");
+});
+
+const voiceActionRegistry = {
+  navigate(requestedTarget) {
+    const rawTarget = String(requestedTarget || "").toLowerCase().trim().replace(/[\s-]+/g, "_");
+    const target = {
+      stay_school: "stay_in_school",
+      school: "stay_in_school",
+      hub: "student_hub",
+      future: "future_map",
+      assistant: "personal_assistant",
+      inclusive: "inclusive_learning",
+      voice_assistant: "voice",
+      dashboard: "platforms",
+      platform: "platforms"
+    }[rawTarget] || rawTarget;
+    const sectionTargets = {
+      study_goals: ["school", "#sisGoalList"],
+      weekly_planner: ["school", "#sisCalendar"],
+      study_tasks: ["school", "#sisTaskList"],
+      study_timer: ["school", "#sisTimerRing"],
+      study_progress: ["school", "#sisWeeklyRing"],
+      achievements: ["school", "#sisAchievementList"],
+      hub_groups: ["hub", "#hubGroupList"],
+      hub_posts: ["hub", "#hubPostList"],
+      hub_questions: ["hub", "#hubQuestionList"],
+      hub_notes: ["hub", "#hubNoteList"],
+      hub_resources: ["hub", "#hubResourceList"],
+      hub_rewards: ["hub", "#hubRewardList"],
+      future_assessment: ["future", "#assessmentForm"],
+      future_roadmap: ["future", "#roadmapList"],
+      inclusive_settings: ["inclusive", "#incHighContrast"],
+      inclusive_color_themes: ["inclusive", "#incColorThemes"]
+    };
+
+    const views = {
+      platforms: "select",
+      future_map: "future",
+      stay_in_school: "school",
+      student_hub: "hub",
+      inclusive_learning: "inclusive",
+      personal_assistant: "assistant"
+      ,voice: "voice"
+    };
+    if (target === "home") {
+      $("#home").classList.remove("hidden");
+      $("#features").classList.remove("hidden");
+      $("#platform").classList.add("hidden");
+      $("#profilePage").classList.add("hidden");
+      $("#about").classList.remove("hidden");
+      return { ok: true, message: "Opened home." };
+    }
+    if (target === "profile") {
+      if (!state.authenticated) return { ok: false, message: "Profile requires an authenticated account." };
+      $("#accountProfileButton").click();
+      return { ok: true, message: "Opened profile." };
+    }
+    if (views[target]) {
+      setView(views[target]);
+      return { ok: true, message: `Opened ${target}.` };
+    }
+    if (sectionTargets[target]) {
+      const [view, selector] = sectionTargets[target];
+      setView(view);
+      $(selector)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return { ok: true, message: `Opened ${target}.` };
+    }
+    return { ok: false, message: "That navigation target is not available." };
+  },
+  set_theme(theme) {
+    if (!["dark", "light"].includes(theme)) return { ok: false, message: "That theme is not available." };
+    const isLight = document.body.classList.contains("light");
+    if ((theme === "light") !== isLight) $("#themeToggle").click();
+    return { ok: true, message: `Enabled ${theme} mode.` };
+  },
+  set_language(language) {
+    if (!["ar", "en"].includes(language)) return { ok: false, message: "That language is not available." };
+    if (state.lang !== language) $("#langToggle").click();
+    return { ok: true, message: `Changed language to ${language}.` };
+  },
+  set_accessibility(options) {
+    const settings = options && typeof options === "object" ? options : {};
+    let changed = false;
+    updateInclusive(() => {
+      if (typeof settings.font_scale === "number" && Number.isFinite(settings.font_scale)) {
+        inc.fontScale = settings.font_scale > 2 ? settings.font_scale / 100 : settings.font_scale;
+        changed = true;
+      }
+      if (settings.font_action === "increase") { inc.fontScale += 0.05; changed = true; }
+      if (settings.font_action === "decrease") { inc.fontScale -= 0.05; changed = true; }
+      if (settings.font_action === "reset") { inc.fontScale = 1; changed = true; }
+      ["high_contrast", "reading_mode", "dyslexia_mode"].forEach((key) => {
+        if (typeof settings[key] !== "boolean") return;
+        inc[{ high_contrast: "highContrast", reading_mode: "readingMode", dyslexia_mode: "dyslexiaMode" }[key]] = settings[key];
+        changed = true;
+      });
+      if (["default", "protanopia", "deuteranopia", "tritanopia"].includes(settings.color_theme)) {
+        inc.colorTheme = settings.color_theme;
+        changed = true;
+      }
+    });
+    return changed
+      ? { ok: true, message: "Accessibility settings updated." }
+      : { ok: false, message: "That accessibility setting is not available." };
+  },
+  manage_account(action) {
+    if (action === "open_profile") return voiceActionRegistry.navigate("profile");
+    if (action === "logout") {
+      voicePendingLogout = true;
+      return { ok: true, confirmationRequired: true, message: "Please confirm logout by saying yes or no." };
+    }
+    return { ok: false, message: "That account action is not available." };
+  }
+};
+
+function voiceExecuteRecognizedNavigation(text) {
+  const normalized = String(text || "").toLowerCase().trim();
+  if (!normalized || normalized === voiceLastNavigationText) return;
+  if (voiceExecuteLocalCommand(normalized)) return;
+  if (/(غير|بدل|حول|غيّر|change|switch|set).*(اللغة|لغة الموقع|language).*(الإنجليزية|انجليزي|english)/i.test(normalized)) {
+    voiceActionRegistry.set_language("en");
+    return;
+  }
+  if (/(غير|بدل|حول|غيّر|change|switch|set).*(اللغة|لغة الموقع|language).*(العربية|عربي|arabic)/i.test(normalized)) {
+    voiceActionRegistry.set_language("ar");
+    return;
+  }
+  if (/(الوضع|الثيم|theme|mode).*(الفاتح|فاتح|light)/i.test(normalized)) {
+    voiceActionRegistry.set_theme("light");
+    return;
+  }
+  if (/(الوضع|الثيم|theme|mode).*(الداكن|داكن|dark)/i.test(normalized)) {
+    voiceActionRegistry.set_theme("dark");
+    return;
+  }
+  const matches = [
+    [/مركز الطلاب|منصة مركز الطلاب|الطلاب|student hub/, "student_hub"],
+    [/خريطة المستقبل|خريطة المستقل|منصة خريطة المستقبل|future map/, "future_map"],
+    [/البقاء في المدرسة|ابقى في المدرسة|ابقي في المدرسة|منصة البقاء في المدرسة|البقاء|stay in school/, "stay_in_school"],
+    [/التعلم الشامل|inclusive learning/, "inclusive_learning"],
+    [/الأهداف|هدف المذاكرة|study goals|goals/, "study_goals"],
+    [/المخطط الأسبوعي|الجدول الأسبوعي|weekly planner|planner/, "weekly_planner"],
+    [/المهام|المهام اليومية|study tasks|daily tasks|tasks/, "study_tasks"],
+    [/المؤقت|تايمر|study timer|timer/, "study_timer"],
+    [/التقدم|progress/, "study_progress"],
+    [/الإنجازات|achievements/, "achievements"],
+    [/المجموعات|جروبات|groups/, "hub_groups"],
+    [/المنشورات|البوستات|posts/, "hub_posts"],
+    [/الأسئلة|الأسئلة والأجوبة|questions/, "hub_questions"],
+    [/الملاحظات|notes/, "hub_notes"],
+    [/المصادر|resources/, "hub_resources"],
+    [/التسهيلات|إعدادات الوصول|accessibility settings/, "inclusive_settings"],
+    [/عمى الألوان|color themes/, "inclusive_color_themes"],
+    [/المساعد الشخصي|personal assistant/, "personal_assistant"],
+    [/تفاصيل الحساب|بيانات الحساب|الملف الشخصي|profile|account details/, "profile"],
+    [/الصفحة الرئيسية|الرئيسية|home/, "home"]
+  ];
+  const match = matches.find(([pattern]) => pattern.test(normalized));
+  const isNavigation = /(افتح|ادخل|روح|انتقل|ودينى|وديني|خلينى|خليني|ورينى|وريني|show|open|go to|take me|enter|view)/i.test(normalized);
+  if (!match || !isNavigation) return;
+  voiceLastNavigationText = normalized;
+  const result = voiceActionRegistry.navigate(match[1]);
+  voiceNavigationPending = result.ok;
+}
+
+// A local command path makes controls work even when the live model does not
+// issue a function call.  Keep this deliberately separate from model output.
+function voiceExecuteLocalCommand(text) {
+  const has = (...terms) => terms.some((term) => text.includes(term));
+  const navigationIntent = has("افتح", "ادخل", "روح", "انتقل", "وديني", "خليني", "وريني", "open", "go to", "take me", "show", "enter");
+  const targetMap = [
+    [["مركز الطلاب", "الطلاب", "student hub"], "student_hub"],
+    [["خريطة المستقبل", "future map"], "future_map"],
+    [["ابقى في المدرسة", "البقاء في المدرسة", "stay in school"], "stay_in_school"],
+    [["التعلم الشامل", "تعلم شامل", "inclusive learning"], "inclusive_learning"],
+    [["المساعد الشخصي", "personal assistant"], "personal_assistant"],
+    [["المساعد الصوتي", "voice assistant"], "voice"],
+    [["الملف الشخصي", "تفاصيل الحساب", "الحساب", "profile", "account"], "profile"],
+    [["الرئيسية", "home"], "home"],
+    [["المنصات", "لوحة التحكم", "platforms", "dashboard"], "platforms"],
+    [["الأهداف", "study goals", "goals"], "study_goals"],
+    [["المخطط الأسبوعي", "الجدول الأسبوعي", "weekly planner", "planner"], "weekly_planner"],
+    [["المهام", "tasks", "daily tasks"], "study_tasks"],
+    [["المؤقت", "تايمر", "timer"], "study_timer"],
+    [["التقدم", "progress"], "study_progress"],
+    [["الإنجازات", "achievements"], "achievements"],
+    [["المجموعات", "groups"], "hub_groups"],
+    [["المنشورات", "posts"], "hub_posts"],
+    [["الأسئلة", "questions"], "hub_questions"],
+    [["الملاحظات", "notes"], "hub_notes"],
+    [["المصادر", "resources"], "hub_resources"],
+    [["التقييم", "assessment"], "future_assessment"],
+    [["الخطة", "roadmap"], "future_roadmap"],
+    [["إعدادات الوصول", "تسهيلات", "accessibility settings"], "inclusive_settings"],
+    [["عمى الألوان", "color theme", "color themes"], "inclusive_color_themes"]
+  ];
+  if (navigationIntent) {
+    const target = targetMap.find(([terms]) => has(...terms))?.[1];
+    if (target) {
+      voiceLastNavigationText = text;
+      const result = voiceActionRegistry.navigate(target);
+      voiceNavigationPending = result.ok;
+      return result.ok;
+    }
+  }
+
+  const changeIntent = has("غير", "بدل", "حول", "اضبط", "كبر", "صغر", "change", "switch", "set", "increase", "decrease");
+  if (!changeIntent) return false;
+  if (has("اللغة", "language")) {
+    if (has("انجليزي", "الإنجليزية", "english")) return voiceActionRegistry.set_language("en").ok;
+    if (has("عربي", "العربية", "arabic")) return voiceActionRegistry.set_language("ar").ok;
+  }
+  if (has("الثيم", "المظهر", "الوضع", "theme", "mode")) {
+    if (has("فاتح", "light")) return voiceActionRegistry.set_theme("light").ok;
+    if (has("داكن", "dark")) return voiceActionRegistry.set_theme("dark").ok;
+  }
+  if (has("الخط", "font", "text size")) {
+    const fontAction = has("كبر", "زيادة", "increase", "larger") ? "increase" : has("صغر", "تقليل", "decrease", "smaller") ? "decrease" : has("إعادة", "reset") ? "reset" : null;
+    const percent = text.match(/(\d{2,3})\s*%?/);
+    return voiceActionRegistry.set_accessibility({ font_action: fontAction, font_scale: percent ? Number(percent[1]) / 100 : undefined }).ok;
+  }
+  if (has("التباين", "contrast")) return voiceActionRegistry.set_accessibility({ high_contrast: has("شغل", "فعل", "on", "enable") && !has("اقفل", "off", "disable") }).ok;
+  if (has("وضع القراءة", "reading mode")) return voiceActionRegistry.set_accessibility({ reading_mode: !has("اقفل", "off", "disable") }).ok;
+  if (has("عسر القراءة", "dyslexia")) return voiceActionRegistry.set_accessibility({ dyslexia_mode: !has("اقفل", "off", "disable") }).ok;
+  if (has("عمى الألوان", "color theme", "color blind")) {
+    const colorTheme = has("protanopia", "بروتانوبيا") ? "protanopia" : has("deuteranopia", "ديوترانوبيا") ? "deuteranopia" : has("tritanopia", "تريتانوبيا") ? "tritanopia" : "default";
+    return voiceActionRegistry.set_accessibility({ color_theme: colorTheme }).ok;
+  }
+  return false;
+}
+
+function voiceHandleLogoutConfirmation(text) {
+  if (!voicePendingLogout) return false;
+  const normalized = String(text || "").toLowerCase().trim();
+  if (/(نعم|ايوه|أيوه|موافق|نفذ|yes|yeah|confirm|okay|ok)/i.test(normalized)) {
+    voicePendingLogout = false;
+    $("#logoutButton").click();
+  } else if (/(لا|لأ|الغى|إلغاء|no|cancel)/i.test(normalized)) {
+    voicePendingLogout = false;
+  }
+  return true;
+}
+
+function voiceId() {
+  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function voiceSetState(stateName, message = "") {
+  const stateNode = $("#voiceState");
+  const label = $("#voiceStateLabel");
+  if (!stateNode || !label) return;
+  stateNode.dataset.state = stateName;
+  label.textContent = message || ({
+    ready: t("voiceReady"),
+    listening: t("voiceListening"),
+    processing: t("voiceProcessing"),
+    speaking: t("voiceSpeaking"),
+    disconnected: t("voiceDisconnected"),
+    error: t("voiceConnectionError"),
+    connecting: t("voiceConnecting")
+  }[stateName] || t("voiceReady"));
+}
+
+function voiceRenderTranscript() {
+  const node = $("#voiceTranscript");
+  if (!node) return;
+  node.innerHTML = voiceSessionMessages.length
+    ? voiceSessionMessages.map((message) => `<article class="voice-message ${message.role === "assistant" ? "voice-message-assistant" : "voice-message-user"}"><strong>${message.role === "assistant" ? "NEXORA" : escapeHtml(state.user.profile.displayName || state.user.displayName)}</strong><p>${escapeHtml(message.content)}</p></article>`).join("")
+    : `<p class="assistant-welcome">${t("voiceReady")}</p>`;
+  node.scrollTop = node.scrollHeight;
+}
+
+function voiceAppendTranscript(role, text) {
+  const content = String(text || "").trim();
+  if (!content) return;
+  const last = voiceSessionMessages[voiceSessionMessages.length - 1];
+  if (last?.role === role && !last.final) last.content = `${last.content}${/\s$/.test(last.content) || /^[،.!؟?,:;]/.test(content) ? "" : " "}${content}`;
+  else voiceSessionMessages.push({ role, content, createdAt: new Date().toISOString(), final: false });
+  voiceRenderTranscript();
+}
+
+async function voiceSendPendingFiles() {
+  if (!voicePendingFiles.length || voiceSocket?.readyState !== WebSocket.OPEN) return;
+  const parts = [{ text: "The user attached these files. Do not answer yet; wait for the user's spoken question about them." }];
+  for (const file of voicePendingFiles) {
+    parts.push({ inlineData: { mimeType: file.type, data: await readAssistantFile(file) } });
+  }
+  voiceSocket.send(JSON.stringify({
+    clientContent: {
+      turns: [{ role: "user", parts }],
+      turnComplete: false
+    }
+  }));
+  voiceAppendTranscript("user", `Attached: ${voicePendingFiles.map((file) => file.name).join(", ")}`);
+  voicePendingFiles = [];
+  $("#voiceAttachmentFiles").value = "";
+}
+
+function voiceCommitTranscripts() {
+  voiceSessionMessages.forEach((message) => { delete message.final; });
+}
+
+function voiceStopPlayback() {
+  voiceOutputSources.forEach((source) => {
+    try { source.stop(); } catch {}
+  });
+  voiceOutputSources = [];
+  voiceNextAudioTime = voiceAudioContext?.currentTime || 0;
+}
+
+function base64ToBytes(value) {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+function playVoiceAudio(base64) {
+  if (!voiceAudioContext) return;
+  const bytes = base64ToBytes(base64);
+  const samples = new Int16Array(bytes.buffer);
+  const buffer = voiceAudioContext.createBuffer(1, samples.length, 24000);
+  const channel = buffer.getChannelData(0);
+  for (let index = 0; index < samples.length; index += 1) channel[index] = samples[index] / 32768;
+  const source = voiceAudioContext.createBufferSource();
+  source.buffer = buffer;
+  source.connect(voiceAudioContext.destination);
+  const startAt = Math.max(voiceAudioContext.currentTime, voiceNextAudioTime);
+  source.start(startAt);
+  voiceNextAudioTime = startAt + buffer.duration;
+  voiceOutputSources.push(source);
+  source.onended = () => { voiceOutputSources = voiceOutputSources.filter((item) => item !== source); };
+  voiceSetState("speaking");
+}
+
+function downsampleTo16BitPcm(input, inputRate) {
+  const ratio = inputRate / 16000;
+  const outputLength = Math.round(input.length / ratio);
+  const output = new Int16Array(outputLength);
+  for (let index = 0; index < outputLength; index += 1) {
+    const sourceIndex = Math.min(input.length - 1, Math.round(index * ratio));
+    const sample = Math.max(-1, Math.min(1, input[sourceIndex]));
+    output[index] = sample < 0 ? sample * 32768 : sample * 32767;
+  }
+  return output;
+}
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function startVoiceCapture() {
+  voiceInputStream = voicePreparedStream || await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  voicePreparedStream = null;
+  voiceInputContext = voiceAudioContext || new AudioContext();
+  await voiceInputContext.resume();
+  voiceInputSource = voiceInputContext.createMediaStreamSource(voiceInputStream);
+  voiceInputProcessor = voiceInputContext.createScriptProcessor(4096, 1, 1);
+  voiceInputProcessor.onaudioprocess = (event) => {
+    if (voiceMuted || !voiceSetupComplete || voiceSocket?.readyState !== WebSocket.OPEN) return;
+    const pcm = downsampleTo16BitPcm(event.inputBuffer.getChannelData(0), voiceInputContext.sampleRate);
+    voiceSocket.send(JSON.stringify({ realtimeInput: { audio: { data: bytesToBase64(new Uint8Array(pcm.buffer)), mimeType: "audio/pcm;rate=16000" } } }));
+  };
+  voiceInputSource.connect(voiceInputProcessor);
+  voiceInputProcessor.connect(voiceInputContext.destination);
+}
+
+function stopVoiceCapture() {
+  if (voiceInputProcessor) voiceInputProcessor.disconnect();
+  if (voiceInputSource) voiceInputSource.disconnect();
+  voiceInputStream?.getTracks().forEach((track) => track.stop());
+  voicePreparedStream?.getTracks().forEach((track) => track.stop());
+  voicePreparedStream = null;
+  voiceInputProcessor = null;
+  voiceInputSource = null;
+  voiceInputStream = null;
+  voiceInputContext = null;
+}
+
+function voiceSendToolResponse(toolCall) {
+  if (voiceSocket?.readyState !== WebSocket.OPEN) return;
+  const functionResponses = (toolCall.functionCalls || []).map((call) => {
+    const action = voiceActionRegistry[call.name];
+    const args = call.args || {};
+    const argument = call.name === "navigate" ? args.target
+      : call.name === "set_theme" ? args.theme
+      : call.name === "set_language" ? args.language
+      : call.name === "manage_account" ? args.action
+      : args;
+    const result = action ? action(argument) : { ok: false, message: "Unknown action." };
+    if (call.name === "navigate" && result.ok) {
+      voiceLastNavigationText = String(call.args?.target || "");
+      voiceNavigationPending = true;
+    }
+    return { name: call.name, id: call.id, response: { result } };
+  });
+  voiceSocket.send(JSON.stringify({ toolResponse: { functionResponses } }));
+}
+
+function handleVoiceMessage(response) {
+  if (response.error) {
+    const message = String(response.error.message || response.error.status || t("voiceConnectionError"));
+    console.error("Gemini Live connection error:", response.error);
+    failVoiceSession(message);
+    return;
+  }
+  if (response.setupComplete) {
+    clearTimeout(voiceConnectionTimeout);
+    voiceConnectionTimeout = null;
+    voiceConnecting = false;
+    voiceSetupComplete = true;
+    voiceSetState("listening");
+    return;
+  }
+  if (response.toolCall) {
+    voiceSetState("processing");
+    voiceSendToolResponse(response.toolCall);
+  }
+  const content = response.serverContent;
+  if (!content) return;
+  if (content.interrupted) voiceStopPlayback();
+  content.modelTurn?.parts?.forEach((part) => {
+    if (part.inlineData?.data) playVoiceAudio(part.inlineData.data);
+  });
+  if (content.inputTranscription?.text) {
+    voiceAppendTranscript("user", content.inputTranscription.text);
+    voiceHandleLogoutConfirmation(content.inputTranscription.text);
+    voiceExecuteRecognizedNavigation(content.inputTranscription.text);
+  }
+  if (content.outputTranscription?.text) {
+    const outputText = content.outputTranscription.text;
+    if (voiceNavigationPending && /(unavailable|can't|cannot|unable|sorry|غير متاح|غير متوفر|مش قادر|خطأ فني|آسف|اعتذر)/i.test(outputText)) {
+      voiceStopPlayback();
+      voiceAppendTranscript("assistant", state.lang === "ar" ? "تم فتح المنصة المطلوبة." : "The requested platform is now open.");
+      voiceSetState("listening");
+    } else {
+      voiceAppendTranscript("assistant", outputText);
+    }
+  }
+  if (content.turnComplete) {
+    voiceLastNavigationText = "";
+    voiceNavigationPending = false;
+    voiceCommitTranscripts();
+    if (!voiceOutputSources.length) voiceSetState("listening");
+  }
+}
+
+function failVoiceSession(message = t("voiceConnectionError")) {
+  clearTimeout(voiceConnectionTimeout);
+  voiceConnectionTimeout = null;
+  voiceConnecting = false;
+  voiceSetupComplete = false;
+  stopVoiceCapture();
+  voiceStopPlayback();
+  if (voiceSocket) {
+    voiceSocket.onclose = null;
+    voiceSocket.onerror = null;
+    voiceSocket.close();
+    voiceSocket = null;
+  }
+  $("#voiceStartConversation").disabled = false;
+  $("#voiceStopConversation").disabled = true;
+  $("#voiceReconnect").disabled = !state.authenticated;
+  $("#voiceMuteConversation").disabled = true;
+  voiceSetState("error", message);
+}
+
+async function connectVoiceSession() {
+  if (voiceConnecting) return;
+  voiceConnecting = true;
+  voiceSetState("connecting");
+  const connectionController = new AbortController();
+  voiceConnectionTimeout = setTimeout(() => {
+    if (!voiceConnecting) return;
+    connectionController.abort();
+    failVoiceSession(t("voiceConnectionError"));
+  }, 10_000);
+  let preparedMicrophoneStream = null;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error(t("voicePermission"));
+    const tokenPromise = apiRequest("/api/voice/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ language: state.lang }),
+      signal: connectionController.signal
+    });
+    const audioPromise = (async () => {
+      if (!voiceAudioContext || voiceAudioContext.state === "closed") voiceAudioContext = new AudioContext();
+      await voiceAudioContext.resume();
+    })();
+    const microphonePromise = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then((stream) => {
+      preparedMicrophoneStream = stream;
+      return stream;
+    });
+    const [tokenResult, preparedStream] = await Promise.all([tokenPromise, microphonePromise, audioPromise]).then(([token, stream]) => [token, stream]);
+    voicePreparedStream = preparedStream;
+    voiceSessionStartedAt = new Date().toISOString();
+    voiceSocket = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(tokenResult.token)}`);
+    voiceSocket.onopen = async () => {
+      voiceSocket.send(JSON.stringify({
+        setup: {
+          model: `models/${tokenResult.model}`,
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            temperature: 0.75,
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
+          },
+          systemInstruction: { parts: [{ text: tokenResult.systemInstruction }] },
+          inputAudioTranscription: {
+            mode: "SMART",
+            languageCodes: [state.lang === "ar" ? "ar-EG" : "en-US"]
+          },
+          outputAudioTranscription: { mode: "SMART" },
+          tools: [{ functionDeclarations: tokenResult.actionDeclarations }]
+        }
+      }));
+      try {
+        await startVoiceCapture();
+        await voiceSendPendingFiles();
+        $("#voiceMuteConversation").disabled = false;
+      } catch (error) {
+        failVoiceSession(error.message || t("voicePermission"));
+      }
+    };
+    voiceSocket.onmessage = (event) => {
+      Promise.resolve(typeof event.data === "string" ? event.data : event.data.text())
+        .then((text) => handleVoiceMessage(JSON.parse(text)))
+        .catch((error) => console.error("Invalid Voice Assistant response:", error));
+    };
+    voiceSocket.onerror = () => {
+      failVoiceSession(t("voiceConnectionError"));
+    };
+    voiceSocket.onclose = (event) => {
+      const hadSetup = voiceSetupComplete;
+      clearTimeout(voiceConnectionTimeout);
+      voiceConnectionTimeout = null;
+      stopVoiceCapture();
+      voiceSetupComplete = false;
+      voiceConnecting = false;
+      if (!hadSetup) console.warn("Gemini Live closed before setup:", event.code, event.reason || "no reason");
+      if (voiceSessionMessages.length) saveVoiceConversation().catch((error) => console.error(error));
+      voiceSocket = null;
+      if (!hadSetup) failVoiceSession(t("voiceConnectionError"));
+    };
+    $("#voiceStartConversation").disabled = true;
+    $("#voiceStopConversation").disabled = false;
+    $("#voiceReconnect").disabled = true;
+  } catch (error) {
+    preparedMicrophoneStream?.getTracks().forEach((track) => track.stop());
+    failVoiceSession(connectionController.signal.aborted ? t("voiceConnectionError") : (error.message || t("voiceConnectionError")));
+  } finally {
+    if (!voiceSocket) voiceConnecting = false;
+  }
+}
+
+async function saveVoiceConversation() {
+  if (!state.authenticated || !voiceSessionMessages.length || !voiceSessionStartedAt) return;
+  const id = activeVoiceConversationId || voiceId();
+  const firstUserMessage = voiceSessionMessages.find((message) => message.role === "user");
+  const conversation = {
+    id,
+    title: (firstUserMessage?.content || t("voiceNew")).slice(0, 120),
+    messages: voiceSessionMessages.map(({ role, content, createdAt }) => ({ role, content, createdAt }))
+  };
+  const result = await apiRequest("/api/voice/conversations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+    body: JSON.stringify(conversation)
+  });
+  const index = voiceConversations.findIndex((item) => item.id === id);
+  if (index >= 0) voiceConversations[index] = result.conversation;
+  else voiceConversations.unshift(result.conversation);
+  activeVoiceConversationId = id;
+  renderVoice();
+}
+
+function stopVoiceSession(save = true) {
+  clearTimeout(voiceConnectionTimeout);
+  voiceConnectionTimeout = null;
+  voiceConnecting = false;
+  voiceSetupComplete = false;
+  stopVoiceCapture();
+  voiceStopPlayback();
+  if (voiceSocket) {
+    voiceSocket.onclose = null;
+    voiceSocket.close();
+    voiceSocket = null;
+  }
+  if (save) saveVoiceConversation().catch((error) => console.error(error));
+  voicePendingFiles = [];
+  const attachmentInput = $("#voiceAttachmentFiles");
+  if (attachmentInput) attachmentInput.value = "";
+  const attachmentNames = $("#voiceAttachmentNames");
+  if (attachmentNames) attachmentNames.textContent = "";
+  voiceSetState("ready");
+  $("#voiceStartConversation").disabled = false;
+  $("#voiceStopConversation").disabled = true;
+  $("#voiceReconnect").disabled = !state.authenticated;
+  voiceMuted = false;
+  $("#voiceMuteConversation").textContent = t("voiceMute");
+  $("#voiceMuteConversation").disabled = true;
+}
+
+function restartVoiceSession() {
+  if (!voiceSocket) return;
+  stopVoiceSession(true);
+  setTimeout(() => connectVoiceSession(), 0);
+}
+
+async function loadVoiceConversations() {
+  try {
+    const result = await apiRequest("/api/voice/conversations", { headers: { Authorization: `Bearer ${state.authToken}` } });
+    voiceConversations = Array.isArray(result.conversations) ? result.conversations : [];
+    activeVoiceConversationId = voiceConversations[0]?.id || null;
+    renderVoice();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function renderVoice() {
+  const list = $("#voiceConversationList");
+  if (!list) return;
+  list.innerHTML = voiceConversations.length
+    ? [...voiceConversations].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).map((conversation) => `<div class="voice-history-item"><button class="voice-history-button ${conversation.id === activeVoiceConversationId ? "active" : ""}" type="button" data-voice-conversation="${escapeHtml(conversation.id)}"><span>${escapeHtml(conversation.title)}</span><small>${escapeHtml(new Date(conversation.updatedAt).toLocaleString(state.lang === "ar" ? "ar-EG" : "en-US"))}</small></button><button class="voice-delete-button" type="button" data-delete-voice="${escapeHtml(conversation.id)}" aria-label="${t("delete")}" title="${t("delete")}">×</button></div>`).join("")
+    : `<p class="assistant-empty">${t("voiceNoConversations")}</p>`;
+  const active = voiceConversations.find((conversation) => conversation.id === activeVoiceConversationId);
+  if (!voiceSocket && active && !voiceSessionMessages.length) {
+    voiceSessionMessages = active.messages.map((message) => ({ ...message }));
+    voiceRenderTranscript();
+  }
+  voiceSetState($("#voiceState")?.dataset.state || "ready");
+}
+
+$("#voiceStartConversation").addEventListener("click", () => {
+  activeVoiceConversationId = null;
+  voiceSessionMessages = [];
+  voiceRenderTranscript();
+  connectVoiceSession();
+});
+$("#voiceOrb").addEventListener("click", () => {
+  if (voiceSocket || voiceConnecting) return;
+  connectVoiceSession();
+});
+$("#voiceMuteConversation").addEventListener("click", () => {
+  voiceMuted = !voiceMuted;
+  if (voiceInputStream) voiceInputStream.getAudioTracks().forEach((track) => { track.enabled = !voiceMuted; });
+  $("#voiceMuteConversation").textContent = t(voiceMuted ? "voiceUnmute" : "voiceMute");
+});
+$("#voiceStopConversation").addEventListener("click", () => stopVoiceSession(true));
+$("#voiceReconnect").addEventListener("click", () => connectVoiceSession());
+$("#voiceNewConversation").addEventListener("click", () => {
+  stopVoiceSession(false);
+  activeVoiceConversationId = null;
+  voiceSessionMessages = [];
+  voiceRenderTranscript();
+});
+$("#voiceConversationList").addEventListener("click", async (event) => {
+  const deleteButton = event.target.closest("[data-delete-voice]");
+  if (deleteButton) {
+    if (!confirm(t("voiceDeleteConfirm"))) return;
+    await apiRequest(`/api/voice/conversations/${encodeURIComponent(deleteButton.dataset.deleteVoice)}`, { method: "DELETE", headers: { Authorization: `Bearer ${state.authToken}` } });
+    voiceConversations = voiceConversations.filter((conversation) => conversation.id !== deleteButton.dataset.deleteVoice);
+    activeVoiceConversationId = voiceConversations[0]?.id || null;
+    voiceSessionMessages = [];
+    renderVoice();
+    return;
+  }
+  const button = event.target.closest("[data-voice-conversation]");
+  if (!button || voiceSocket) return;
+  activeVoiceConversationId = button.dataset.voiceConversation;
+  voiceSessionMessages = voiceConversations.find((conversation) => conversation.id === activeVoiceConversationId)?.messages.map((message) => ({ ...message })) || [];
+  voiceRenderTranscript();
+  renderVoice();
+});
+$("#voiceClearConversations").addEventListener("click", async () => {
+  if (!voiceConversations.length || !confirm(t("voiceClearConfirm"))) return;
+  await apiRequest("/api/voice/conversations", { method: "DELETE", headers: { Authorization: `Bearer ${state.authToken}` } });
+  voiceConversations = [];
+  activeVoiceConversationId = null;
+  voiceSessionMessages = [];
+  renderVoice();
 });
 
 function boot() {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NEXORA</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="picture/Screenshot 2026-06-24 203807.png" type="image/x-icon">
+  <link rel="icon" href="picture/favicon-32.png" type="image/x-icon">
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -18,19 +18,20 @@
 
   <section class="auth-screen hidden" id="authScreen" aria-label="Student login">
     <form class="auth-panel" id="authForm">
-      <span class="auth-kicker">Student Account</span>
-      <h1>Welcome To NEXORA</h1>
-      <p>Use the same account name and password to continue your points, progress, plans, and settings from any device.</p>
+      <div class="auth-panel-top"><span class="auth-kicker" id="authKicker" data-i18n="authLoginKicker">Student login</span><button class="ghost-button auth-language-toggle" id="authLanguageToggle" type="button">العربية</button></div>
+      <h1 id="authTitle" data-i18n="authLoginTitle">Welcome back</h1>
+      <p id="authDescription" data-i18n="authLoginDescription">Sign in to continue your points, progress, plans, and settings.</p>
       <label>
-        <span>Account display name</span>
-        <input name="displayName" required minlength="2" maxlength="48" autocomplete="username" placeholder="Your name on NEXORA">
+        <span data-i18n="authNameLabel">Account display name</span>
+        <input name="displayName" required minlength="2" maxlength="48" autocomplete="username" data-i18n-placeholder="authNamePlaceholder" placeholder="Your name on NEXORA">
       </label>
       <label>
-        <span>Password</span>
-        <input name="password" type="password" required minlength="4" autocomplete="current-password" placeholder="At least 4 characters">
+        <span data-i18n="authPasswordLabel">Password</span>
+        <input name="password" type="password" required minlength="4" autocomplete="current-password" data-i18n-placeholder="authPasswordPlaceholder" placeholder="At least 4 characters">
       </label>
-      <button class="primary-button large" type="submit">Open account</button>
+      <button class="primary-button large" id="authSubmit" type="submit" data-i18n="authLoginSubmit">Sign in</button>
       <small id="authMessage" role="status"></small>
+      <p class="auth-mode-switch"><span id="authModePrompt" data-i18n="authNoAccount">New to NEXORA?</span> <button id="authModeToggle" type="button" data-i18n="authCreateLink">Create an account</button></p>
     </form>
   </section>
 
@@ -47,6 +48,7 @@
     </nav>
     
     <div class="nav-actions">
+      <button class="account-avatar hidden" id="accountProfileButton" type="button" aria-label="Open account profile" title="Account profile">N</button>
       <button class="ghost-button hidden" id="logoutButton" type="button">Log out</button>
       <button class="icon-button" id="themeToggle" title="Theme">●</button>
       <button class="ghost-button" id="langToggle">العربية</button>
@@ -67,7 +69,7 @@
         <p data-i18n="heroText">A local-first educational platform that blends career planning, study organization, student collaboration, and accessibility tools.</p>
         <div class="hero-actions">
           <button class="primary-button large" id="heroStart" data-i18n="startNow">Start now</button>
-          <a class="ghost-link" href="#features" data-i18n="exploreFeatures">Explore features</a>
+          <a class="ghost-link large" href="#features" data-i18n="exploreFeatures">Explore features</a>
         </div>
       </div>
     </section>
@@ -75,13 +77,15 @@
     <section class="section reveal" id="features">
       <div class="section-heading">
         <p data-i18n="featuresKicker">One connected learning space</p>
-        <h2 data-i18n="featuresTitle">Four platforms inside NEXORA</h2>
+        <h2 data-i18n="featuresTitle">Five platforms inside NEXORA</h2>
       </div>
       <div class="feature-grid">
         <article class="premium-card"><span>◇</span><h3 data-i18n="futureMap">Future Map</h3><p data-i18n="futureMapDesc">Assess personality, interests, and skills to build an educational roadmap.</p></article>
         <article class="premium-card"><span>▣</span><h3 data-i18n="staySchool">Stay In School</h3><p data-i18n="staySchoolDesc">Track goals, weekly progress, achievements, and study streaks.</p></article>
         <article class="premium-card"><span>✦</span><h3 data-i18n="studentHub">Student Hub</h3><p data-i18n="studentHubDesc">Create local discussions, study groups, and question threads.</p></article>
         <article class="premium-card"><span>◎</span><h3 data-i18n="inclusive">Inclusive Learning</h3><p data-i18n="inclusiveDesc">Adjust font size, contrast, and reading mode for easier study.</p></article>
+        <article class="premium-card"><span>✧</span><h3 data-i18n="personalAssistant">Personal Assistant</h3><p data-i18n="assistantDesc">Ask Gemini questions and get help with PDF and image files.</p></article>
+        <article class="premium-card"><span>◉</span><h3 data-i18n="voiceAssistant">Voice Assistant — المساعد الصوتي</h3><p data-i18n="voiceAssistantDesc">Talk naturally with NEXORA and control the platform by voice.</p></article>
       </div>
     </section>
 
@@ -93,7 +97,7 @@
         </div>
         <div class="reward-box">
           <span data-i18n="points">Points</span>
-          <strong id="pointsValue">0</strong>
+          <button class="points-summary-trigger" id="pointsValue" type="button" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button>
           <small id="badgeList"></small>
         </div>
         <button class="tab active" data-view="select" data-i18n="platforms">Platforms</button>
@@ -101,6 +105,9 @@
         <button class="tab" data-view="school" data-i18n="staySchool">Stay In School</button>
         <button class="tab" data-view="hub" data-i18n="studentHub">Student Hub</button>
         <button class="tab" data-view="inclusive" data-i18n="inclusive">Inclusive Learning</button>
+        <button class="tab" data-view="assistant" data-i18n="personalAssistant">Personal Assistant</button>
+        <button class="tab" data-view="voice" data-i18n="voiceAssistant">Voice Assistant — المساعد الصوتي</button>
+        <button class="tab hidden" id="adminDashboardButton" data-view="admin" data-i18n="adminDashboard">Admin dashboard</button>
       </aside>
 
       <div class="workspace">
@@ -110,6 +117,8 @@
             <article class="platform-card" data-enter="school"><span>▣</span><h3 data-i18n="staySchool">Stay In School</h3><p data-i18n="staySchoolDesc"></p><button data-i18n="enter">Enter</button></article>
             <article class="platform-card" data-enter="hub"><span>✦</span><h3 data-i18n="studentHub">Student Hub</h3><p data-i18n="studentHubDesc"></p><button data-i18n="enter">Enter</button></article>
             <article class="platform-card" data-enter="inclusive"><span>◎</span><h3 data-i18n="inclusive">Inclusive Learning</h3><p data-i18n="inclusiveDesc"></p><button data-i18n="enter">Enter</button></article>
+            <article class="platform-card" data-enter="assistant"><span>✧</span><h3 data-i18n="personalAssistant">Personal Assistant</h3><p data-i18n="assistantDesc"></p><button data-i18n="enter">Enter</button></article>
+            <article class="platform-card" data-enter="voice"><span>◉</span><h3 data-i18n="voiceAssistant">Voice Assistant — المساعد الصوتي</h3><p data-i18n="voiceAssistantDesc"></p><button data-i18n="enter">Enter</button></article>
           </div>
         </section>
 
@@ -140,6 +149,7 @@
             <article><span data-i18n="todayTasks">Today's Tasks</span><strong id="sisDashTasks">0/0</strong></article>
             <article><span data-i18n="studyHours">Study Hours</span><strong id="sisDashHours">0h</strong></article>
             <article><span data-i18n="achievements">Achievements</span><strong id="sisDashAchievements">0</strong></article>
+            <article><span data-i18n="schoolPoints">Stay In School points</span><strong id="sisDashPoints">0</strong></article>
           </div>
 
           <div class="sis-section">
@@ -413,7 +423,145 @@
             <div class="inc-current" id="incCurrentSettings"></div>
           </section>
         </section>
+
+        <section class="view" id="view-assistant">
+          <div class="tool-header">
+            <div>
+              <h2 data-i18n="personalAssistant">Personal Assistant</h2>
+              <p data-i18n="assistantDesc">Ask Gemini questions and get help with PDF and image files.</p>
+            </div>
+          </div>
+          <div class="assistant-layout">
+            <aside class="assistant-history">
+              <button class="primary-button" id="assistantNewChat" type="button" data-i18n="newChat">New chat</button>
+              <button class="ghost-button assistant-clear-chats" id="assistantClearChats" type="button" data-i18n="clearChats">Delete all chats</button>
+              <div id="assistantChatList" class="assistant-chat-list"></div>
+            </aside>
+            <section class="assistant-conversation">
+              <div id="assistantMessages" class="assistant-messages" aria-live="polite"></div>
+              <p id="assistantStatus" class="assistant-status" role="status"></p>
+              <form id="assistantForm" class="assistant-form">
+                <textarea name="message" rows="3" maxlength="4000" data-i18n-placeholder="assistantMessagePh" placeholder="Ask your personal assistant"></textarea>
+                <div class="assistant-form-actions">
+                  <label class="ghost-button assistant-file-button">
+                    <span data-i18n="attachFiles">Attach PDF or images</span>
+                    <input id="assistantFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
+                  </label>
+                  <small id="assistantFileNames"></small>
+                  <button class="primary-button" type="submit" data-i18n="sendMessage">Send</button>
+                </div>
+                <small class="assistant-privacy" data-i18n="assistantPrivacy">Messages are saved to your account. Attached files are sent to Google Gemini for this reply and are not stored.</small>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-voice">
+              <div class="tool-header">
+                <div>
+                  <h2 data-i18n="voiceAssistant">Voice Assistant — المساعد الصوتي</h2>
+                  <p data-i18n="voiceAssistantDesc">Talk naturally with NEXORA and control the platform by voice.</p>
+                </div>
+              </div>
+              <div class="voice-layout">
+                <aside class="voice-history">
+                  <button class="primary-button" id="voiceNewConversation" type="button" data-i18n="voiceNew">New conversation</button>
+                  <button class="ghost-button" id="voiceClearConversations" type="button" data-i18n="voiceClear">Clear voice history</button>
+                  <h3 data-i18n="voiceHistory">Conversation history</h3>
+                  <div id="voiceConversationList"></div>
+                </aside>
+                <section class="voice-panel">
+                  <div class="voice-state" id="voiceState" data-state="ready" role="status" aria-live="polite">
+                    <button class="voice-orb" id="voiceOrb" type="button" aria-label="Start Voice Assistant">
+                      <img src="picture/Screenshot 2026-06-24 203807.png" alt="NEXORA">
+                    </button>
+                    <div class="voice-waveform" id="voiceWaveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <strong id="voiceStateLabel" data-i18n="voiceReady">Tap Nexora to start talking</strong>
+                  </div>
+                  <div class="voice-transcript-wrap">
+                    <h3 data-i18n="voiceTranscript">Live transcript</h3>
+                    <div id="voiceTranscript" class="voice-transcript" aria-live="polite"></div>
+                  </div>
+                  <div class="voice-actions">
+                    <button class="primary-button voice-microphone" id="voiceStartConversation" type="button" data-i18n="voiceStart">Start conversation</button>
+                    <button class="ghost-button" id="voiceMuteConversation" type="button" data-i18n="voiceMute" disabled>Mute microphone</button>
+                    <button class="ghost-button" id="voiceStopConversation" type="button" data-i18n="voiceStop" disabled>Stop conversation</button>
+                    <button class="ghost-button" id="voiceReconnect" type="button" data-i18n="voiceReconnect" disabled>Reconnect</button>
+                  </div>
+                  <form class="voice-file-form" id="voiceFileForm">
+                    <label class="ghost-button voice-attach-button">
+                      <span data-i18n="voiceAttachFiles">Choose PDF or image</span>
+                      <input id="voiceAttachmentFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple required>
+                    </label>
+                    <span id="voiceAttachmentNames" class="voice-attachment-names"></span>
+                  </form>
+                  <small class="voice-attach-hint" data-i18n="voiceAttachHint">Choose a file, start the voice conversation, then ask your question by voice.</small>
+                  <small class="assistant-privacy" data-i18n="voicePrivacy">Voice transcripts are saved to your account. Permanent API keys never reach your browser.</small>
+                </section>
+              </div>
+        </section>
+        <section class="view" id="view-admin">
+          <div class="tool-header"><h2 data-i18n="adminDashboard">Admin dashboard</h2><p data-i18n="adminDashboardIntro">Account activity across NEXORA.</p></div>
+          <div class="admin-summary" id="adminSummary"></div>
+          <section class="admin-account-list">
+            <div class="admin-list-head"><h3 data-i18n="adminAccounts">Registered accounts</h3><button class="ghost-button" id="adminRefresh" type="button" data-i18n="refresh">Refresh</button></div>
+            <div id="adminAccountList"></div>
+          </section>
+        </section>
       </div>
+    </section>
+
+    <section class="profile-page hidden" id="profilePage">
+      <div class="profile-page-heading">
+        <button class="ghost-button" id="profileBackButton" type="button" data-i18n="backToPlatform">Back to platform</button>
+        <h1 data-i18n="accountProfile">Account Profile</h1>
+      </div>
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileAvatar">N</div>
+        <div>
+          <p class="eyebrow" data-i18n="accountProfile">Account Profile</p>
+          <h2 id="profileName">NEXORA</h2>
+          <p id="profileAccountId"></p>
+        </div>
+      </div>
+      <div class="profile-grid">
+        <section class="profile-card">
+          <h3 data-i18n="accountInformation">Account information</h3>
+          <dl class="profile-details">
+            <div><dt data-i18n="displayName">Display name</dt><dd id="profileDisplayName">—</dd></div>
+            <div><dt data-i18n="accountId">Account ID</dt><dd id="profileAccountValue">—</dd></div>
+            <div><dt data-i18n="age">Age</dt><dd id="profileAge">—</dd></div>
+            <div><dt data-i18n="country">Country</dt><dd id="profileCountry">—</dd></div>
+            <div><dt data-i18n="educationLevel">Education level</dt><dd id="profileEducation">—</dd></div>
+          </dl>
+        </section>
+        <section class="profile-card profile-points-card">
+          <h3 data-i18n="pointsProgress">Points &amp; progress</h3>
+          <div class="profile-points">
+            <div><span data-i18n="futureMapPoints">Future Map</span><button class="profile-point-trigger" id="profileLearningPoints" type="button" data-points-detail="learning" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button></div>
+            <div><span data-i18n="schoolPoints">Stay In School</span><button class="profile-point-trigger" id="profileSchoolPoints" type="button" data-points-detail="school" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button></div>
+            <div><span data-i18n="communityPoints">Community points</span><button class="profile-point-trigger" id="profileCommunityPoints" type="button" data-points-detail="community" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button></div>
+            <div><span data-i18n="totalPoints">Total points</span><button class="profile-point-trigger" id="profileTotalPoints" type="button" data-points-detail="total" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button></div>
+          </div>
+          <div class="profile-progress"><span data-i18n="weeklyProgress">Weekly progress</span><progress id="profileWeeklyProgress" value="0" max="100">0%</progress><strong id="profileWeeklyProgressValue">0%</strong></div>
+          <div class="profile-progress"><span data-i18n="monthlyProgress">Monthly progress</span><progress id="profileMonthlyProgress" value="0" max="100">0%</progress><strong id="profileMonthlyProgressValue">0%</strong></div>
+        </section>
+      </div>
+      <section class="profile-card">
+        <h3 data-i18n="learningSummary">Learning summary</h3>
+        <div class="profile-stats">
+          <article><span data-i18n="completedGoals">Completed goals</span><strong id="profileCompletedGoals">0</strong></article>
+          <article><span data-i18n="tasks">Tasks</span><strong id="profileCompletedTasks">0</strong></article>
+          <article><span data-i18n="studyHours">Study hours</span><strong id="profileStudyHours">0</strong></article>
+          <article><span data-i18n="studyStreak">Study streak</span><strong id="profileStreak">0</strong></article>
+          <article><span data-i18n="communityLevel">Community level</span><strong id="profileCommunityLevel">0</strong></article>
+          <article><span data-i18n="achievements">Achievements</span><strong id="profileAchievements">0</strong></article>
+        </div>
+      </section>
+      <section class="profile-card">
+        <h3 data-i18n="badges">Badges</h3>
+        <div class="profile-badges" id="profileBadges"></div>
+      </section>
     </section>
   </main>
 
@@ -424,6 +572,16 @@
 
   <div class="toast" id="sisToast" role="status" aria-live="polite"></div>
   <div class="toast" id="hubToast" role="status" aria-live="polite"></div>
+  <div class="points-modal hidden" id="pointsDetailsModal" role="dialog" aria-modal="true" aria-labelledby="pointsDetailsTitle">
+    <div class="points-modal-backdrop" data-close-points-modal></div>
+    <section class="points-modal-card" tabindex="-1">
+      <button class="points-modal-close" id="pointsDetailsClose" type="button" aria-label="Close">×</button>
+      <h2 id="pointsDetailsTitle">Your points</h2>
+      <p id="pointsDetailsIntro"></p>
+      <div class="points-modal-breakdown" id="pointsDetailsBreakdown"></div>
+      <div class="points-modal-how" id="pointsDetailsHow"></div>
+    </section>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
