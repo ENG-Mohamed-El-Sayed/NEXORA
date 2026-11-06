@@ -187,6 +187,7 @@ let state = {
 };
 let saveAccountTimer = null;
 let authMode = "login";
+const VIEWS = ["select", "future", "school", "hub", "inclusive", "assistant", "voice", "admin"];
 let assistantChats = [];
 let activeAssistantChatId = null;
 let assistantBusy = false;
@@ -359,7 +360,8 @@ $("#authForm").addEventListener("submit", async (event) => {
     await loadVoiceConversations();
     hideAuth();
     renderUser();
-    location.hash = "platform";
+    if (location.hash === "#platform" || location.hash.startsWith("#platform/")) handlePlatformHash();
+    else location.hash = "platform";
   } catch (error) {
     message.textContent = error.message;
     message.classList.add("error");
@@ -410,15 +412,40 @@ function applyAccessibility(settings = state.user?.accessibility) {
   document.body.classList.toggle("reading-mode", Boolean(settings.readingMode));
 }
 
-function setView(view) {
-  if (view === "admin" && !state.isAdmin) return;
+function platformHash(view) {
+  return view === "select" ? "#platform" : `#platform/${view}`;
+}
+
+function applyView(view) {
   $$(".view").forEach((item) => item.classList.remove("active"));
-  $(`#view-${view}`).classList.add("active");
+  $(`#view-${view}`)?.classList.add("active");
   $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === view));
   if (view === "assistant") renderAssistant();
   if (view === "voice") renderVoice();
   if (view === "admin") loadAdminOverview().catch(console.error);
-  location.hash = "platform";
+}
+
+function setView(view) {
+  view = VIEWS.includes(view) ? view : "select";
+  if (view === "admin" && !state.isAdmin) view = "select";
+  const hash = platformHash(view);
+  if (location.hash !== hash) location.hash = hash;
+  else applyView(view);
+}
+
+function handlePlatformHash() {
+  const route = location.hash.slice(1);
+  if (route !== "platform" && !route.startsWith("platform/")) return;
+  if (!state.authenticated) return;
+  let view = route === "platform" ? "select" : route.slice("platform/".length);
+  view = VIEWS.includes(view) ? view : "select";
+  if (view === "admin" && !state.isAdmin) view = "select";
+  const hash = platformHash(view);
+  if (location.hash !== hash) {
+    location.hash = hash;
+    return;
+  }
+  applyView(view);
 }
 
 function renderRoadmap() {
@@ -643,6 +670,7 @@ $(".brand").addEventListener("click", () => {
 
 $$(".tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
 $$("[data-enter]").forEach((card) => card.addEventListener("click", () => setView(card.dataset.enter)));
+window.addEventListener("hashchange", handlePlatformHash);
 $("#adminRefresh").addEventListener("click", () => loadAdminOverview().catch(console.error));
 $("#adminAccountList").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-admin-delete-account]");
@@ -2771,6 +2799,7 @@ function boot() {
   $("#authForm").elements.displayName.value = lastAccount;
   $("#platform").classList.add("hidden");
   showAuth();
+  handlePlatformHash();
 }
 
 boot();
