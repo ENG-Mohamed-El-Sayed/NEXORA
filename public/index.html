@@ -17,22 +17,194 @@
   </section>
 
   <section class="auth-screen hidden" id="authScreen" aria-label="Student login">
-    <form class="auth-panel" id="authForm">
+    <div class="auth-stage" id="authStage">
+      <button class="auth-bear" id="authBear" type="button" aria-label="Show password" title="Show password" aria-pressed="false">
+        <svg class="bear-art" viewBox="0 0 500 760" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="bearFur" cx="32%" cy="18%" r="88%">
+              <stop offset="0" stop-color="#c39162"></stop>
+              <stop offset=".45" stop-color="#78563a"></stop>
+              <stop offset="1" stop-color="#1e2523"></stop>
+            </radialGradient>
+            <radialGradient id="bearFurDark" cx="40%" cy="20%" r="85%">
+              <stop offset="0" stop-color="#6b4d35"></stop>
+              <stop offset="1" stop-color="#171e1d"></stop>
+            </radialGradient>
+            <radialGradient id="bearBody" cx="50%" cy="0%" r="90%">
+              <stop offset="0" stop-color="#745238"></stop>
+              <stop offset="1" stop-color="#19201f"></stop>
+            </radialGradient>
+            <radialGradient id="bearMuzzle" cx="48%" cy="25%" r="80%">
+              <stop offset="0" stop-color="#edd0a6"></stop>
+              <stop offset=".7" stop-color="#c39a70"></stop>
+              <stop offset="1" stop-color="#87664b"></stop>
+            </radialGradient>
+            <radialGradient id="bearEarInner" cx="50%" cy="35%" r="80%">
+              <stop offset="0" stop-color="#c99668"></stop>
+              <stop offset="1" stop-color="#694b37"></stop>
+            </radialGradient>
+            <radialGradient id="bearIris" cx="35%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#bd8b55"></stop>
+              <stop offset=".55" stop-color="#73502f"></stop>
+              <stop offset="1" stop-color="#1d1712"></stop>
+            </radialGradient>
+            <radialGradient id="bearEyeWhite" cx="35%" cy="25%" r="80%">
+              <stop offset="0" stop-color="#fffaf2"></stop>
+              <stop offset=".75" stop-color="#eadfce"></stop>
+              <stop offset="1" stop-color="#b7a995"></stop>
+            </radialGradient>
+            <linearGradient id="bearNose" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#473a34"></stop>
+              <stop offset=".45" stop-color="#1c1512"></stop>
+              <stop offset="1" stop-color="#070606"></stop>
+            </linearGradient>
+            <filter id="bearSoft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+            </filter>
+            <filter id="bearSoftSmall" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4"></feGaussianBlur>
+            </filter>
+          </defs>
+          <g class="bear-body">
+            <ellipse cx="250" cy="450" rx="180" ry="310" fill="url(#bearBody)"></ellipse>
+            <ellipse cx="250" cy="300" rx="150" ry="100" fill="#bd8f62" opacity=".14" filter="url(#bearSoft)"></ellipse>
+          </g>
+          <g class="bear-ears">
+            <g class="bear-ear bear-ear-left">
+              <circle cx="143" cy="52" r="52" fill="url(#bearFurDark)"></circle>
+              <circle cx="143" cy="52" r="34" fill="url(#bearEarInner)" opacity=".9"></circle>
+              <ellipse cx="128" cy="35" rx="15" ry="9" fill="#edcfa2" opacity=".26" filter="url(#bearSoftSmall)"></ellipse>
+            </g>
+            <g class="bear-ear bear-ear-right">
+              <circle cx="357" cy="52" r="52" fill="url(#bearFurDark)"></circle>
+              <circle cx="357" cy="52" r="34" fill="url(#bearEarInner)" opacity=".9"></circle>
+              <ellipse cx="342" cy="35" rx="15" ry="9" fill="#edcfa2" opacity=".26" filter="url(#bearSoftSmall)"></ellipse>
+            </g>
+          </g>
+          <g class="bear-head-group">
+            <ellipse cx="250" cy="82" rx="152" ry="82" fill="url(#bearFur)"></ellipse>
+            <ellipse cx="250" cy="52" rx="112" ry="38" fill="#dcb584" opacity=".16" filter="url(#bearSoft)"></ellipse>
+            <ellipse cx="354" cy="86" rx="38" ry="54" fill="#0d1717" opacity=".23" filter="url(#bearSoft)"></ellipse>
+            <ellipse cx="146" cy="86" rx="38" ry="54" fill="#0d1717" opacity=".16" filter="url(#bearSoft)"></ellipse>
+            <path d="M 112 55 C 126 24 158 8 196 3 C 174 27 166 48 164 70 Z" fill="#a98163" opacity=".27"></path>
+            <path d="M 388 55 C 374 24 342 8 304 3 C 326 27 334 48 336 70 Z" fill="#a98163" opacity=".2"></path>
+            <g class="bear-face">
+              <path class="bear-brow bear-brow-left" d="M 174 34 Q 192 26 210 32" fill="none" stroke="#241c18" stroke-width="4" stroke-linecap="round" opacity=".75"></path>
+              <path class="bear-brow bear-brow-right" d="M 290 32 Q 308 26 326 34" fill="none" stroke="#241c18" stroke-width="4" stroke-linecap="round" opacity=".75"></path>
+              <g class="bear-eye bear-eye-left" transform="translate(192 60)">
+                <g class="bear-eye-inner">
+                  <ellipse rx="20" ry="23" fill="url(#bearEyeWhite)"></ellipse>
+                  <ellipse cx="0" cy="-11" rx="20" ry="13" fill="#4e4038" opacity=".18"></ellipse>
+                  <g class="bear-pupil">
+                    <circle r="13" fill="url(#bearIris)"></circle>
+                    <circle r="6.5" fill="#100c0a"></circle>
+                    <circle cx="-4.5" cy="-5.5" r="3.4" fill="#fffaf4" opacity=".95"></circle>
+                    <circle cx="4" cy="4.5" r="1.6" fill="#fffaf4" opacity=".55"></circle>
+                  </g>
+                  <path d="M -20 -8 Q 0 -30 20 -8" fill="none" stroke="#241b16" stroke-width="2.4" stroke-linecap="round" opacity=".45"></path>
+                  <path d="M -17 16 Q 0 25 17 16" fill="none" stroke="#92765d" stroke-width="1.5" stroke-linecap="round" opacity=".7"></path>
+                </g>
+              </g>
+              <g class="bear-eye bear-eye-right" transform="translate(308 60)">
+                <g class="bear-eye-inner">
+                  <ellipse rx="20" ry="23" fill="url(#bearEyeWhite)"></ellipse>
+                  <ellipse cx="0" cy="-11" rx="20" ry="13" fill="#4e4038" opacity=".18"></ellipse>
+                  <g class="bear-pupil">
+                    <circle r="13" fill="url(#bearIris)"></circle>
+                    <circle r="6.5" fill="#100c0a"></circle>
+                    <circle cx="-4.5" cy="-5.5" r="3.4" fill="#fffaf4" opacity=".95"></circle>
+                    <circle cx="4" cy="4.5" r="1.6" fill="#fffaf4" opacity=".55"></circle>
+                  </g>
+                  <path d="M -20 -8 Q 0 -30 20 -8" fill="none" stroke="#241b16" stroke-width="2.4" stroke-linecap="round" opacity=".45"></path>
+                  <path d="M -17 16 Q 0 25 17 16" fill="none" stroke="#92765d" stroke-width="1.5" stroke-linecap="round" opacity=".7"></path>
+                </g>
+              </g>
+              <ellipse cx="144" cy="92" rx="22" ry="10" fill="#d79876" opacity=".12"></ellipse>
+              <ellipse cx="356" cy="92" rx="22" ry="10" fill="#d79876" opacity=".12"></ellipse>
+              <ellipse cx="250" cy="88" rx="52" ry="32" fill="url(#bearMuzzle)"></ellipse>
+              <ellipse cx="250" cy="80" rx="36" ry="16" fill="#f7e2c4" opacity=".24" filter="url(#bearSoftSmall)"></ellipse>
+              <path d="M 250 58 C 261 58 270 64 270 71 C 270 78 261 83 250 85 C 239 83 230 78 230 71 C 230 64 239 58 250 58 Z" fill="url(#bearNose)"></path>
+              <ellipse cx="243" cy="64" rx="7" ry="4" fill="#ffffff" opacity=".18"></ellipse>
+              <path class="bear-mouth-philtrum" d="M 250 84 L 250 90" fill="none" stroke="#3b2b23" stroke-width="2" stroke-linecap="round" opacity=".7"></path>
+              <g class="bear-mouth">
+                <path class="mouth-neutral" d="M 230 90 Q 250 94 270 90" fill="none" stroke="#2e221c" stroke-width="2.6" stroke-linecap="round"></path>
+                <path class="mouth-smile" d="M 222 85 Q 250 106 278 85" fill="none" stroke="#2e221c" stroke-width="3" stroke-linecap="round"></path>
+                <path class="mouth-sad" d="M 228 98 Q 250 83 272 98" fill="none" stroke="#2e221c" stroke-width="2.6" stroke-linecap="round"></path>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </button>
+      <div class="auth-bear-hands" id="authBearHands" aria-hidden="true">
+        <svg class="bear-hands-art" viewBox="0 0 500 760" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="pawFur" cx="35%" cy="24%" r="85%">
+              <stop offset="0" stop-color="#a47a55"></stop>
+              <stop offset=".55" stop-color="#6d4e37"></stop>
+              <stop offset="1" stop-color="#1b1815"></stop>
+            </radialGradient>
+            <radialGradient id="pawPad" cx="50%" cy="35%" r="70%">
+              <stop offset="0" stop-color="#c49b74"></stop>
+              <stop offset="1" stop-color="#664a37"></stop>
+            </radialGradient>
+            <filter id="pawSoft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5"></feGaussianBlur>
+            </filter>
+          </defs>
+          <g class="bear-paw bear-paw-left" transform="translate(18 420)">
+            <g class="bear-paw-move">
+              <g class="bear-paw-tilt">
+                <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2"></ellipse>
+                <ellipse cx="-4" cy="-8" rx="29" ry="34" fill="#e4c59e" opacity=".14" filter="url(#pawSoft)"></ellipse>
+                <ellipse cx="0" cy="-28" rx="10" ry="8" fill="url(#pawPad)" opacity=".7"></ellipse>
+                <ellipse cx="-20" cy="-20" rx="9" ry="7" fill="url(#pawPad)" opacity=".6" transform="rotate(-24 -20 -20)"></ellipse>
+                <ellipse cx="20" cy="-20" rx="9" ry="7" fill="url(#pawPad)" opacity=".6" transform="rotate(24 20 -20)"></ellipse>
+                <path d="M -25 12 Q -10 6 0 16" fill="none" stroke="#271e18" stroke-width="2" stroke-linecap="round" opacity=".55"></path>
+                <path d="M 2 18 Q 12 8 24 14" fill="none" stroke="#271e18" stroke-width="2" stroke-linecap="round" opacity=".55"></path>
+              </g>
+            </g>
+          </g>
+          <g class="bear-paw bear-paw-right" transform="translate(482 420)">
+            <g class="bear-paw-move">
+              <g class="bear-paw-tilt">
+                <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2"></ellipse>
+                <ellipse cx="-4" cy="-8" rx="29" ry="34" fill="#e4c59e" opacity=".14" filter="url(#pawSoft)"></ellipse>
+                <ellipse cx="0" cy="-28" rx="10" ry="8" fill="url(#pawPad)" opacity=".7"></ellipse>
+                <ellipse cx="-20" cy="-20" rx="9" ry="7" fill="url(#pawPad)" opacity=".6" transform="rotate(-24 -20 -20)"></ellipse>
+                <ellipse cx="20" cy="-20" rx="9" ry="7" fill="url(#pawPad)" opacity=".6" transform="rotate(24 20 -20)"></ellipse>
+                <path d="M -25 12 Q -10 6 0 16" fill="none" stroke="#271e18" stroke-width="2" stroke-linecap="round" opacity=".55"></path>
+                <path d="M 2 18 Q 12 8 24 14" fill="none" stroke="#271e18" stroke-width="2" stroke-linecap="round" opacity=".55"></path>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <form class="auth-panel" id="authForm">
       <div class="auth-panel-top"><span class="auth-kicker" id="authKicker" data-i18n="authLoginKicker">Student login</span><button class="ghost-button auth-language-toggle" id="authLanguageToggle" type="button">العربية</button></div>
       <h1 id="authTitle" data-i18n="authLoginTitle">Welcome back</h1>
       <p id="authDescription" data-i18n="authLoginDescription">Sign in to continue your points, progress, plans, and settings.</p>
       <label>
-        <span data-i18n="authNameLabel">Account display name</span>
-        <input name="displayName" required minlength="2" maxlength="48" autocomplete="username" data-i18n-placeholder="authNamePlaceholder" placeholder="Your name on NEXORA">
+        <span id="authIdentityLabel" data-i18n="authNameLabel">Account display name</span>
+        <input id="authIdentity" name="displayName" required minlength="2" maxlength="48" autocomplete="username" autocapitalize="words" dir="auto" lang="ar" data-i18n-placeholder="authNamePlaceholder" placeholder="Your name on NEXORA">
+      </label>
+      <label class="auth-email-field hidden">
+        <span>Gmail address</span>
+        <input name="email" type="email" maxlength="254" autocomplete="email" dir="ltr" placeholder="name@gmail.com">
       </label>
       <label>
-        <span data-i18n="authPasswordLabel">Password</span>
-        <input name="password" type="password" required minlength="4" autocomplete="current-password" data-i18n-placeholder="authPasswordPlaceholder" placeholder="At least 4 characters">
+        <span id="authPasswordLabel" data-i18n="authPasswordLabel">Password</span>
+        <input name="password" type="password" required minlength="4" autocomplete="current-password" dir="auto" lang="ar" data-i18n-placeholder="authPasswordPlaceholder" placeholder="At least 4 characters">
+      </label>
+      <label class="auth-code-field hidden">
+        <span data-i18n="otpCode">OTP code</span>
+        <input name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" lang="ar" data-i18n-placeholder="otpCodePh" placeholder="6-digit code">
       </label>
       <button class="primary-button large" id="authSubmit" type="submit" data-i18n="authLoginSubmit">Sign in</button>
       <small id="authMessage" role="status"></small>
+      <p class="auth-forgot"><button id="authForgotToggle" type="button" data-i18n="forgotPassword">Forgot password?</button></p>
       <p class="auth-mode-switch"><span id="authModePrompt" data-i18n="authNoAccount">New to NEXORA?</span> <button id="authModeToggle" type="button" data-i18n="authCreateLink">Create an account</button></p>
-    </form>
+      </form>
+    </div>
   </section>
 
   <header class="nav">
@@ -50,7 +222,7 @@
     <div class="nav-actions">
       <button class="account-avatar hidden" id="accountProfileButton" type="button" aria-label="Open account profile" title="Account profile">N</button>
       <button class="ghost-button hidden" id="logoutButton" type="button">Log out</button>
-      <button class="icon-button" id="themeToggle" title="Theme">●</button>
+      <button class="icon-button theme-toggle-button" id="themeToggle" type="button" title="Theme" aria-label="Theme"><img id="themeToggleIcon" alt="" aria-hidden="true"></button>
       <button class="ghost-button" id="langToggle">العربية</button>
     </div>
   </header>
@@ -100,17 +272,18 @@
           <button class="points-summary-trigger" id="pointsValue" type="button" aria-haspopup="dialog" aria-controls="pointsDetailsModal">0</button>
           <small id="badgeList"></small>
         </div>
-        <button class="tab active" data-view="select" data-i18n="platforms">Platforms</button>
-        <button class="tab" data-view="future" data-i18n="futureMap">Future Map</button>
-        <button class="tab" data-view="school" data-i18n="staySchool">Stay In School</button>
-        <button class="tab" data-view="hub" data-i18n="studentHub">Student Hub</button>
-        <button class="tab" data-view="inclusive" data-i18n="inclusive">Inclusive Learning</button>
-        <button class="tab" data-view="assistant" data-i18n="personalAssistant">Personal Assistant</button>
-        <button class="tab" data-view="voice" data-i18n="voiceAssistant">Voice Assistant — المساعد الصوتي</button>
-        <button class="tab hidden" id="adminDashboardButton" data-view="admin" data-i18n="adminDashboard">Admin dashboard</button>
+        <button class="tab active" data-view="select"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span data-i18n="platforms">Platforms</span></button>
+        <button class="tab" data-view="future"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m14.5 9.5-2 5-5 2 2-5 5-2Z"/></svg><span data-i18n="futureMap">Future Map</span></button>
+        <button class="tab" data-view="school"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 10v6"/></svg><span data-i18n="staySchool">Stay In School</span></button>
+        <button class="tab" data-view="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="10" r="2.5"/><circle cx="19" cy="10" r="2.5"/><path d="M7 20v-2a5 5 0 0 1 10 0v2M1 20v-1a4 4 0 0 1 4-4M23 20v-1a4 4 0 0 0-4-4"/></svg><span data-i18n="studentHub">Student Hub</span></button>
+        <button class="tab" data-view="inclusive"><img class="tab-icon-image" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXBlcnNvbi1zdGFuZGluZyBwcmV2aWV3LWljb24iPjxjaXJjbGUgY3g9IjEyIiBjeT0iNSIgcj0iMSIvPjxwYXRoIGQ9Im05IDIwIDMtNiAzIDYiLz48cGF0aCBkPSJtNiA4IDYgMiA2LTIiLz48cGF0aCBkPSJNMTIgMTB2NCIvPjwvc3ZnPg==" alt="" aria-hidden="true"><span data-i18n="inclusive">Inclusive Learning</span></button>
+        <button class="tab" data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M8.5 15c1 1.8 6 1.8 7 0"/><circle cx="12" cy="2" r="1"/></svg><span data-i18n="personalAssistant">Personal Assistant</span></button>
+        <button class="tab" data-view="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4M9 6v12M13 3v18M17 6v12M21 10v4"/></svg><span data-i18n="voiceAssistant">Voice Assistant</span></button>
+        <button class="tab hidden" id="adminDashboardButton" data-view="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="17" rx="1"/></svg><span data-i18n="adminDashboard">Admin dashboard</span></button>
       </aside>
 
       <div class="workspace">
+        <button class="ghost-button platform-back-button hidden" id="platformBackButton" type="button" data-i18n="backToPlatform">Back to platform</button>
         <section class="view active" id="view-select">
           <div class="platform-grid">
             <article class="platform-card" data-enter="future"><span>◇</span><h3 data-i18n="futureMap">Future Map</h3><p data-i18n="futureMapDesc"></p><button data-i18n="enter">Enter</button></article>
@@ -266,6 +439,7 @@
               <input type="hidden" name="id">
               <input name="title" required maxlength="100" data-i18n-placeholder="postTitlePh" placeholder="Post title">
               <textarea name="body" required rows="3" maxlength="600" data-i18n-placeholder="postBodyPh" placeholder="Share an update, idea, or question"></textarea>
+              <label class="hub-file-picker"><span data-i18n="attachImage">Attach image</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
               <button class="primary-button" type="submit" data-i18n="createPost">Create Post</button>
               <button class="ghost-button hidden" type="button" id="hubCancelPostEdit" data-i18n="cancel">Cancel</button>
             </form>
@@ -281,6 +455,7 @@
               <input type="hidden" name="id">
               <input name="title" required maxlength="120" data-i18n-placeholder="questionTitlePh" placeholder="Question title">
               <textarea name="details" required rows="3" maxlength="700" data-i18n-placeholder="questionDetailsPh" placeholder="Explain what you need help with"></textarea>
+              <label class="hub-file-picker"><span data-i18n="attachImage">Attach image</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
               <button class="primary-button" type="submit" data-i18n="askQuestion">Ask Question</button>
               <button class="ghost-button hidden" type="button" id="hubCancelQuestionEdit" data-i18n="cancel">Cancel</button>
             </form>
@@ -295,6 +470,7 @@
                 <input name="title" required maxlength="90" data-i18n-placeholder="noteTitlePh" placeholder="Note title">
                 <input name="subject" required maxlength="60" data-i18n-placeholder="resourceSubjectPh" placeholder="Your subject">
                 <textarea name="content" required rows="4" maxlength="900" data-i18n-placeholder="noteContentPh" placeholder="Write your note"></textarea>
+                <label class="hub-file-picker"><span data-i18n="attachImage">Attach image</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
                 <button class="primary-button" type="submit" data-i18n="createNote">Create Note</button>
                 <button class="ghost-button hidden" type="button" id="hubCancelNoteEdit" data-i18n="cancel">Cancel</button>
               </form>
@@ -534,6 +710,11 @@
             <div><dt data-i18n="country">Country</dt><dd id="profileCountry">—</dd></div>
             <div><dt data-i18n="educationLevel">Education level</dt><dd id="profileEducation">—</dd></div>
           </dl>
+          <form id="recoveryEmailForm" class="recovery-email-form">
+            <label for="recoveryEmail">Recovery Gmail</label>
+            <div><input id="recoveryEmail" type="email" autocomplete="email" placeholder="name@gmail.com"><button class="ghost-button" type="submit">Save Gmail</button></div>
+            <small id="recoveryEmailMessage" role="status"></small>
+          </form>
         </section>
         <section class="profile-card profile-points-card">
           <h3 data-i18n="pointsProgress">Points &amp; progress</h3>
@@ -566,12 +747,16 @@
   </main>
 
   <footer class="footer" id="about">
-    <strong>NEXORA</strong>
+    <strong class="footer-brand"><span class="footer-brand-mark">N</span><span>NEXORA</span></strong>
     <span data-i18n="footerText">Local educational platform for future-ready learners.</span>
   </footer>
 
   <div class="toast" id="sisToast" role="status" aria-live="polite"></div>
   <div class="toast" id="hubToast" role="status" aria-live="polite"></div>
+  <dialog class="hub-image-dialog" id="hubImageDialog">
+    <div class="hub-image-dialog-head"><strong data-i18n="imagePreview">Image preview</strong><div><a id="hubImageDownload" class="ghost-button" download="nexora-shared-image" aria-label="Download image" data-i18n-title="downloadImage" data-i18n-aria-label="downloadImage">⇩</a><button id="hubImageClose" class="ghost-button" type="button" aria-label="Close image" data-i18n-aria-label="close">×</button></div></div>
+    <img id="hubImagePreview" alt="Shared image preview">
+  </dialog>
   <div class="points-modal hidden" id="pointsDetailsModal" role="dialog" aria-modal="true" aria-labelledby="pointsDetailsTitle">
     <div class="points-modal-backdrop" data-close-points-modal></div>
     <section class="points-modal-card" tabindex="-1">

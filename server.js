@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
+const nodemailer = require("nodemailer");
 
 function loadEnvFile(file) {
   if (!fs.existsSync(file)) return;
@@ -42,6 +43,7 @@ const databasePool = mysql.createPool({
   enableKeepAlive: true
 });
 let databaseStore = null;
+const passwordResetSecret = process.env.PASSWORD_RESET_SECRET || process.env.ASSISTANT_SESSION_SECRET || "";
 
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static(publicDir));
@@ -68,12 +70,23 @@ function parseDatabaseJson(value, fallback) {
 }
 
 async function initializeDatabase() {
-  const [accounts] = await databasePool.query("SELECT account_id, display_name, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at FROM accounts");
+  await databasePool.query("ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email VARCHAR(254) NULL AFTER display_name");
+  await databasePool.query(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    account_id VARCHAR(48) NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    used_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (id), KEY password_reset_lookup (account_id, expires_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  const [accounts] = await databasePool.query("SELECT account_id, display_name, email, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at FROM accounts");
   const [states] = await databasePool.query("SELECT state_value FROM app_state WHERE state_key = 'shared_hub' LIMIT 1");
   const store = emptyStore();
   accounts.forEach((row) => {
     store.accounts[row.account_id] = {
       displayName: row.display_name,
+      email: row.email || "",
       salt: row.salt,
       passwordHash: row.password_hash,
       data: parseDatabaseJson(row.account_data, createProfile(row.display_name, row.account_id)),
@@ -86,6 +99,24 @@ async function initializeDatabase() {
   });
   store.sharedHub = parseDatabaseJson(states[0]?.state_value, emptyHub);
   databaseStore = normalizeStore(store);
+  const accountIdChanges = migrateLegacyAccountIds(databaseStore);
+  if (accountIdChanges.size) {
+    const connection = await databasePool.getConnection();
+    try {
+      await connection.beginTransaction();
+      for (const [oldId, newId] of accountIdChanges) {
+        await connection.query("UPDATE accounts SET account_id = ? WHERE account_id = ?", [newId, oldId]);
+      }
+      await connection.query("INSERT INTO app_state (state_key, state_value, updated_at) VALUES ('shared_hub', ?, NOW(3)) ON DUPLICATE KEY UPDATE state_value = VALUES(state_value), updated_at = NOW(3)", [JSON.stringify(databaseStore.sharedHub)]);
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+    await persistStore(databaseStore);
+  }
 }
 
 function readStore() {
@@ -103,10 +134,10 @@ async function persistStore(store) {
     await connection.beginTransaction();
     for (const [accountId, account] of Object.entries(store.accounts)) {
       await connection.query(
-        `INSERT INTO accounts (account_id, display_name, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), salt = VALUES(salt), password_hash = VALUES(password_hash), account_data = VALUES(account_data), is_admin = VALUES(is_admin), last_login_at = VALUES(last_login_at), last_seen_at = VALUES(last_seen_at), updated_at = VALUES(updated_at)`,
-        [accountId, account.displayName, account.salt, account.passwordHash, JSON.stringify(account.data), account.isAdmin ? 1 : 0, account.lastLoginAt, account.lastSeenAt, account.createdAt, account.updatedAt]
+        `INSERT INTO accounts (account_id, display_name, email, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), email = VALUES(email), salt = VALUES(salt), password_hash = VALUES(password_hash), account_data = VALUES(account_data), is_admin = VALUES(is_admin), last_login_at = VALUES(last_login_at), last_seen_at = VALUES(last_seen_at), updated_at = VALUES(updated_at)`,
+        [accountId, account.displayName, account.email || null, account.salt, account.passwordHash, JSON.stringify(account.data), account.isAdmin ? 1 : 0, account.lastLoginAt, account.lastSeenAt, account.createdAt, account.updatedAt]
       );
     }
     await connection.query(
@@ -130,6 +161,71 @@ function writeStore(store) {
 
 function accountIdFromName(displayName) {
   return String(displayName || "").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9\u0600-\u06ff-]/g, "").slice(0, 48);
+}
+
+function createAccountId(displayName, accounts) {
+  const base = accountIdFromName(displayName).replace(/-+$/g, "").slice(0, 43);
+  if (!base) return "";
+  let accountId;
+  do accountId = `${base}-${crypto.randomInt(1000, 10000)}`;
+  while (accounts[accountId]);
+  return accountId;
+}
+
+function remapAccountReferences(value, changes) {
+  if (Array.isArray(value)) return value.map((item) => remapAccountReferences(item, changes));
+  if (!value || typeof value !== "object") return value;
+  const accountReferenceKeys = new Set(["accountId", "creatorId", "authorId"]);
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, accountReferenceKeys.has(key) && changes.has(item) ? changes.get(item) : remapAccountReferences(item, changes)]));
+}
+
+function migrateLegacyAccountIds(store) {
+  const changes = new Map();
+  const taken = new Set(Object.keys(store.accounts));
+  Object.entries(store.accounts).forEach(([oldId, account]) => {
+    if (/^[a-z0-9\u0600-\u06ff-]+-\d{4}$/.test(oldId)) return;
+    const base = accountIdFromName(account.displayName).replace(/-+$/g, "").slice(0, 43) || "student";
+    let newId;
+    do newId = `${base}-${crypto.randomInt(1000, 10000)}`;
+    while (taken.has(newId));
+    taken.add(newId);
+    changes.set(oldId, newId);
+  });
+  if (!changes.size) return changes;
+  const remappedAccounts = {};
+  Object.entries(store.accounts).forEach(([oldId, account]) => {
+    const accountId = changes.get(oldId) || oldId;
+    remappedAccounts[accountId] = { ...account, data: remapAccountReferences(account.data, changes) };
+  });
+  store.accounts = remappedAccounts;
+  store.sharedHub = remapAccountReferences(store.sharedHub, changes);
+  return changes;
+}
+
+function normalizeEmail(value) {
+  const email = String(value || "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
+}
+
+function normalizeOtpCode(value) {
+  return String(value || "")
+    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[^0-9]/g, "");
+}
+
+function hashResetCode(accountId, code) {
+  return crypto.createHash("sha256").update(`${accountId}:${code}:${passwordResetSecret}`).digest("hex");
+}
+
+function mailTransport() {
+  const user = String(process.env.SMTP_USER || "").trim();
+  const pass = String(process.env.SMTP_PASSWORD || "");
+  if (!user || !pass) return null;
+  if (process.env.SMTP_HOST) {
+    return nodemailer.createTransport({ host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: String(process.env.SMTP_SECURE) === "true", auth: { user, pass } });
+  }
+  return nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
 }
 
 function uniqueById(items) {
@@ -158,7 +254,8 @@ function normalizeGroupMembers(members) {
 }
 
 function normalizeGroup(group) {
-  return { ...(group || {}), members: normalizeGroupMembers(group?.members) };
+  const messages = Array.isArray(group?.messages) ? group.messages.filter((message) => message && typeof message === "object" && message.id).slice(-200) : [];
+  return { ...(group || {}), members: normalizeGroupMembers(group?.members), messages };
 }
 
 function mergeGroupMembers(existingMembers, incomingMembers, accountId, hasIncomingMembers) {
@@ -708,14 +805,21 @@ async function assistantChatHandler(req, res) {
 async function loginHandler(req, res) {
   const displayName = String(req.body.displayName || "").trim();
   const password = String(req.body.password || "");
-  const accountId = accountIdFromName(displayName);
+  const requestedAccountId = accountIdFromName(req.body.accountId || displayName);
 
-  if (displayName.length < 2 || password.length < 4 || !accountId) {
-    return res.status(400).json({ message: "Enter a name and a password of at least 4 characters." });
+  if (password.length < 4 || !requestedAccountId || (req.authMode === "register" && displayName.length < 2)) {
+    return res.status(400).json({ message: "Enter the required account details and a password of at least 4 characters." });
   }
 
   const store = readStore();
-  const existing = store.accounts[accountId];
+  let accountId = requestedAccountId;
+  let existing = store.accounts[accountId];
+  if (!existing && req.authMode === "login") {
+    const administrator = Object.entries(store.accounts).find(([, account]) => account.isAdmin && accountIdFromName(account.displayName) === requestedAccountId);
+    if (administrator) {
+      [accountId, existing] = administrator;
+    }
+  }
 
   if (existing) {
     if (req.authMode === "register") {
@@ -732,6 +836,7 @@ async function loginHandler(req, res) {
     return res.json({
       accountId,
       displayName: existing.displayName,
+      recoveryEmail: existing.email || "",
       isAdmin: Boolean(existing.isAdmin),
       token: createAccountToken(accountId, existing),
       data: { ...existing.data, hub: mergeAccountHub(existing.data.hub, store.sharedHub) }
@@ -739,24 +844,82 @@ async function loginHandler(req, res) {
   }
 
   if (req.authMode !== "register") {
-    return res.status(404).json({ message: "No account was found with this name. Create an account first." });
+    return res.status(404).json({ message: "No account was found with this account ID. Create an account first." });
   }
+
+  const email = normalizeEmail(req.body.email);
+  if (!email) return res.status(400).json({ message: "Enter a valid Gmail address for password recovery." });
+  if (Object.values(store.accounts).some((account) => account.email === email)) {
+    return res.status(409).json({ message: "This Gmail address is already linked to another account." });
+  }
+
+  accountId = createAccountId(displayName, store.accounts);
+  if (!accountId) return res.status(400).json({ message: "Enter a valid account display name." });
 
   const passwordData = hashPassword(password);
   const data = createProfile(displayName, accountId);
   store.accounts[accountId] = {
     displayName,
+    email,
     salt: passwordData.salt,
     passwordHash: passwordData.hash,
     data,
-    isAdmin: accountId === "mohamed",
+    isAdmin: false,
     lastLoginAt: new Date().toISOString(),
     lastSeenAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
   await writeStore(store);
-  res.status(201).json({ accountId, displayName, isAdmin: Boolean(store.accounts[accountId].isAdmin), token: createAccountToken(accountId, store.accounts[accountId]), data });
+  res.status(201).json({ accountId, displayName, recoveryEmail: email, isAdmin: Boolean(store.accounts[accountId].isAdmin), token: createAccountToken(accountId, store.accounts[accountId]), data });
+}
+
+async function requestPasswordResetHandler(req, res) {
+  const accountId = accountIdFromName(req.body.accountId);
+  const email = normalizeEmail(req.body.email);
+  const account = readStore().accounts[accountId];
+  if (!accountId || !email || !account || account.email !== email) {
+    return res.status(400).json({ message: "The account ID and Gmail address do not match a registered account." });
+  }
+  const transporter = mailTransport();
+  if (!transporter || !passwordResetSecret) return res.status(503).json({ message: "Password recovery email is not configured yet. Ask the administrator to add SMTP settings and a reset secret." });
+
+  const code = String(crypto.randomInt(100000, 1000000));
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  await databasePool.query("DELETE FROM password_reset_tokens WHERE account_id = ? OR expires_at < NOW(3)", [accountId]);
+  await databasePool.query("INSERT INTO password_reset_tokens (account_id, code_hash, expires_at) VALUES (?, ?, ?)", [accountId, hashResetCode(accountId, code), expiresAt]);
+  try {
+    await transporter.sendMail({
+      from: process.env.MAIL_FROM || process.env.SMTP_USER,
+      to: email,
+      subject: "NEXORA password reset code",
+      text: `Your NEXORA password reset code is ${code}. It expires in 10 minutes. If you did not request this code, ignore this email.`
+    });
+  } catch (error) {
+    await databasePool.query("DELETE FROM password_reset_tokens WHERE account_id = ?", [accountId]);
+    console.error("Could not send password reset email:", error.message);
+    return res.status(502).json({ message: "The reset code could not be sent. Check the SMTP settings and try again." });
+  }
+  res.json({ ok: true, message: "A six-digit code was sent to your Gmail address." });
+}
+
+async function confirmPasswordResetHandler(req, res) {
+  const accountId = accountIdFromName(req.body.accountId);
+  const code = normalizeOtpCode(req.body.code);
+  const password = String(req.body.password || "");
+  if (!accountId || code.length !== 6 || password.length < 4) return res.status(400).json({ message: "Enter your account ID, the six-digit code, and a password of at least 4 characters." });
+  const [tokens] = await databasePool.query("SELECT id FROM password_reset_tokens WHERE account_id = ? AND code_hash = ? AND used_at IS NULL AND expires_at > NOW(3) ORDER BY id DESC LIMIT 1", [accountId, hashResetCode(accountId, code)]);
+  if (!tokens.length) return res.status(400).json({ message: "This reset code is invalid or has expired." });
+  const store = readStore();
+  const account = store.accounts[accountId];
+  if (!account) return res.status(404).json({ message: "Account not found." });
+  const passwordData = hashPassword(password);
+  account.salt = passwordData.salt;
+  account.passwordHash = passwordData.hash;
+  account.updatedAt = new Date().toISOString();
+  await databasePool.query("UPDATE password_reset_tokens SET used_at = NOW(3) WHERE id = ?", [tokens[0].id]);
+  await writeStore(store);
+  res.json({ ok: true, message: "Password changed. You can sign in now." });
 }
 
 async function saveAccountHandler(req, res) {
@@ -788,6 +951,21 @@ async function accountHeartbeatHandler(req, res) {
   account.updatedAt = account.lastSeenAt;
   await writeStore(store);
   res.json({ ok: true });
+}
+
+async function updateRecoveryEmailHandler(req, res) {
+  const email = normalizeEmail(req.body.email);
+  if (!email) return res.status(400).json({ message: "Enter a valid Gmail address." });
+  const store = readStore();
+  if (Object.entries(store.accounts).some(([accountId, account]) => accountId !== req.assistantAccountId && account.email === email)) {
+    return res.status(409).json({ message: "This Gmail address is already linked to another account." });
+  }
+  const account = store.accounts[req.assistantAccountId];
+  if (!account) return res.status(404).json({ message: "Account not found." });
+  account.email = email;
+  account.updatedAt = new Date().toISOString();
+  await writeStore(store);
+  res.json({ ok: true, email });
 }
 
 function adminOverviewHandler(req, res) {
@@ -830,7 +1008,7 @@ function adminOverviewHandler(req, res) {
 async function deleteAccountHandler(req, res) {
   if (!req.isAdmin) return res.status(403).json({ message: "Administrator access is required." });
   const accountId = accountIdFromName(req.params.accountId);
-  if (!accountId || accountId === req.assistantAccountId || accountId === "mohamed") {
+  if (!accountId || accountId === req.assistantAccountId || databaseStore?.accounts?.[accountId]?.isAdmin) {
     return res.status(400).json({ message: "The administrator account cannot be deleted." });
   }
   if (!databaseStore?.accounts?.[accountId]) return res.status(404).json({ message: "Account not found." });
@@ -859,9 +1037,12 @@ app.post("/api/auth/login", (req, res, next) => { req.authMode = "login"; loginH
 app.post("/auth/login", (req, res, next) => { req.authMode = "login"; loginHandler(req, res).catch(next); });
 app.post("/api/auth/register", (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
 app.post("/auth/register", (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
+app.post("/api/auth/password-reset/request", asyncHandler(requestPasswordResetHandler));
+app.post("/api/auth/password-reset/confirm", asyncHandler(confirmPasswordResetHandler));
 app.post("/api/accounts/:accountId/save", requireAccountToken, asyncHandler(saveAccountHandler));
 app.post("/accounts/:accountId/save", requireAccountToken, asyncHandler(saveAccountHandler));
 app.post("/api/accounts/heartbeat", requireAccountToken, asyncHandler(accountHeartbeatHandler));
+app.post("/api/accounts/recovery-email", requireAccountToken, asyncHandler(updateRecoveryEmailHandler));
 app.get("/api/admin/overview", requireAccountToken, adminOverviewHandler);
 app.delete("/api/admin/accounts/:accountId", requireAccountToken, asyncHandler(deleteAccountHandler));
 app.get("/api/hub", loadHubHandler);

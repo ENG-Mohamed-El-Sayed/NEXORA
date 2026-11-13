@@ -1,5 +1,9 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
+const themeIcons = {
+  sun: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXN1biBwcmV2aWV3LWljb24iPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjQiLz48cGF0aCBkPSJNMTIgMnYyIi8+PHBhdGggZD0iTTEyIDIwdjIiLz48cGF0aCBkPSJtNC45MyA0LjkzIDEuNDEgMS40MSIvPjxwYXRoIGQ9Im0xNy42NiAxNy42NiAxLjQxIDEuNDEiLz48cGF0aCBkPSJNMiAxMmgyIi8+PHBhdGggZD0iTTIwIDEyaDIiLz48cGF0aCBkPSJtNi4zNCAxNy42Ni0xLjQxIDEuNDEiLz48cGF0aCBkPSJtMTkuMDcgNC45My0xLjQxIDEuNDEiLz48L3N2Zz4=",
+  moon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLW1vb24gcHJldmlldy1pY29uIj48cGF0aCBkPSJNMjAuOTg1IDEyLjQ4NmE5IDkgMCAxIDEtOS40NzMtOS40NzJjLjQwNS0uMDIyLjYxNy40Ni40MDIuODAzYTYgNiAwIDAgMCA4LjI2OCA4LjI2OGMuMzQ0LS4yMTUuODI1LS4wMDQuODAzLjQwMSIvPjwvc3ZnPg=="
+};
 
 const copy = {
   en: {
@@ -162,6 +166,13 @@ const copy = {
   }
 };
 
+Object.assign(copy.en, {
+  groupChat: "Group chat", startGroupChat: "Start the conversation with your group.", groupMessagePh: "Write to the group", send: "Send", attachImage: "Attach image", imagePreview: "Image preview", downloadImage: "Download image", close: "Close", imageTooLarge: "Choose a PNG, JPEG, WebP, or GIF image no larger than 1 MB.", imageReadError: "The image could not be read.", invalidLink: "Enter a valid website link.", otpCode: "OTP code", otpCodePh: "6-digit code", forgotPassword: "Forgot password?", backToSignIn: "Back to sign in", passwordRecovery: "Password recovery", passwordReset: "Password reset", resetPasswordTitle: "Reset your password", newPasswordTitle: "Create a new password", recoveryDescription: "Enter your account ID and the Gmail address registered with the account.", resetDescription: "Enter the OTP sent to your Gmail and choose a new password.", sendOtp: "Send OTP code", changePassword: "Change password", newPassword: "New password", needAccount: "Need an account?", otpSent: "A six-digit code was sent to your Gmail address.", passwordChanged: "Password changed. You can sign in now."
+});
+Object.assign(copy.ar, {
+  groupChat: "دردشة المجموعة", startGroupChat: "ابدأ الحديث مع أعضاء المجموعة.", groupMessagePh: "اكتب للمجموعة", send: "إرسال", attachImage: "إرفاق صورة", imagePreview: "معاينة الصورة", downloadImage: "تنزيل الصورة", close: "إغلاق", imageTooLarge: "اختر صورة PNG أو JPEG أو WebP أو GIF بحجم لا يتجاوز 1 ميجابايت.", imageReadError: "تعذرت قراءة الصورة.", invalidLink: "أدخل رابط موقع صحيح.", otpCode: "رمز التحقق", otpCodePh: "رمز من 6 أرقام", forgotPassword: "نسيت كلمة المرور؟", backToSignIn: "العودة لتسجيل الدخول", passwordRecovery: "استعادة كلمة المرور", passwordReset: "إعادة تعيين كلمة المرور", resetPasswordTitle: "استعد كلمة المرور", newPasswordTitle: "أنشئ كلمة مرور جديدة", recoveryDescription: "أدخل معرف الحساب وبريد Gmail المسجل للحساب.", resetDescription: "أدخل رمز التحقق المرسل إلى Gmail ثم اختر كلمة مرور جديدة.", sendOtp: "إرسال رمز التحقق", changePassword: "تغيير كلمة المرور", newPassword: "كلمة المرور الجديدة", needAccount: "تحتاج حسابًا؟", otpSent: "تم إرسال رمز مكوّن من 6 أرقام إلى بريد Gmail.", passwordChanged: "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن."
+});
+
 function createGuestUser() {
   return {
     accountId: "guest",
@@ -183,7 +194,8 @@ let state = {
   accountId: null,
   authToken: null,
   authenticated: false,
-  isAdmin: false
+  isAdmin: false,
+  recoveryEmail: ""
 };
 let saveAccountTimer = null;
 let authMode = "login";
@@ -241,6 +253,8 @@ function applyLanguage() {
   $("#authLanguageToggle").textContent = state.lang === "ar" ? "English" : "\u0627\u0644\u0639\u0631\u0628\u064a\u0629";
   $$("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
   $$("[data-i18n-placeholder]").forEach((node) => { node.placeholder = t(node.dataset.i18nPlaceholder); });
+  $$("[data-i18n-title]").forEach((node) => { node.title = t(node.dataset.i18nTitle); });
+  $$("[data-i18n-aria-label]").forEach((node) => { node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel)); });
   localStorage.setItem("nexora_lang", state.lang);
   if (typeof renderVoice === "function") renderVoice();
   updateAuthMode();
@@ -249,6 +263,10 @@ function applyLanguage() {
 function applyTheme() {
   const theme = localStorage.getItem("nexora_theme") || "dark";
   document.body.classList.toggle("light", theme === "light");
+  const dark = theme === "dark";
+  $("#themeToggleIcon").src = dark ? themeIcons.moon : themeIcons.sun;
+  $("#themeToggle").title = dark ? "Switch to light mode" : "Switch to dark mode";
+  $("#themeToggle").setAttribute("aria-label", $("#themeToggle").title);
 }
 
 function accountPayload() {
@@ -261,9 +279,14 @@ async function parseApiResponse(response) {
   const body = isJson ? await response.json() : await response.text();
 
   if (!response.ok) {
-    if (isJson) throw new Error(body.message || `API request failed with status ${response.status}.`);
-    const preview = body.trim().slice(0, 120) || response.statusText || "No response body";
-    throw new Error(`API returned ${response.status} ${response.statusText || ""} as ${contentType || "unknown content type"}: ${preview}`);
+    let message = body.message || `API request failed with status ${response.status}.`;
+    if (!isJson) {
+      const preview = body.trim().slice(0, 120) || response.statusText || "No response body";
+      message = `API returned ${response.status} ${response.statusText || ""} as ${contentType || "unknown content type"}: ${preview}`;
+    }
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
 
   if (!isJson) {
@@ -304,17 +327,59 @@ function applyAccountData(data) {
   sis = { ...sisDefault, ...(data.sis || {}) };
   hub = normalizeHub({ ...hubDefault, ...(data.hub || {}) });
   if (data.inc) inc = { ...incDefault, ...data.inc };
+  inc.darkMode = true;
+  inc.readingMode = false;
+  inc.highContrast = false;
+  inc.colorTheme = "default";
+  localStorage.setItem("nexora_theme", "dark");
+  if (localStorage.getItem("nexora_dark_theme_restored_v2") === "pending") {
+    inc.darkMode = true;
+    inc.readingMode = false;
+    inc.highContrast = false;
+    inc.colorTheme = "default";
+    localStorage.setItem("nexora_theme", "dark");
+    localStorage.setItem("nexora_dark_theme_restored_v2", "done");
+    saveInclusive();
+  }
 }
 
 function updateAuthMode() {
   const register = authMode === "register";
-  $("#authKicker").textContent = t(register ? "authRegisterKicker" : "authLoginKicker");
-  $("#authTitle").textContent = t(register ? "authRegisterTitle" : "authLoginTitle");
-  $("#authDescription").textContent = t(register ? "authRegisterDescription" : "authLoginDescription");
-  $("#authSubmit").textContent = t(register ? "authRegisterSubmit" : "authLoginSubmit");
-  $("#authModePrompt").textContent = t(register ? "authHaveAccount" : "authNoAccount");
-  $("#authModeToggle").textContent = t(register ? "authLoginLink" : "authCreateLink");
-  $("#authForm").elements.password.autocomplete = register ? "new-password" : "current-password";
+  const forgotRequest = authMode === "forgot-request";
+  const forgotReset = authMode === "forgot-reset";
+  const identity = $("#authIdentity");
+  const email = $("#authForm").elements.email;
+  const password = $("#authForm").elements.password;
+  const code = $("#authForm").elements.code;
+  $("#authKicker").textContent = register ? t("authRegisterKicker") : (forgotReset ? t("passwordReset") : (forgotRequest ? t("passwordRecovery") : t("authLoginKicker")));
+  $("#authTitle").textContent = register ? t("authRegisterTitle") : (forgotReset ? t("newPasswordTitle") : (forgotRequest ? t("resetPasswordTitle") : t("authLoginTitle")));
+  $("#authDescription").textContent = register ? t("authRegisterDescription") : (forgotReset ? t("resetDescription") : (forgotRequest ? t("recoveryDescription") : t("authLoginDescription")));
+  $("#authSubmit").textContent = register ? t("authRegisterSubmit") : (forgotReset ? t("changePassword") : (forgotRequest ? t("sendOtp") : t("authLoginSubmit")));
+  $("#authModePrompt").textContent = register ? t("authHaveAccount") : t("needAccount");
+  $("#authModeToggle").textContent = register ? t("authLoginLink") : t("authCreateLink");
+  $("#authIdentityLabel").textContent = register ? t("authNameLabel") : t("accountId");
+  identity.name = register ? "displayName" : "accountId";
+  identity.placeholder = register ? t("authNamePlaceholder") : (state.lang === "ar" ? "مثال: ahmed-1234" : "Example: ahmed-1234");
+  identity.autocomplete = register ? "name" : "username";
+  email.closest("label").classList.toggle("hidden", !(register || forgotRequest));
+  email.required = register || forgotRequest;
+  password.closest("label").classList.toggle("hidden", forgotRequest);
+  password.required = !forgotRequest;
+  password.autocomplete = register || forgotReset ? "new-password" : "current-password";
+  $("#authPasswordLabel").textContent = forgotReset ? t("newPassword") : t("authPasswordLabel");
+  code.closest("label").classList.toggle("hidden", !forgotReset);
+  code.required = forgotReset;
+  $("#authForgotToggle").classList.toggle("hidden", register || forgotReset);
+  $("#authForgotToggle").textContent = forgotRequest ? t("backToSignIn") : t("forgotPassword");
+  $("#authModeToggle").closest("p").classList.toggle("hidden", forgotRequest || forgotReset);
+}
+
+function localizedResetMessage(message) {
+  const map = {
+    "A six-digit code was sent to your Gmail address.": "otpSent",
+    "Password changed. You can sign in now.": "passwordChanged"
+  };
+  return map[message] ? t(map[message]) : message;
 }
 
 function showAuth(message = "") {
@@ -332,27 +397,215 @@ function hideAuth() {
   $("#accountProfileButton").classList.remove("hidden");
 }
 
+const bearState = {
+  usernameFocused: false,
+  usernameTyping: false,
+  passwordFocused: false,
+  loginHover: false,
+  loginError: false,
+  wink: false
+};
+let bearErrorTimer = null;
+let bearWinkTimer = null;
+let bearWinkResetTimer = null;
+let bearGazeFrame = 0;
+
+const authPassword = () => $("#authForm").elements.password;
+
+function isPasswordVisible() {
+  return authPassword().type === "text";
+}
+
+function isBearCovering() {
+  return bearState.passwordFocused && !isPasswordVisible() && !bearState.loginError;
+}
+
+function setBearGaze(x = 0, y = 0) {
+  const bear = $("#authBear");
+  if (!bear) return;
+  bear.style.setProperty("--gaze-x", `${x.toFixed(2)}px`);
+  bear.style.setProperty("--gaze-y", `${y.toFixed(2)}px`);
+}
+
+function lookBearAt(x, y) {
+  const bear = $("#authBear");
+  if (!bear || !bearState.usernameFocused || isBearCovering() || bearState.loginError) return;
+  const rect = bear.getBoundingClientRect();
+  if (!rect.width) return;
+  const eyeX = rect.left + rect.width * 0.5;
+  const eyeY = rect.top + rect.height * (60 / 760);
+  const dx = x - eyeX;
+  const dy = y - eyeY;
+  const distance = Math.hypot(dx, dy) || 1;
+  const strength = Math.min(1, distance / 280);
+  setBearGaze((dx / distance) * 5.5 * strength, (dy / distance) * 4.5 * strength);
+}
+
+function lookBearAtElement(element) {
+  if (!element) return;
+  const rect = element.getBoundingClientRect();
+  lookBearAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+}
+
+function canBearWink() {
+  return bearState.usernameFocused && !bearState.passwordFocused && !bearState.loginError && !isBearCovering();
+}
+
+function clearBearWink() {
+  clearTimeout(bearWinkTimer);
+  clearTimeout(bearWinkResetTimer);
+  bearState.wink = false;
+}
+
+function triggerBearWink() {
+  if (!canBearWink()) return;
+  bearState.wink = true;
+  renderBear();
+  clearTimeout(bearWinkResetTimer);
+  bearWinkResetTimer = setTimeout(() => {
+    bearState.wink = false;
+    renderBear();
+    scheduleBearWink();
+  }, 650);
+}
+
+function scheduleBearWink(delay = 5000 + Math.random() * 4500) {
+  clearTimeout(bearWinkTimer);
+  bearState.wink = false;
+  if (!canBearWink()) return;
+  bearWinkTimer = setTimeout(triggerBearWink, delay);
+}
+
+function renderBear() {
+  const stage = $("#authStage");
+  const bear = $("#authBear");
+  if (!stage || !bear) return;
+  const covering = isBearCovering();
+  const sad = bearState.loginError;
+  const visible = isPasswordVisible();
+  const happy = !sad && !covering && (bearState.loginHover || bearState.usernameTyping || bearState.wink || (bearState.passwordFocused && visible));
+  const focused = !sad && !covering && (bearState.usernameFocused || bearState.usernameTyping);
+  stage.classList.toggle("bear-covering", covering);
+  stage.classList.toggle("bear-sad", sad);
+  stage.classList.toggle("bear-happy", happy);
+  stage.classList.toggle("bear-focused", focused);
+  stage.classList.toggle("bear-wink", bearState.wink && bearState.usernameFocused && !bearState.passwordFocused && !sad && !covering);
+  bear.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  bear.title = bear.getAttribute("aria-label");
+  bear.setAttribute("aria-pressed", String(visible));
+}
+
+function showBearError() {
+  clearTimeout(bearErrorTimer);
+  clearBearWink();
+  bearState.loginError = true;
+  setBearGaze(0, 3);
+  renderBear();
+  bearErrorTimer = setTimeout(() => {
+    bearState.loginError = false;
+    if (bearState.usernameFocused) lookBearAtElement($("#authIdentity"));
+    else setBearGaze(0, 0);
+    renderBear();
+    if (bearState.usernameFocused) scheduleBearWink(1400);
+  }, 2400);
+}
+
+$("#authIdentity").addEventListener("focus", () => {
+  bearState.usernameFocused = true;
+  clearBearWink();
+  lookBearAtElement($("#authIdentity"));
+  renderBear();
+  scheduleBearWink(240);
+});
+$("#authIdentity").addEventListener("input", () => {
+  bearState.usernameTyping = $("#authIdentity").value.trim().length > 0;
+  renderBear();
+});
+$("#authIdentity").addEventListener("blur", () => {
+  bearState.usernameFocused = false;
+  bearState.usernameTyping = false;
+  clearBearWink();
+  setBearGaze(0, 0);
+  renderBear();
+});
+
+authPassword().addEventListener("focus", () => {
+  bearState.passwordFocused = true;
+  clearBearWink();
+  setBearGaze(0, 0);
+  renderBear();
+});
+authPassword().addEventListener("input", renderBear);
+authPassword().addEventListener("blur", () => {
+  bearState.passwordFocused = false;
+  renderBear();
+  if (bearState.usernameFocused) lookBearAtElement($("#authIdentity"));
+});
+
+$("#authSubmit").addEventListener("mouseenter", () => {
+  bearState.loginHover = true;
+  renderBear();
+});
+$("#authSubmit").addEventListener("mouseleave", () => {
+  bearState.loginHover = false;
+  renderBear();
+});
+
+$("#authBear").addEventListener("pointerdown", (event) => {
+  if (bearState.passwordFocused) event.preventDefault();
+});
+$("#authBear").addEventListener("click", () => {
+  const password = authPassword();
+  const reveal = password.type === "password";
+  password.type = reveal ? "text" : "password";
+  renderBear();
+});
+
+$("#authScreen").addEventListener("pointermove", (event) => {
+  if (!bearState.usernameFocused) return;
+  cancelAnimationFrame(bearGazeFrame);
+  bearGazeFrame = requestAnimationFrame(() => lookBearAt(event.clientX, event.clientY));
+});
+
+renderBear();
+
 $("#authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const message = $("#authMessage");
   const data = Object.fromEntries(new FormData(form).entries());
-  message.textContent = t(authMode === "register" ? "authCreating" : "authSigningIn");
+  message.textContent = authMode === "register" ? t("authCreating") : (authMode === "login" ? t("authSigningIn") : "Please wait...");
   message.classList.remove("error");
-  form.querySelector("button").disabled = true;
+  $("#authSubmit").disabled = true;
 
   try {
-    const result = await apiRequest(`/api/auth/${authMode}`, {
+    const endpoint = authMode === "forgot-request" ? "/api/auth/password-reset/request" : (authMode === "forgot-reset" ? "/api/auth/password-reset/confirm" : `/api/auth/${authMode}`);
+    const result = await apiRequest(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
 
+    if (authMode === "forgot-request") {
+      authMode = "forgot-reset";
+      message.textContent = localizedResetMessage(result.message);
+      updateAuthMode();
+      return;
+    }
+    if (authMode === "forgot-reset") {
+      authMode = "login";
+      form.reset();
+      message.textContent = localizedResetMessage(result.message);
+      updateAuthMode();
+      return;
+    }
+    if (authMode === "register") window.alert(`Your Account ID is ${result.accountId}. Save it; you will use it to sign in.`);
     state.accountId = result.accountId;
     state.authToken = result.token;
     state.authenticated = true;
     state.isAdmin = Boolean(result.isAdmin);
-    localStorage.setItem("nexora_last_account", data.displayName.trim());
+    state.recoveryEmail = result.recoveryEmail || "";
+    localStorage.setItem("nexora_last_account", result.accountId);
     applyAccountData(result.data || {});
     sendAccountHeartbeat();
     await loadSharedHub();
@@ -365,8 +618,10 @@ $("#authForm").addEventListener("submit", async (event) => {
   } catch (error) {
     message.textContent = error.message;
     message.classList.add("error");
+    const rejectedPassword = authMode === "login" && (error.status === 401 || /wrong password/i.test(error.message));
+    if (rejectedPassword) showBearError();
   } finally {
-    form.querySelector("button").disabled = false;
+    $("#authSubmit").disabled = false;
   }
 });
 
@@ -375,6 +630,29 @@ $("#authModeToggle").addEventListener("click", () => {
   $("#authMessage").textContent = "";
   $("#authMessage").classList.remove("error");
   updateAuthMode();
+});
+
+$("#authForgotToggle").addEventListener("click", () => {
+  authMode = authMode === "forgot-request" ? "login" : "forgot-request";
+  $("#authMessage").textContent = "";
+  $("#authMessage").classList.remove("error");
+  updateAuthMode();
+});
+
+$("#recoveryEmailForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = $("#recoveryEmailMessage");
+  try {
+    const result = await apiRequest("/api/accounts/recovery-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ email: $("#recoveryEmail").value })
+    });
+    state.recoveryEmail = result.email;
+    message.textContent = "Recovery Gmail saved.";
+  } catch (error) {
+    message.textContent = error.message;
+  }
 });
 
 $("#authLanguageToggle").addEventListener("click", () => {
@@ -388,6 +666,7 @@ $("#logoutButton").addEventListener("click", async () => {
   state.authToken = null;
   state.authenticated = false;
   state.isAdmin = false;
+  state.recoveryEmail = "";
   assistantChats = [];
   activeAssistantChatId = null;
   stopVoiceSession(false);
@@ -425,9 +704,34 @@ function applyView(view) {
   if (view === "admin") loadAdminOverview().catch(console.error);
 }
 
+function showPlatformPage(view = "select") {
+  const detail = view !== "select";
+  $("#profilePage").classList.add("hidden");
+  $("#home").classList.toggle("hidden", detail);
+  $("#features").classList.toggle("hidden", detail);
+  $("#about").classList.remove("hidden");
+  $(".nav-links").classList.toggle("hidden", detail);
+  $("#platform").classList.remove("hidden");
+  $("#platform").classList.toggle("platform-detail-mode", detail);
+  $("#platformBackButton").classList.toggle("hidden", !detail);
+}
+
+function showLandingPage() {
+  $("#profilePage").classList.add("hidden");
+  $("#platform").classList.remove("hidden");
+  $("#home").classList.remove("hidden");
+  $("#features").classList.remove("hidden");
+  $("#about").classList.remove("hidden");
+  $(".nav-links").classList.remove("hidden");
+  $("#platform").classList.remove("platform-detail-mode");
+  $("#platformBackButton").classList.add("hidden");
+  applyView("select");
+}
+
 function setView(view) {
   view = VIEWS.includes(view) ? view : "select";
   if (view === "admin" && !state.isAdmin) view = "select";
+  if (state.authenticated) showPlatformPage(view);
   const hash = platformHash(view);
   if (location.hash !== hash) location.hash = hash;
   else applyView(view);
@@ -445,6 +749,7 @@ function handlePlatformHash() {
     location.hash = hash;
     return;
   }
+  showPlatformPage(view);
   applyView(view);
 }
 
@@ -485,7 +790,7 @@ async function loadAdminOverview() {
     const progress = account.progress;
     const breakdown = tf("adminPointsBreakdown", { learning: progress.learningPoints, school: progress.schoolPoints, community: progress.communityPoints });
     const removeButton = account.accountId === state.accountId ? "" : `<button class="admin-delete-button" type="button" data-admin-delete-account="${escapeHtml(account.accountId)}">${t("adminDeleteAccount")}</button>`;
-    return `<article class="admin-account"><div class="admin-account-identity"><strong>${escapeHtml(account.displayName)}</strong><small>${escapeHtml(account.accountId)}</small></div><span class="admin-status ${account.isActive ? "active" : "inactive"}">${account.isActive ? t("activeAccounts") : t("inactiveAccounts")}</span><small>${t("lastLogin")}: ${escapeHtml(adminDate(account.lastLoginAt))}</small>${removeButton}<section class="admin-progress"><h4>${t("adminProgress")}</h4><div class="admin-progress-stats"><span><b>${progress.totalPoints}</b>${t("adminTotalPoints")}</span><span><b>${progress.completedGoals}</b>${t("adminGoalsDone")}</span><span><b>${progress.completedTasks}</b>${t("adminTasksDone")}</span><span><b>${progress.studyHours}</b>${t("adminStudyHours")}</span><span><b>${progress.streak}</b>${t("adminStreak")}</span></div><small>${escapeHtml(breakdown)}</small></section></article>`;
+    return `<article class="admin-account"><div class="admin-account-identity"><strong>${escapeHtml(account.displayName)}</strong><small>${t("accountId")}: ${escapeHtml(account.accountId)}</small></div><span class="admin-status ${account.isActive ? "active" : "inactive"}">${account.isActive ? t("activeAccounts") : t("inactiveAccounts")}</span><small>${t("lastLogin")}: ${escapeHtml(adminDate(account.lastLoginAt))}</small>${removeButton}<section class="admin-progress"><h4>${t("adminProgress")}</h4><div class="admin-progress-stats"><span><b>${progress.totalPoints}</b>${t("adminTotalPoints")}</span><span><b>${progress.completedGoals}</b>${t("adminGoalsDone")}</span><span><b>${progress.completedTasks}</b>${t("adminTasksDone")}</span><span><b>${progress.studyHours}</b>${t("adminStudyHours")}</span><span><b>${progress.streak}</b>${t("adminStreak")}</span></div><small>${escapeHtml(breakdown)}</small></section></article>`;
   }).join("");
 }
 
@@ -531,6 +836,7 @@ function renderProfile() {
   $("#profileAge").textContent = profileValue(profile.age);
   $("#profileCountry").textContent = profileValue(profile.country);
   $("#profileEducation").textContent = profileValue(profile.educationLevel);
+  $("#recoveryEmail").value = state.recoveryEmail || "";
   $("#profileLearningPoints").textContent = learningPoints;
   $("#profileCommunityPoints").textContent = communityPoints;
   $("#profileSchoolPoints").textContent = schoolPoints;
@@ -670,7 +976,12 @@ $(".brand").addEventListener("click", () => {
 
 $$(".tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
 $$("[data-enter]").forEach((card) => card.addEventListener("click", () => setView(card.dataset.enter)));
-window.addEventListener("hashchange", handlePlatformHash);
+$("#platformBackButton").addEventListener("click", () => setView("select"));
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#platform" || location.hash.startsWith("#platform/")) handlePlatformHash();
+  else if (!$("#profilePage").classList.contains("hidden")) return;
+  else showLandingPage();
+});
 $("#adminRefresh").addEventListener("click", () => loadAdminOverview().catch(console.error));
 $("#adminAccountList").addEventListener("click", async (event) => {
   const button = event.target.closest("[data-admin-delete-account]");
@@ -1199,6 +1510,7 @@ function normalizeHub(data) {
     const seenMemberIds = new Set();
     return {
       ...item,
+      messages: (Array.isArray(item.messages) ? item.messages : []).filter((message) => message && typeof message === "object" && message.id).slice(-200),
       members: (Array.isArray(item.members) ? item.members : []).reduce((validMembers, member) => {
         const accountId = String(member?.accountId || "").trim();
         if (!accountId || seenMemberIds.has(accountId)) return validMembers;
@@ -1240,11 +1552,60 @@ function sharedHubPayload() {
 }
 
 function stampHubItem(item = {}) {
-  return { creatorId: state.accountId || "local", ...item };
+  return { creatorId: state.accountId || "local", creatorName: hubMemberIdentity().displayName, ...item };
 }
 
 function stampHubChild(item = {}) {
-  return { authorId: state.accountId || "local", ...item };
+  return { authorId: state.accountId || "local", authorName: hubMemberIdentity().displayName, ...item };
+}
+
+function hubAuthorName(item = {}) {
+  return String(item.creatorName || item.authorName || item.creatorId || item.authorId || "Student").trim();
+}
+
+function safeHubImage(value) {
+  const image = String(value || "");
+  return /^data:image\/(png|jpeg|webp|gif);base64,/i.test(image) ? image : "";
+}
+
+function hubImageMarkup(value) {
+  const image = safeHubImage(value);
+  return image ? `<img class="hub-image" src="${image}" alt="${t("imagePreview")}" tabindex="0" role="button" aria-label="${t("imagePreview")}">` : "";
+}
+
+function openHubImage(image) {
+  const safeImage = safeHubImage(image);
+  if (!safeImage) return;
+  const dialog = $("#hubImageDialog");
+  $("#hubImagePreview").src = safeImage;
+  $("#hubImageDownload").href = safeImage;
+  if (!dialog.open) dialog.showModal();
+}
+
+function readHubImage(file) {
+  if (!file) return Promise.resolve("");
+  const accepted = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+  if (!accepted.includes(file.type) || file.size > 1024 * 1024) {
+    return Promise.reject(new Error(t("imageTooLarge")));
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error(t("imageReadError")));
+    reader.readAsDataURL(file);
+  });
+}
+
+function normalizeResourceUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "";
+  } catch {
+    return "";
+  }
 }
 
 function hubMemberIdentity() {
@@ -1353,6 +1714,22 @@ function renderHubApp() {
   renderHubRewards(metrics);
 }
 
+$("#view-hub").addEventListener("click", (event) => {
+  const image = event.target.closest(".hub-image");
+  if (image) openHubImage(image.src);
+});
+
+$("#view-hub").addEventListener("keydown", (event) => {
+  const image = event.target.closest(".hub-image");
+  if (image && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    openHubImage(image.src);
+  }
+});
+
+$("#hubImageClose").addEventListener("click", () => $("#hubImageDialog").close());
+$("#hubImageDialog").addEventListener("click", (event) => { if (event.target === event.currentTarget) event.currentTarget.close(); });
+
 function renderHubGroups() {
   $("#hubGroupList").innerHTML = hub.groups.length ? hub.groups.map((group) => {
     const accountId = state.accountId || "local";
@@ -1366,6 +1743,7 @@ function renderHubGroups() {
         <progress value="${item.progress}" max="100">${item.progress}%</progress>
       </div>
     `).join("") : `<small>${t("noMembersYet")}</small>`;
+    const chatMessages = (group.messages || []).slice(-50);
     return `
       <div class="hub-group-pair">
         <article class="hub-card">
@@ -1393,6 +1771,7 @@ function renderHubGroups() {
           <small>${t("groupProgress")}</small>
           <strong>${escapeHtml(group.name)}</strong>
           <div class="hub-members-list">${membersList}</div>
+          ${joined ? `<section class="hub-group-chat"><strong>${t("groupChat")}</strong><div class="hub-chat-messages">${chatMessages.length ? chatMessages.map((message) => `<div class="hub-chat-message"><small>${escapeHtml(hubAuthorName(message))}</small><span>${escapeHtml(message.body)}</span></div>`).join("") : `<small>${t("startGroupChat")}</small>`}</div><form class="hub-chat-form" data-hub-group-chat="${group.id}"><input name="message" required maxlength="300" placeholder="${t("groupMessagePh")}"><button class="ghost-button">${t("send")}</button></form></section>` : ""}
         </aside>
       </div>
     `;
@@ -1403,18 +1782,19 @@ function renderHubPosts() {
   $("#hubPostList").innerHTML = hub.posts.length ? hub.posts.map((post) => `
     <article class="hub-card">
       <div class="hub-row"><strong>${escapeHtml(post.title)}</strong><span class="hub-pill">${post.likes} ${t("likes")}</span></div>
-      <p>${escapeHtml(post.body)}</p>
-      <small>${t("created")} ${new Date(post.createdAt).toLocaleString()}</small>
+      <p>${escapeHtml(post.body)}</p>${hubImageMarkup(post.image)}
+      <small>${escapeHtml(hubAuthorName(post))} · ${t("created")} ${new Date(post.createdAt).toLocaleString()}</small>
       <div class="hub-actions">
         <button class="ghost-button" data-hub-post-like="${post.id}">${hub.likedPostIds.includes(post.id) ? t("unlike") : t("like")}</button>
         <button class="ghost-button" data-hub-post-edit="${post.id}">${t("edit")}</button>
         <button class="ghost-button" data-hub-post-delete="${post.id}">${t("delete")}</button>
       </div>
       <div class="hub-replies">
-        ${post.replies.length ? post.replies.map((reply) => `<div class="hub-reply">${escapeHtml(reply.body)}</div>`).join("") : `<small>${t("noReplies")}</small>`}
+        ${post.replies.length ? post.replies.map((reply) => `<div class="hub-reply"><strong>${escapeHtml(hubAuthorName(reply))}</strong><span>${escapeHtml(reply.body)}</span>${hubImageMarkup(reply.image)}</div>`).join("") : `<small>${t("noReplies")}</small>`}
       </div>
       <form class="hub-reply-box" data-hub-post-reply="${post.id}">
         <input name="reply" required maxlength="240" placeholder="${t("replyPostPh")}">
+        <label class="hub-file-picker"><span>${t("attachImage")}</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
         <button class="ghost-button">${t("reply")}</button>
       </form>
     </article>
@@ -1430,8 +1810,8 @@ function renderHubQuestions() {
   $("#hubQuestionList").innerHTML = questions.length ? questions.map((question) => `
     <article class="hub-card">
       <div class="hub-row"><strong>${escapeHtml(question.title)}</strong><span class="hub-pill gold">${question.answers.length} ${t("answers")}</span></div>
-      <p>${escapeHtml(question.details)}</p>
-      <small>${t("asked")} ${new Date(question.createdAt).toLocaleString()}</small>
+      <p>${escapeHtml(question.details)}</p>${hubImageMarkup(question.image)}
+      <small>${escapeHtml(hubAuthorName(question))} · ${t("asked")} ${new Date(question.createdAt).toLocaleString()}</small>
       <div class="hub-actions">
         <button class="ghost-button" data-hub-question-edit="${question.id}">${t("edit")}</button>
         <button class="ghost-button" data-hub-question-delete="${question.id}">${t("delete")}</button>
@@ -1440,7 +1820,7 @@ function renderHubQuestions() {
         ${question.answers.length ? question.answers.map((answer) => `
           <div class="hub-answer ${answer.best ? "best" : ""}">
             <div class="hub-row">
-              <span>${escapeHtml(answer.body)}</span>
+              <span><strong>${escapeHtml(hubAuthorName(answer))}</strong> ${escapeHtml(answer.body)}${hubImageMarkup(answer.image)}</span>
               <button class="ghost-button" data-hub-best-answer="${question.id}" data-answer-id="${answer.id}">${answer.best ? t("bestAnswer") : t("markBest")}</button>
             </div>
           </div>
@@ -1448,6 +1828,7 @@ function renderHubQuestions() {
       </div>
       <form class="hub-answer-box" data-hub-question-answer="${question.id}">
         <input name="answer" required maxlength="300" placeholder="${t("answerQuestionPh")}">
+        <label class="hub-file-picker"><span>${t("attachImage")}</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
         <button class="ghost-button">${t("answer")}</button>
       </form>
     </article>
@@ -1465,8 +1846,8 @@ function renderHubNotes() {
       <div class="hub-row"><strong>${escapeHtml(subject)}</strong><span class="hub-pill blue">${hub.notes.filter((note) => note.subject === subject).length} ${t("notes")}</span></div>
       ${hub.notes.filter((note) => note.subject === subject).map((note) => `
         <div class="hub-reply">
-          <div class="hub-row"><strong>${escapeHtml(note.title)}</strong><small>${new Date(note.createdAt).toLocaleDateString()}</small></div>
-          <p>${escapeHtml(note.content)}</p>
+          <div class="hub-row"><strong>${escapeHtml(note.title)}</strong><small>${escapeHtml(hubAuthorName(note))} · ${new Date(note.createdAt).toLocaleDateString()}</small></div>
+          <p>${escapeHtml(note.content)}</p>${hubImageMarkup(note.image)}
           <div class="hub-actions">
             <button class="ghost-button" data-hub-note-edit="${note.id}">${t("edit")}</button>
             <button class="ghost-button" data-hub-note-delete="${note.id}">${t("delete")}</button>
@@ -1498,7 +1879,7 @@ function renderHubResources() {
       ${hub.resources.filter((resource) => (resource.subject || resource.category || t("resourcesLibrary")) === subject).length ? hub.resources.filter((resource) => (resource.subject || resource.category || t("resourcesLibrary")) === subject).map((resource) => `
         <div class="hub-reply">
           <div class="hub-row"><strong>${escapeHtml(resource.title)}</strong><small>${new Date(resource.createdAt).toLocaleDateString()}</small></div>
-          <small>${resource.url ? escapeHtml(resource.url) : t("savedLocally")}</small>
+          ${resource.url ? `<a class="hub-resource-link" href="${escapeHtml(normalizeResourceUrl(resource.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(resource.url)}</a>` : `<small>${t("savedLocally")}</small>`}
           <div class="hub-actions"><button class="ghost-button" data-hub-resource-delete="${resource.id}">${t("delete")}</button></div>
         </div>
       `).join("") : `<small>${t("noResourcesInSubject")}</small>`}
@@ -1578,6 +1959,19 @@ $("#hubGroupList").addEventListener("click", (event) => {
 
 $("#hubGroupList").addEventListener("submit", (event) => {
   const form = event.target.closest("[data-hub-group-progress]");
+  const chatForm = event.target.closest("[data-hub-group-chat]");
+  if (chatForm) {
+    event.preventDefault();
+    const group = hub.groups.find((item) => item.id === chatForm.dataset.hubGroupChat);
+    const body = String(new FormData(chatForm).get("message") || "").trim();
+    if (!group || !hub.joinedGroupIds.includes(group.id) || !body) return;
+    group.messages = Array.isArray(group.messages) ? group.messages : [];
+    group.messages.push(stampHubChild({ id: hubUid(), body, createdAt: new Date().toISOString() }));
+    group.messages = group.messages.slice(-200);
+    saveHub();
+    renderHubApp();
+    return;
+  }
   if (!form) return;
   event.preventDefault();
   const group = hub.groups.find((item) => item.id === form.dataset.hubGroupProgress);
@@ -1591,18 +1985,21 @@ $("#hubGroupList").addEventListener("submit", (event) => {
 
 $("#hubCancelGroupEdit").addEventListener("click", () => hubResetForm($("#hubGroupForm"), $("#hubCancelGroupEdit"), t("createGroup")));
 
-$("#hubPostForm").addEventListener("submit", (event) => {
+$("#hubPostForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form).entries());
-  if (data.id) Object.assign(hub.posts.find((post) => post.id === data.id), { title: data.title.trim(), body: data.body.trim() });
+  try {
+    const image = await readHubImage(form.elements.image.files[0]);
+    if (data.id) Object.assign(hub.posts.find((post) => post.id === data.id), { title: data.title.trim(), body: data.body.trim(), ...(image ? { image } : {}) });
   else {
-    hub.posts.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), body: data.body.trim(), likes: 0, replies: [], createdAt: new Date().toISOString() }));
+    hub.posts.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), body: data.body.trim(), image, likes: 0, replies: [], createdAt: new Date().toISOString() }));
     addHubPoints(15, t("createPost"));
   }
   saveHub();
   hubResetForm(form, $("#hubCancelPostEdit"), t("createPost"));
   renderHubApp();
+  } catch (error) { hubToast(error.message); }
 });
 
 $("#hubPostList").addEventListener("click", (event) => {
@@ -1631,12 +2028,15 @@ $("#hubPostList").addEventListener("click", (event) => {
   renderHubApp();
 });
 
-$("#hubPostList").addEventListener("submit", (event) => {
+$("#hubPostList").addEventListener("submit", async (event) => {
   if (!event.target.dataset.hubPostReply) return;
   event.preventDefault();
   const post = hub.posts.find((item) => item.id === event.target.dataset.hubPostReply);
   const body = new FormData(event.target).get("reply").trim();
-  post.replies.push(stampHubChild({ id: hubUid(), body, createdAt: new Date().toISOString() }));
+  try {
+    const image = await readHubImage(event.target.elements.image.files[0]);
+    post.replies.push(stampHubChild({ id: hubUid(), body, image, createdAt: new Date().toISOString() }));
+  } catch (error) { hubToast(error.message); return; }
   addHubPoints(5, t("reply"));
   saveHub();
   renderHubApp();
@@ -1644,18 +2044,21 @@ $("#hubPostList").addEventListener("submit", (event) => {
 
 $("#hubCancelPostEdit").addEventListener("click", () => hubResetForm($("#hubPostForm"), $("#hubCancelPostEdit"), t("createPost")));
 
-$("#hubQuestionForm").addEventListener("submit", (event) => {
+$("#hubQuestionForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form).entries());
-  if (data.id) Object.assign(hub.questions.find((question) => question.id === data.id), { title: data.title.trim(), details: data.details.trim() });
+  try {
+    const image = await readHubImage(form.elements.image.files[0]);
+    if (data.id) Object.assign(hub.questions.find((question) => question.id === data.id), { title: data.title.trim(), details: data.details.trim(), ...(image ? { image } : {}) });
   else {
-    hub.questions.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), details: data.details.trim(), answers: [], createdAt: new Date().toISOString() }));
+    hub.questions.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), details: data.details.trim(), image, answers: [], createdAt: new Date().toISOString() }));
     addHubPoints(12, t("askQuestion"));
   }
   saveHub();
   hubResetForm(form, $("#hubCancelQuestionEdit"), t("askQuestion"));
   renderHubApp();
+  } catch (error) { hubToast(error.message); }
 });
 
 $("#hubQuestionList").addEventListener("click", (event) => {
@@ -1682,12 +2085,15 @@ $("#hubQuestionList").addEventListener("click", (event) => {
   renderHubApp();
 });
 
-$("#hubQuestionList").addEventListener("submit", (event) => {
+$("#hubQuestionList").addEventListener("submit", async (event) => {
   if (!event.target.dataset.hubQuestionAnswer) return;
   event.preventDefault();
   const question = hub.questions.find((item) => item.id === event.target.dataset.hubQuestionAnswer);
   const body = new FormData(event.target).get("answer").trim();
-  question.answers.push(stampHubChild({ id: hubUid(), body, best: false, createdAt: new Date().toISOString() }));
+  try {
+    const image = await readHubImage(event.target.elements.image.files[0]);
+    question.answers.push(stampHubChild({ id: hubUid(), body, image, best: false, createdAt: new Date().toISOString() }));
+  } catch (error) { hubToast(error.message); return; }
   addHubPoints(8, t("answer"));
   saveHub();
   renderHubApp();
@@ -1696,18 +2102,21 @@ $("#hubQuestionList").addEventListener("submit", (event) => {
 $("#hubQuestionSearch").addEventListener("input", renderHubQuestions);
 $("#hubCancelQuestionEdit").addEventListener("click", () => hubResetForm($("#hubQuestionForm"), $("#hubCancelQuestionEdit"), t("askQuestion")));
 
-$("#hubNoteForm").addEventListener("submit", (event) => {
+$("#hubNoteForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form).entries());
-  if (data.id) Object.assign(hub.notes.find((note) => note.id === data.id), { title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim() });
+  try {
+    const image = await readHubImage(form.elements.image.files[0]);
+    if (data.id) Object.assign(hub.notes.find((note) => note.id === data.id), { title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim(), ...(image ? { image } : {}) });
   else {
-    hub.notes.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim(), createdAt: new Date().toISOString() }));
+    hub.notes.unshift(stampHubItem({ id: hubUid(), title: data.title.trim(), subject: data.subject.trim(), content: data.content.trim(), image, createdAt: new Date().toISOString() }));
     addHubPoints(10, t("createNote"));
   }
   saveHub();
   hubResetForm(form, $("#hubCancelNoteEdit"), t("createNote"));
   renderHubApp();
+  } catch (error) { hubToast(error.message); }
 });
 
 $("#hubNoteList").addEventListener("click", (event) => {
@@ -1777,7 +2186,12 @@ $("#hubResourceForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget).entries());
   if (!hub.subjects.includes(data.subject)) return;
-  hub.resources.unshift(stampHubItem({ id: hubUid(), subject: data.subject, title: data.title.trim(), url: data.url.trim(), createdAt: new Date().toISOString() }));
+  const url = normalizeResourceUrl(data.url);
+  if (data.url.trim() && !url) {
+    hubToast(t("invalidLink"));
+    return;
+  }
+  hub.resources.unshift(stampHubItem({ id: hubUid(), subject: data.subject, title: data.title.trim(), url, createdAt: new Date().toISOString() }));
   addHubPoints(8, t("saveResource"));
   event.currentTarget.reset();
   saveHub();
@@ -2793,10 +3207,14 @@ $("#voiceClearConversations").addEventListener("click", async () => {
 });
 
 function boot() {
+  if (!localStorage.getItem("nexora_dark_theme_restored_v2")) {
+    localStorage.setItem("nexora_theme", "dark");
+    localStorage.setItem("nexora_dark_theme_restored_v2", "pending");
+  }
   applyTheme();
   applyLanguage();
   const lastAccount = localStorage.getItem("nexora_last_account") || "";
-  $("#authForm").elements.displayName.value = lastAccount;
+  $("#authIdentity").value = lastAccount;
   $("#platform").classList.add("hidden");
   showAuth();
   handlePlatformHash();
