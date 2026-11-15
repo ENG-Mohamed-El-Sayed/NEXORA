@@ -284,26 +284,92 @@ select:focus-visible {
   padding: clamp(96px, 13vh, 150px) 24px 24px;
 }
 
-.auth-panel {
+.auth-flip-scene {
   position: relative;
   z-index: 1;
-  overflow: hidden;
-  width: min(460px, 100%);
+  width: 100%;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  transform-origin: 50% 50%;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-flip-scene.is-flipping {
+  transform: scale(0.95);
+}
+
+.auth-flip-card {
+  position: relative;
   display: grid;
-  gap: 14px;
-  padding: 28px;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 350ms cubic-bezier(0.25, 0.46, 0.45, 0.94), height 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.auth-flip-card.is-turning {
+  transform: rotateY(90deg);
+  transition-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19), cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-flip-card.is-register {
+  transform: rotateY(180deg);
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94), cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.auth-card-face {
+  grid-area: 1 / 1;
+  display: none;
+  width: 100%;
+  min-width: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.auth-card-face.is-active { display: block; }
+.auth-flip-card.is-flipping .auth-card-face,
+.auth-flip-card.is-flipping .auth-card-surface { height: 100%; }
+.auth-card-face-front { transform: rotateY(0deg); }
+.auth-card-face-back { transform: rotateY(180deg); }
+
+.auth-card-surface {
+  width: 100%;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
-  color: var(--text);
   background: rgba(255, 255, 255, 0.1);
   box-shadow: var(--shadow);
   backdrop-filter: blur(22px);
+}
+
+.auth-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  color: var(--text);
+  background: transparent;
+}
+
+.auth-flip-scene.is-flipping .auth-panel { pointer-events: none; }
+
+.auth-flip-card.is-flipping .auth-card-surface {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .auth-stage {
   position: relative;
   width: min(460px, 100%);
   isolation: isolate;
+}
+
+.auth-stage.is-resizing {
+  transition: height 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auth-stage > .auth-bear {
@@ -440,6 +506,61 @@ select:focus-visible {
 .auth-stage.bear-covering .bear-paw-left .bear-paw-tilt { transform: rotate(-4deg); }
 .auth-stage.bear-covering .bear-paw-right .bear-paw-tilt { transform: rotate(4deg); }
 .auth-stage.bear-covering .bear-eye-inner { animation: none; }
+
+.bear-forearm {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.auth-stage.bear-flipping .bear-paw-move,
+.auth-stage.bear-flipping .bear-paw-tilt { transition-duration: 0.36s; }
+
+.auth-stage.bear-hugging .bear-forearm { opacity: 1; }
+
+.auth-stage.bear-hugging .bear-paw-left .bear-paw-move { transform: translate(52px, -80px); }
+.auth-stage.bear-hugging .bear-paw-right .bear-paw-move { transform: translate(-52px, -80px); }
+.auth-stage.bear-hugging .bear-paw-left .bear-paw-tilt { transform: rotate(-8deg); }
+.auth-stage.bear-hugging .bear-paw-right .bear-paw-tilt { transform: rotate(8deg); }
+
+.auth-stage.bear-turning .bear-paw-left .bear-paw-move {
+  animation: bearHugTurnLeft 700ms cubic-bezier(0.645, 0.045, 0.355, 1) both;
+}
+
+.auth-stage.bear-turning .bear-paw-right .bear-paw-move {
+  animation: bearHugTurnRight 700ms cubic-bezier(0.645, 0.045, 0.355, 1) both;
+}
+
+.auth-stage.bear-turning .bear-paw-left .bear-paw-tilt {
+  animation: bearHugGripLeft 700ms ease-in-out both;
+}
+
+.auth-stage.bear-turning .bear-paw-right .bear-paw-tilt {
+  animation: bearHugGripRight 700ms ease-in-out both;
+}
+
+@keyframes bearHugTurnLeft {
+  0%, 100% { transform: translate(52px, -80px); }
+  40% { transform: translate(47px, -84px) rotate(-2deg); }
+  58% { transform: translate(40px, -76px) rotate(-3.5deg); }
+}
+
+@keyframes bearHugTurnRight {
+  0%, 100% { transform: translate(-52px, -80px); }
+  40% { transform: translate(-47px, -84px) rotate(2deg); }
+  58% { transform: translate(-40px, -76px) rotate(3.5deg); }
+}
+
+@keyframes bearHugGripLeft {
+  0%, 100% { transform: rotate(-8deg); }
+  45% { transform: rotate(-12deg); }
+  62% { transform: rotate(-6deg); }
+}
+
+@keyframes bearHugGripRight {
+  0%, 100% { transform: rotate(8deg); }
+  45% { transform: rotate(12deg); }
+  62% { transform: rotate(6deg); }
+}
 
 @keyframes bearBlink {
   0%, 91%, 100% { transform: scaleY(1); }
@@ -2320,6 +2441,14 @@ body.reading-mode .inc-panel {
 
   .auth-panel {
     padding: 20px;
+  }
+
+  .auth-flip-scene {
+    perspective: 2000px;
+  }
+
+  .auth-flip-scene.is-flipping {
+    transform: scale(0.94);
   }
 
   .auth-stage > .auth-bear,

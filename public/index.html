@@ -153,6 +153,12 @@
           </defs>
           <g class="bear-paw bear-paw-left" transform="translate(18 420)">
             <g class="bear-paw-move">
+              <g class="bear-forearm bear-forearm-left">
+                <path d="M -8 -30 C -38 -40 -68 -28 -94 -10 C -104 -4 -104 8 -94 14 C -68 32 -38 40 -8 32 C -16 20 -18 10 -18 0 C -18 -12 -16 -22 -8 -32 Z" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2" stroke-linejoin="round"></path>
+                <path d="M -22 -8 Q -44 -16 -68 -6" fill="none" stroke="#b98a5f" stroke-width="2" stroke-linecap="round" opacity=".18"></path>
+                <path d="M -24 10 Q -48 18 -70 8" fill="none" stroke="#120f0d" stroke-width="2.4" stroke-linecap="round" opacity=".35"></path>
+                <path d="M -12 2 Q -30 4 -48 2" fill="none" stroke="#120f0d" stroke-width="2" stroke-linecap="round" opacity=".22"></path>
+              </g>
               <g class="bear-paw-tilt">
                 <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2"></ellipse>
                 <ellipse cx="-4" cy="-8" rx="29" ry="34" fill="#e4c59e" opacity=".14" filter="url(#pawSoft)"></ellipse>
@@ -166,6 +172,12 @@
           </g>
           <g class="bear-paw bear-paw-right" transform="translate(482 420)">
             <g class="bear-paw-move">
+              <g class="bear-forearm bear-forearm-right" transform="scale(-1 1)">
+                <path d="M -8 -30 C -38 -40 -68 -28 -94 -10 C -104 -4 -104 8 -94 14 C -68 32 -38 40 -8 32 C -16 20 -18 10 -18 0 C -18 -12 -16 -22 -8 -32 Z" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2" stroke-linejoin="round"></path>
+                <path d="M -22 -8 Q -44 -16 -68 -6" fill="none" stroke="#b98a5f" stroke-width="2" stroke-linecap="round" opacity=".18"></path>
+                <path d="M -24 10 Q -48 18 -70 8" fill="none" stroke="#120f0d" stroke-width="2.4" stroke-linecap="round" opacity=".35"></path>
+                <path d="M -12 2 Q -30 4 -48 2" fill="none" stroke="#120f0d" stroke-width="2" stroke-linecap="round" opacity=".22"></path>
+              </g>
               <g class="bear-paw-tilt">
                 <ellipse cx="0" cy="0" rx="42" ry="52" fill="url(#pawFur)" stroke="#1e1814" stroke-width="2"></ellipse>
                 <ellipse cx="-4" cy="-8" rx="29" ry="34" fill="#e4c59e" opacity=".14" filter="url(#pawSoft)"></ellipse>
@@ -179,7 +191,11 @@
           </g>
         </svg>
       </div>
-      <form class="auth-panel" id="authForm">
+      <div class="auth-flip-scene" id="authFlipScene">
+        <div class="auth-flip-card" id="authFlipCard">
+          <div class="auth-card-face auth-card-face-front is-active" id="authFaceFront">
+            <div class="auth-card-surface">
+              <form class="auth-panel" id="authForm">
       <div class="auth-panel-top"><span class="auth-kicker" id="authKicker" data-i18n="authLoginKicker">Student login</span><button class="ghost-button auth-language-toggle" id="authLanguageToggle" type="button">العربية</button></div>
       <h1 id="authTitle" data-i18n="authLoginTitle">Welcome back</h1>
       <p id="authDescription" data-i18n="authLoginDescription">Sign in to continue your points, progress, plans, and settings.</p>
@@ -203,7 +219,14 @@
       <small id="authMessage" role="status"></small>
       <p class="auth-forgot"><button id="authForgotToggle" type="button" data-i18n="forgotPassword">Forgot password?</button></p>
       <p class="auth-mode-switch"><span id="authModePrompt" data-i18n="authNoAccount">New to NEXORA?</span> <button id="authModeToggle" type="button" data-i18n="authCreateLink">Create an account</button></p>
-      </form>
+              </form>
+            </div>
+          </div>
+          <div class="auth-card-face auth-card-face-back" id="authFaceBack" aria-hidden="true">
+            <div class="auth-card-surface"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

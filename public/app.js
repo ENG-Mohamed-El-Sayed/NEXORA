@@ -383,18 +383,186 @@ function localizedResetMessage(message) {
 }
 
 function showAuth(message = "") {
+  cancelAuthFlip();
   $("#authScreen").classList.remove("hidden");
   $("#logoutButton").classList.add("hidden");
   $("#accountProfileButton").classList.add("hidden");
   $("#authMessage").textContent = message;
   $("#authMessage").classList.toggle("error", Boolean(message));
   updateAuthMode();
+  syncAuthCardFace();
 }
 
 function hideAuth() {
+  cancelAuthFlip();
   $("#authScreen").classList.add("hidden");
   $("#logoutButton").classList.remove("hidden");
   $("#accountProfileButton").classList.remove("hidden");
+}
+
+const AUTH_FLIP_TIMING = {
+  hugLead: 220,
+  rotation: 700,
+  release: 360
+};
+
+const authFlipState = {
+  animating: false,
+  timers: [],
+  token: 0,
+  firstHalf: null
+};
+
+function authFaceForMode(mode = authMode) {
+  return mode === "register" ? "back" : "front";
+}
+
+function setAuthCardFace(faceName) {
+  const form = $("#authForm");
+  const front = $("#authFaceFront");
+  const back = $("#authFaceBack");
+  if (!form || !front || !back) return;
+  const target = faceName === "back" ? back : front;
+  const targetSurface = target.querySelector(".auth-card-surface");
+  if (targetSurface && form.parentElement !== targetSurface) targetSurface.appendChild(form);
+  front.classList.toggle("is-active", faceName === "front");
+  back.classList.toggle("is-active", faceName === "back");
+  front.setAttribute("aria-hidden", String(faceName !== "front"));
+  back.setAttribute("aria-hidden", String(faceName !== "back"));
+}
+
+function measureAuthModeHeight(mode) {
+  const stage = $("#authStage");
+  if (!stage) return 0;
+  const previousMode = authMode;
+  const previousHeight = stage.style.height;
+  stage.style.height = "";
+  authMode = mode;
+  updateAuthMode();
+  const height = stage.getBoundingClientRect().height;
+  authMode = previousMode;
+  updateAuthMode();
+  stage.style.height = previousHeight;
+  return height;
+}
+
+function clearAuthFlipTimers() {
+  authFlipState.timers.forEach((timer) => clearTimeout(timer));
+  authFlipState.timers = [];
+}
+
+function scheduleAuthFlipStep(callback, delay) {
+  const timer = setTimeout(callback, delay);
+  authFlipState.timers.push(timer);
+  return timer;
+}
+
+function syncAuthCardFace() {
+  const card = $("#authFlipCard");
+  if (!card) return;
+  card.classList.remove("is-turning");
+  card.classList.toggle("is-register", authMode === "register");
+  setAuthCardFace(authFaceForMode());
+}
+
+function cancelAuthFlip() {
+  authFlipState.token += 1;
+  if (authFlipState.firstHalf) {
+    authFlipState.firstHalf.card.removeEventListener("transitionend", authFlipState.firstHalf.handler);
+    authFlipState.firstHalf = null;
+  }
+  clearAuthFlipTimers();
+  authFlipState.animating = false;
+  const stage = $("#authStage");
+  const card = $("#authFlipCard");
+  const scene = $("#authFlipScene");
+  stage?.classList.remove("bear-hugging", "bear-turning", "bear-flipping", "is-resizing");
+  scene?.classList.remove("is-flipping");
+  card?.classList.remove("is-flipping");
+  if (stage) stage.style.removeProperty("height");
+  if (card) {
+    card.style.removeProperty("height");
+    card.style.transition = "none";
+    card.classList.remove("is-turning");
+    card.classList.toggle("is-register", authMode === "register");
+    void card.offsetWidth;
+    card.style.removeProperty("transition");
+  }
+  syncAuthCardFace();
+  $("#authModeToggle")?.removeAttribute("aria-busy");
+}
+
+function flipAuthMode(nextMode) {
+  if (authFlipState.animating) return;
+  const stage = $("#authStage");
+  const card = $("#authFlipCard");
+  const scene = $("#authFlipScene");
+  if (!stage || !card || !scene || !["login", "register"].includes(authMode) || !["login", "register"].includes(nextMode)) {
+    authMode = nextMode;
+    updateAuthMode();
+    syncAuthCardFace();
+    return;
+  }
+
+  const startHeight = stage.getBoundingClientRect().height;
+  const targetHeight = measureAuthModeHeight(nextMode);
+  stage.style.height = `${startHeight}px`;
+  card.style.height = `${startHeight}px`;
+  stage.classList.add("is-resizing");
+
+  const flipToken = ++authFlipState.token;
+  let swapped = false;
+  const finishFlip = () => {
+    stage.classList.remove("bear-flipping");
+    card.classList.remove("is-flipping");
+    scene.classList.remove("is-flipping");
+    authFlipState.animating = false;
+    $("#authModeToggle").removeAttribute("aria-busy");
+  };
+  const swapAuthFace = () => {
+    if (swapped || flipToken !== authFlipState.token) return;
+    swapped = true;
+    if (authFlipState.firstHalf) {
+      authFlipState.firstHalf.card.removeEventListener("transitionend", authFlipState.firstHalf.handler);
+      authFlipState.firstHalf = null;
+    }
+    authMode = nextMode;
+    $("#authMessage").textContent = "";
+    $("#authMessage").classList.remove("error");
+    updateAuthMode();
+    setAuthCardFace(authFaceForMode(nextMode));
+    card.classList.remove("is-turning");
+    if (nextMode === "register") card.classList.add("is-register");
+    stage.style.height = `${targetHeight}px`;
+    card.style.height = `${targetHeight}px`;
+    scheduleAuthFlipStep(() => {
+      stage.classList.remove("bear-turning", "bear-hugging", "is-resizing");
+      stage.style.removeProperty("height");
+      card.style.removeProperty("height");
+    }, AUTH_FLIP_TIMING.rotation / 2);
+    scheduleAuthFlipStep(finishFlip, AUTH_FLIP_TIMING.rotation / 2 + AUTH_FLIP_TIMING.release);
+  };
+  const onFirstHalf = (event) => {
+    if (event.target !== card || event.propertyName !== "transform") return;
+    swapAuthFace();
+  };
+
+  authFlipState.animating = true;
+  scene.classList.add("is-flipping");
+  card.classList.add("is-flipping");
+  stage.classList.add("bear-flipping", "bear-hugging");
+  stage.classList.remove("bear-turning");
+  $("#authModeToggle").setAttribute("aria-busy", "true");
+
+  scheduleAuthFlipStep(() => {
+    stage.classList.add("bear-turning");
+    card.classList.remove("is-register");
+    card.classList.add("is-turning");
+    authFlipState.firstHalf = { card, handler: onFirstHalf };
+    card.addEventListener("transitionend", onFirstHalf);
+  }, AUTH_FLIP_TIMING.hugLead);
+
+  scheduleAuthFlipStep(swapAuthFace, AUTH_FLIP_TIMING.hugLead + AUTH_FLIP_TIMING.rotation + 100);
 }
 
 const bearState = {
@@ -571,6 +739,7 @@ renderBear();
 
 $("#authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (authFlipState.animating) return;
   const form = event.currentTarget;
   const message = $("#authMessage");
   const data = Object.fromEntries(new FormData(form).entries());
@@ -626,17 +795,17 @@ $("#authForm").addEventListener("submit", async (event) => {
 });
 
 $("#authModeToggle").addEventListener("click", () => {
-  authMode = authMode === "login" ? "register" : "login";
-  $("#authMessage").textContent = "";
-  $("#authMessage").classList.remove("error");
-  updateAuthMode();
+  if (authFlipState.animating) return;
+  flipAuthMode(authMode === "login" ? "register" : "login");
 });
 
 $("#authForgotToggle").addEventListener("click", () => {
+  if (authFlipState.animating) return;
   authMode = authMode === "forgot-request" ? "login" : "forgot-request";
   $("#authMessage").textContent = "";
   $("#authMessage").classList.remove("error");
   updateAuthMode();
+  syncAuthCardFace();
 });
 
 $("#recoveryEmailForm").addEventListener("submit", async (event) => {
@@ -656,6 +825,7 @@ $("#recoveryEmailForm").addEventListener("submit", async (event) => {
 });
 
 $("#authLanguageToggle").addEventListener("click", () => {
+  if (authFlipState.animating) return;
   state.lang = state.lang === "en" ? "ar" : "en";
   applyLanguage();
 });
