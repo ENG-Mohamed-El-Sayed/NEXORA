@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NEXORA</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=10">
   <link rel="icon" href="picture/favicon-32.png" type="image/x-icon">
 </head>
 <body>
@@ -196,7 +196,7 @@
           <div class="auth-card-face auth-card-face-front is-active" id="authFaceFront">
             <div class="auth-card-surface">
               <form class="auth-panel" id="authForm">
-      <div class="auth-panel-top"><span class="auth-kicker" id="authKicker" data-i18n="authLoginKicker">Student login</span><button class="ghost-button auth-language-toggle" id="authLanguageToggle" type="button">العربية</button></div>
+      <div class="auth-panel-top"><span class="auth-kicker" id="authKicker" data-i18n="authLoginKicker">Student login</span><button class="ghost-button auth-faceid-button" id="authFaceIdButton" type="button" data-i18n="faceIdLogin">Face ID</button><button class="ghost-button auth-language-toggle" id="authLanguageToggle" type="button">العربية</button></div>
       <h1 id="authTitle" data-i18n="authLoginTitle">Welcome back</h1>
       <p id="authDescription" data-i18n="authLoginDescription">Sign in to continue your points, progress, plans, and settings.</p>
       <label>
@@ -244,7 +244,11 @@
     
     <div class="nav-actions">
       <button class="account-avatar hidden" id="accountProfileButton" type="button" aria-label="Open account profile" title="Account profile">N</button>
-      <button class="ghost-button hidden" id="logoutButton" type="button">Log out</button>
+      <button class="icon-button nav-settings-button hidden" id="settingsNavButton" type="button" data-i18n-title="siteSettings" data-i18n-aria-label="siteSettings" aria-label="Site settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9c.14.4.5.67.93.67H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.33Z"/></svg>
+      </button>
+    </div>
+    <div class="hidden" id="legacyNavControls">
       <button class="icon-button theme-toggle-button" id="themeToggle" type="button" title="Theme" aria-label="Theme"><img id="themeToggleIcon" alt="" aria-hidden="true"></button>
       <button class="ghost-button" id="langToggle">العربية</button>
     </div>
@@ -396,6 +400,7 @@
                 <div class="sis-timer-ring" id="sisTimerRing"><span id="sisTimerDisplay">25:00</span></div>
                 <strong id="sisTimerMode">Focus Session</strong>
                 <small id="sisTimerStatus">Ready</small>
+                <div class="sis-clock-chip" id="sisCairoClock" title="Cairo time" data-i18n-title="cairoTime" data-i18n-aria-label="cairoTime">🕒 <span>--:--</span></div>
                 <div class="sis-actions">
                   <button class="primary-button" id="sisStartTimer" data-i18n="start">Start</button>
                   <button class="ghost-button" id="sisPauseTimer" data-i18n="pause">Pause</button>
@@ -450,6 +455,7 @@
               <input name="name" required maxlength="80" data-i18n-placeholder="groupNamePh" placeholder="Group name">
               <input name="subject" required maxlength="60" data-i18n-placeholder="subjectPh" placeholder="Subject">
               <input name="description" maxlength="180" data-i18n-placeholder="shortDescriptionPh" placeholder="Short description">
+              <label class="hub-consent"><input name="publicConsent" type="checkbox"><span data-i18n="groupPublicConsent">Share this group's chat on my public QR profile</span></label>
               <button class="primary-button" type="submit" data-i18n="createGroup">Create Group</button>
               <button class="ghost-button hidden" type="button" id="hubCancelGroupEdit" data-i18n="cancel">Cancel</button>
             </form>
@@ -485,40 +491,38 @@
             <div class="hub-list" id="hubQuestionList"></div>
           </div>
 
-          <div class="hub-two-col">
-            <div class="hub-section">
-              <div class="hub-section-head"><h3 data-i18n="notesSharing">Notes Sharing</h3></div>
-              <form class="hub-form hub-note-form" id="hubNoteForm">
-                <input type="hidden" name="id">
-                <input name="title" required maxlength="90" data-i18n-placeholder="noteTitlePh" placeholder="Note title">
-                <input name="subject" required maxlength="60" data-i18n-placeholder="resourceSubjectPh" placeholder="Your subject">
-                <textarea name="content" required rows="4" maxlength="900" data-i18n-placeholder="noteContentPh" placeholder="Write your note"></textarea>
-                <label class="hub-file-picker"><span data-i18n="attachImage">Attach image</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-                <button class="primary-button" type="submit" data-i18n="createNote">Create Note</button>
-                <button class="ghost-button hidden" type="button" id="hubCancelNoteEdit" data-i18n="cancel">Cancel</button>
-              </form>
-              <div class="hub-list" id="hubNoteList"></div>
-            </div>
+          <div class="hub-section">
+            <div class="hub-section-head"><h3 data-i18n="notesSharing">Notes Sharing</h3></div>
+            <form class="hub-form hub-note-form" id="hubNoteForm">
+              <input type="hidden" name="id">
+              <input name="title" required maxlength="90" data-i18n-placeholder="noteTitlePh" placeholder="Note title">
+              <input name="subject" required maxlength="60" data-i18n-placeholder="resourceSubjectPh" placeholder="Your subject">
+              <textarea name="content" required rows="4" maxlength="900" data-i18n-placeholder="noteContentPh" placeholder="Write your note"></textarea>
+              <label class="hub-file-picker"><span data-i18n="attachImage">Attach image</span><input name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+              <button class="primary-button" type="submit" data-i18n="createNote">Create Note</button>
+              <button class="ghost-button hidden" type="button" id="hubCancelNoteEdit" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="hub-list" id="hubNoteList"></div>
+          </div>
 
-            <div class="hub-section">
-              <div class="hub-section-head">
-                <h3 data-i18n="resourcesLibrary">Resources Library</h3>
-                <button class="ghost-button" type="button" id="hubShowSubjectForm" data-i18n="addSubject">+ Add</button>
-              </div>
-              <form class="hub-form hub-subject-form hidden" id="hubSubjectForm">
-                <input name="subject" required maxlength="60" data-i18n-placeholder="subjectPh" placeholder="Subject">
-                <button class="primary-button" type="submit" data-i18n="addSubject">+ Add</button>
-                <button class="ghost-button" type="button" id="hubCancelSubject" data-i18n="cancel">Cancel</button>
-              </form>
-              <div class="hub-subjects" id="hubSubjectList"></div>
-              <form class="hub-form hub-resource-form" id="hubResourceForm">
-                <input name="title" required maxlength="90" data-i18n-placeholder="resourceTitlePh" placeholder="Resource title">
-                <select name="subject" required></select>
-                <input name="url" maxlength="220" data-i18n-placeholder="resourceUrlPh" placeholder="Optional link or location">
-                <button class="primary-button" type="submit" data-i18n="saveResource">Save Resource</button>
-              </form>
-              <div class="hub-list" id="hubResourceList"></div>
+          <div class="hub-section">
+            <div class="hub-section-head">
+              <h3 data-i18n="resourcesLibrary">Resources Library</h3>
+              <button class="ghost-button" type="button" id="hubShowSubjectForm" data-i18n="addSubject">+ Add</button>
             </div>
+            <form class="hub-form hub-subject-form hidden" id="hubSubjectForm">
+              <input name="subject" required maxlength="60" data-i18n-placeholder="subjectPh" placeholder="Subject">
+              <button class="primary-button" type="submit" data-i18n="addSubject">+ Add</button>
+              <button class="ghost-button" type="button" id="hubCancelSubject" data-i18n="cancel">Cancel</button>
+            </form>
+            <div class="hub-subjects" id="hubSubjectList"></div>
+            <form class="hub-form hub-resource-form" id="hubResourceForm">
+              <input name="title" required maxlength="90" data-i18n-placeholder="resourceTitlePh" placeholder="Resource title">
+              <select name="subject" required></select>
+              <input name="url" maxlength="220" data-i18n-placeholder="resourceUrlPh" placeholder="Optional link or location">
+              <button class="primary-button" type="submit" data-i18n="saveResource">Save Resource</button>
+            </form>
+            <div class="hub-list" id="hubResourceList"></div>
           </div>
 
           <div class="hub-section">
@@ -626,11 +630,15 @@
         <section class="view" id="view-assistant">
           <div class="tool-header">
             <div>
-              <h2 data-i18n="personalAssistant">Personal Assistant</h2>
-              <p data-i18n="assistantDesc">Ask Gemini questions and get help with PDF and image files.</p>
+              <h2 id="assistantViewTitle" data-i18n="personalAssistant">Personal Assistant</h2>
+              <p id="assistantViewDesc" data-i18n="assistantDesc">Ask Gemini questions and get help with PDF and image files.</p>
             </div>
+            <button class="primary-button assistant-exam-toggle" id="assistantExamToggle" type="button">
+              <span aria-hidden="true">📝</span><span id="assistantExamToggleLabel" data-i18n="exam">Exam</span>
+            </button>
           </div>
-          <div class="assistant-layout">
+
+          <div class="assistant-layout" id="assistantNormalLayout">
             <aside class="assistant-history">
               <button class="primary-button" id="assistantNewChat" type="button" data-i18n="newChat">New chat</button>
               <button class="ghost-button assistant-clear-chats" id="assistantClearChats" type="button" data-i18n="clearChats">Delete all chats</button>
@@ -646,13 +654,65 @@
                     <span data-i18n="attachFiles">Attach PDF or images</span>
                     <input id="assistantFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
                   </label>
-                  <small id="assistantFileNames"></small>
+                  <div id="assistantFileNames" class="file-chips" aria-live="polite"></div>
                   <button class="primary-button" type="submit" data-i18n="sendMessage">Send</button>
                 </div>
                 <small class="assistant-privacy" data-i18n="assistantPrivacy">Messages are saved to your account. Attached files are sent to Google Gemini for this reply and are not stored.</small>
               </form>
             </section>
           </div>
+
+          <section class="exam-panel hidden" id="examPanel">
+            <div class="exam-panel-head">
+              <div>
+                <h3 data-i18n="examModeTitle">Exam mode</h3>
+                <p data-i18n="examModeDesc">Send a file with your instruction like the assistant, choose the level, then answer and get your grade.</p>
+              </div>
+              <button class="ghost-button exam-back-button" id="examBackButton" type="button" data-i18n="examBack">Back to assistant</button>
+            </div>
+
+            <div class="exam-layout">
+              <aside class="exam-history">
+                <button class="primary-button" id="examNewButton" type="button" data-i18n="examNew">New exam</button>
+                <button class="ghost-button exam-clear-history" id="examClearHistory" type="button" data-i18n="examClearHistory">Clear history</button>
+                <h4 data-i18n="examHistory">Exam history</h4>
+                <div id="examHistoryList" class="exam-history-list"></div>
+              </aside>
+
+              <section class="exam-conversation">
+                <div id="examMessages" class="exam-messages" aria-live="polite"></div>
+                <p id="examStatus" class="assistant-status" role="status"></p>
+
+                <form id="examComposer" class="exam-composer">
+                  <div class="exam-composer-options">
+                    <fieldset class="exam-difficulty">
+                      <legend data-i18n="examDifficulty">Difficulty</legend>
+                      <div class="exam-difficulty-options">
+                        <label class="exam-difficulty-option level-easy"><input type="radio" name="examDifficulty" value="easy" checked><span data-i18n="examEasy">Easy</span></label>
+                        <label class="exam-difficulty-option level-medium"><input type="radio" name="examDifficulty" value="medium"><span data-i18n="examMedium">Medium</span></label>
+                        <label class="exam-difficulty-option level-hard"><input type="radio" name="examDifficulty" value="hard"><span data-i18n="examHard">Hard</span></label>
+                        <label class="exam-difficulty-option level-deadly"><input type="radio" name="examDifficulty" value="deadly"><span class="exam-skull" aria-hidden="true">💀</span><span data-i18n="examDeadly">Deadly</span></label>
+                      </div>
+                    </fieldset>
+                    <div class="exam-count-field">
+                      <label for="examCount"><span data-i18n="examCount">Questions</span>: <b id="examCountValue">20</b></label>
+                      <input id="examCount" type="range" min="10" max="60" step="1" value="20">
+                      <div class="exam-range-labels"><span>10</span><span>60</span></div>
+                    </div>
+                  </div>
+                  <textarea name="message" id="examMessage" rows="2" maxlength="1000" data-i18n-placeholder="examInstructionPh" placeholder="e.g. exam on the first lesson"></textarea>
+                  <div class="exam-composer-actions">
+                    <label class="ghost-button exam-file-button" for="examFiles">
+                      <span data-i18n="examChooseFile">Choose PDF or image</span>
+                      <input id="examFiles" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+                    </label>
+                    <div id="examFileNames" class="file-chips" aria-live="polite"></div>
+                    <button class="primary-button" type="submit" data-i18n="examSend">Send</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </section>
         </section>
 
         <section class="view" id="view-voice">
@@ -751,6 +811,30 @@
           <div class="profile-progress"><span data-i18n="monthlyProgress">Monthly progress</span><progress id="profileMonthlyProgress" value="0" max="100">0%</progress><strong id="profileMonthlyProgressValue">0%</strong></div>
         </section>
       </div>
+      <section class="profile-card qr-card">
+        <h3 data-i18n="studentQrTitle">My student QR</h3>
+        <p class="profile-hint" data-i18n="studentQrHint">Share this QR code to open your public NEXORA profile.</p>
+        <div class="qr-layout">
+          <div class="qr-frame" id="qrFrame">
+            <div class="qr-placeholder" id="qrPlaceholder" data-i18n="qrLoading">Preparing your QR code...</div>
+            <canvas id="qrCanvas" class="hidden" aria-label="Student QR code"></canvas>
+            <button class="qr-download hidden" id="qrDownload" type="button" data-i18n-title="qrDownload" data-i18n-aria-label="qrDownload" aria-label="Download QR image">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+            </button>
+          </div>
+          <div class="qr-details">
+            <div class="qr-url-row">
+              <code class="qr-url" id="qrUrl"></code>
+              <button class="qr-copy hidden" id="qrCopyButton" type="button" data-i18n="qrCopy">Copy link</button>
+            </div>
+            <div class="passkey-actions">
+              <button class="ghost-button" id="qrRegenerateButton" type="button" data-i18n="qrRegenerate">Regenerate link</button>
+              <button class="ghost-button danger-button" id="qrRevokeButton" type="button" data-i18n="qrRevoke">Revoke link</button>
+            </div>
+            <small id="qrMessage" role="status"></small>
+          </div>
+        </div>
+      </section>
       <section class="profile-card">
         <h3 data-i18n="learningSummary">Learning summary</h3>
         <div class="profile-stats">
@@ -762,10 +846,66 @@
           <article><span data-i18n="achievements">Achievements</span><strong id="profileAchievements">0</strong></article>
         </div>
       </section>
+      <section class="profile-card passkey-card">
+        <h3 data-i18n="faceScanTitle">Face scan</h3>
+        <p class="profile-hint" data-i18n="faceScanHint">Save your face scan to this account. NEXORA uses the camera only while you choose to scan and stores an encrypted face template for this account.</p>
+        <label class="passkey-password-label" for="passkeyPassword" data-i18n="currentPassword">Current password</label>
+        <input id="passkeyPassword" type="password" autocomplete="current-password" maxlength="1024" dir="auto" data-i18n-placeholder="currentPasswordPlaceholder" placeholder="Enter your current password">
+        <div class="passkey-actions">
+          <button class="primary-button" id="addPasskeyButton" type="button" data-i18n="faceScanAdd">Add or replace face scan</button>
+          <button class="ghost-button" id="removeFaceButton" type="button" data-i18n="faceScanRemove">Remove face scan</button>
+        </div>
+        <small id="passkeyMessage" role="status"></small>
+        <div class="passkey-list" id="passkeyList"></div>
+      </section>
       <section class="profile-card">
         <h3 data-i18n="badges">Badges</h3>
         <div class="profile-badges" id="profileBadges"></div>
       </section>
+      <section class="profile-card danger-card">
+        <h3 data-i18n="deleteAccountTitle">Delete account</h3>
+        <p class="profile-hint" data-i18n="deleteAccountHint">This permanently removes your account, progress, chats and saved data. Your current password is required.</p>
+        <label class="passkey-password-label" for="deleteAccountPassword" data-i18n="currentPassword">Current password</label>
+        <input id="deleteAccountPassword" type="password" autocomplete="current-password" maxlength="1024" dir="auto" data-i18n-placeholder="currentPasswordPlaceholder" placeholder="Enter your current password">
+        <div class="passkey-actions">
+          <button class="ghost-button danger-button" id="deleteAccountButton" type="button" data-i18n="deleteAccountAction">Delete my account</button>
+        </div>
+        <small id="deleteAccountMessage" role="status"></small>
+      </section>
+    </section>
+
+    <section class="profile-page settings-page hidden" id="settingsPage">
+      <div class="profile-page-heading">
+        <button class="ghost-button" id="settingsBackButton" type="button" data-i18n="backToPlatform">Back to platform</button>
+        <h1 data-i18n="siteSettings">Site settings</h1>
+      </div>
+      <div class="profile-grid">
+        <section class="profile-card">
+          <h3 data-i18n="appearanceSettings">Appearance &amp; language</h3>
+          <p class="profile-hint" data-i18n="settingsAppearanceHint">Switch the site theme and the interface language at any time.</p>
+          <div class="settings-actions">
+            <button class="ghost-button settings-row" id="settingsThemeButton" type="button">
+              <span data-i18n="theme">Theme</span><strong id="settingsThemeValue">Dark</strong>
+            </button>
+            <button class="ghost-button settings-row" id="settingsLanguageButton" type="button">
+              <span data-i18n="language">Language</span><strong id="settingsLanguageValue">العربية</strong>
+            </button>
+            <button class="ghost-button settings-row" id="settingsAccessibilityButton" type="button">
+              <span data-i18n="accessibilitySettings">Accessibility Settings</span><strong data-i18n="settingsOpen">Open</strong>
+            </button>
+          </div>
+        </section>
+        <section class="profile-card" id="settingsAccountCard">
+          <h3 data-i18n="settingsAccount">Account</h3>
+          <p class="profile-hint" data-i18n="settingsAccountHint">Manage your profile or sign out of NEXORA.</p>
+          <div class="settings-actions">
+            <button class="ghost-button settings-row" id="settingsProfileButton" type="button">
+              <span data-i18n="accountProfile">Account Profile</span><strong data-i18n="settingsOpen">Open</strong>
+            </button>
+            <button class="primary-button settings-row" id="settingsLogoutButton" type="button" data-i18n="logout">Log out</button>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -790,6 +930,7 @@
       <div class="points-modal-how" id="pointsDetailsHow"></div>
     </section>
   </div>
-  <script src="app.js"></script>
+  <script src="vendor/nexora-qr.js"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

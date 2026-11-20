@@ -4,6 +4,8 @@ const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
 const nodemailer = require("nodemailer");
+const { runDatabaseMigrations } = require("./services/database-migrations");
+const webauthn = require("./services/webauthn");
 
 function loadEnvFile(file) {
   if (!fs.existsSync(file)) return;
@@ -29,8 +31,56 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GEMINI_VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || "gemini-3.8-live";
+const PASSWORD_MIN_LENGTH = 4;
+const PASSWORD_MAX_LENGTH = 1024;
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const assistantRequests = new Map();
 const voiceRequests = new Map();
+const ttsRequests = new Map();
+// Munsit is an Arabic voice API. The key and model/voice settings stay on the
+// server: the browser only asks /api/tts to read a short piece of text aloud.
+const MUNSIT_API_KEY = process.env.MUNSIT_API_KEY || "";
+const MUNSIT_BASE_URL = (process.env.MUNSIT_BASE_URL || "https://api.munsit.com/api/v1").replace(/\/+$/, "");
+const MUNSIT_MODEL_ID = process.env.MUNSIT_MODEL_ID || "faseeh-v1-preview";
+// Munsit has no Egyptian-dialect voice yet; Lama (urban Hijazi, female) is the
+// Munsit has no Egyptian/Levantine voice. Omar (urban Hijazi male) is the
+// closest relaxed, conversational match. Override MUNSIT_VOICE_ID in .env if needed.
+const MUNSIT_VOICE_ID = process.env.MUNSIT_VOICE_ID || "ar-hijazi-male-1";
+const MUNSIT_SAMPLE_RATE = Number(process.env.MUNSIT_SAMPLE_RATE || 24000);
+const MUNSIT_STABILITY = Math.min(1, Math.max(0, Number(process.env.MUNSIT_STABILITY || 0.5)));
+const MUNSIT_SPEED = Math.min(1.5, Math.max(0.5, Number(process.env.MUNSIT_SPEED || 0.95)));
+const TTS_MAX_CHARS = 800;
+const TTS_CACHE_LIMIT = 200;
+const ttsAudioCache = new Map();
+// Munsit allows only one concurrent generation on this plan. Serialize calls
+// so a second selection during the greeting does not hit a 429 and go silent.
+let ttsBusy = Promise.resolve();
+async function acquireTtsLock() {
+  let release;
+  const next = new Promise((resolve) => { release = resolve; });
+  const previous = ttsBusy;
+  ttsBusy = previous.then(() => next);
+  await previous;
+  return release;
+}
+// Outbound calls to Munsit/Gemini can fail when the network is down. They all
+// have graceful fallbacks, so keep those expected failures out of the console
+// unless NEXORA_DEBUG=1 is set.
+function logSoft(...args) {
+  if (process.env.NEXORA_DEBUG === "1") console.warn(...args);
+}
+// One failed Munsit call pauses further attempts for a minute instead of
+// retrying on every selection/greeting and repeating the same failure.
+const TTS_COOLDOWN_MS = 60_000;
+let ttsUnavailableUntil = 0;
+function markTtsUnavailable() { ttsUnavailableUntil = Date.now() + TTS_COOLDOWN_MS; }
+function isTtsUnavailable() { return Date.now() < ttsUnavailableUntil; }
+// /api/tts is best-effort. Answering with 200 + a marker keeps the browser from
+// printing "Failed to load resource" for an expected provider outage.
+function ttsUnavailable(res) {
+  res.setHeader("X-TTS-Unavailable", "1");
+  return res.status(200).json({ ok: false });
+}
 const publicDir = path.join(__dirname, "public");
 const databasePool = mysql.createPool({
   host: process.env.DB_HOST || "127.0.0.1",
@@ -44,8 +94,57 @@ const databasePool = mysql.createPool({
 });
 let databaseStore = null;
 const passwordResetSecret = process.env.PASSWORD_RESET_SECRET || process.env.ASSISTANT_SESSION_SECRET || "";
+const faceBiometricSecret = process.env.FACE_BIOMETRIC_SECRET || passwordResetSecret;
+// Public QR tokens are high-entropy share links. Only their HMAC is stored in
+// the database; the plaintext token is returned once to the signed-in owner.
+const PUBLIC_TOKEN_SECRET = process.env.PUBLIC_TOKEN_SECRET || passwordResetSecret || "nexora-local-public-profile";
+const PUBLIC_TOKEN_ORIGIN = (process.env.PUBLIC_PROFILE_ORIGIN || `http://localhost:${PORT}`).replace(/\/+$/, "");
+const PUBLIC_TOKEN_PATTERN = /^[A-Za-z0-9_-]{32}$/;
+// A separate key derived from the same server-side secret lets the backend
+// recover the active token for other devices. The HMAC is still used for every
+// lookup and validation, so the encrypted copy is never trusted on its own.
+const PUBLIC_TOKEN_ENCRYPTION_KEY = crypto.createHash("sha256").update(`nexora-public-token-encryption:${PUBLIC_TOKEN_SECRET}`).digest();
+const FACE_TEMPLATE_BITS = 240;
+// A single account can keep a few scans (different light/angle) and login matches
+// the closest one, so enrolling again adds a sample instead of destroying the old one.
+const FACE_TEMPLATE_LIMIT = 4;
+// Camera frames vary more than hardware biometric sensors. Keep this configurable
+// while bounding it so an invalid environment value cannot disable matching.
+const faceMatchThreshold = Math.min(0.45, Math.max(0.25, Number(process.env.FACE_MATCH_THRESHOLD || 0.38)));
 
-app.use(express.json({ limit: "12mb" }));
+app.disable("x-powered-by");
+if (String(process.env.TRUST_PROXY || "").toLowerCase() === "true") {
+  app.set("trust proxy", 1);
+}
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(self), geolocation=(), payment=(), microphone=(self)");
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self' data:",
+      "media-src 'self' blob:",
+      "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'"
+    ].join("; ")
+  );
+  if (req.secure || String(req.get("x-forwarded-proto") || "").split(",")[0].trim() === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
+
+app.use(express.json({ limit: "32mb" }));
 app.use(express.static(publicDir));
 
 const emptyHub = {
@@ -70,16 +169,7 @@ function parseDatabaseJson(value, fallback) {
 }
 
 async function initializeDatabase() {
-  await databasePool.query("ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email VARCHAR(254) NULL AFTER display_name");
-  await databasePool.query(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    account_id VARCHAR(48) NOT NULL,
-    code_hash CHAR(64) NOT NULL,
-    expires_at DATETIME(3) NOT NULL,
-    used_at DATETIME(3) NULL,
-    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    PRIMARY KEY (id), KEY password_reset_lookup (account_id, expires_at)
-  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  await runDatabaseMigrations(databasePool, console);
   const [accounts] = await databasePool.query("SELECT account_id, display_name, email, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at FROM accounts");
   const [states] = await databasePool.query("SELECT state_value FROM app_state WHERE state_key = 'shared_hub' LIMIT 1");
   const store = emptyStore();
@@ -172,6 +262,131 @@ function createAccountId(displayName, accounts) {
   return accountId;
 }
 
+function hashPublicToken(token) {
+  return crypto.createHmac("sha256", PUBLIC_TOKEN_SECRET).update(`nexora-public-profile:${token}`).digest("hex");
+}
+
+function publicProfileUrl(token) {
+  return `${PUBLIC_TOKEN_ORIGIN}/u/${token}`;
+}
+
+async function publicTokenFields(accountId) {
+  const token = await storedPublicToken(accountId);
+  return token ? { publicToken: token, publicProfileUrl: publicProfileUrl(token) } : {};
+}
+
+function setPublicPageHeaders(res) {
+  res.setHeader("Cache-Control", "private, no-store, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+}
+
+function publicNoStore(req, res, next) {
+  setPublicPageHeaders(res);
+  next();
+}
+
+function encryptPublicToken(token) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", PUBLIC_TOKEN_ENCRYPTION_KEY, iv);
+  const ciphertext = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  return `v1.${iv.toString("base64url")}.${cipher.getAuthTag().toString("base64url")}.${ciphertext.toString("base64url")}`;
+}
+
+function decryptPublicToken(stored) {
+  const parts = String(stored || "").split(".");
+  if (parts.length !== 4 || parts[0] !== "v1") return "";
+  try {
+    const decipher = crypto.createDecipheriv("aes-256-gcm", PUBLIC_TOKEN_ENCRYPTION_KEY, Buffer.from(parts[1], "base64url"));
+    decipher.setAuthTag(Buffer.from(parts[2], "base64url"));
+    const token = Buffer.concat([decipher.update(Buffer.from(parts[3], "base64url")), decipher.final()]).toString("utf8");
+    return PUBLIC_TOKEN_PATTERN.test(token) ? token : "";
+  } catch {
+    return "";
+  }
+}
+
+async function readPublicTokenRow(accountId) {
+  const [rows] = await databasePool.query(
+    `SELECT public_token_hash, public_token_encrypted, public_token_revoked_at
+     FROM accounts WHERE account_id = ? LIMIT 1`,
+    [accountId]
+  );
+  return rows[0] || null;
+}
+
+async function hasActivePublicToken(accountId) {
+  const row = await readPublicTokenRow(accountId);
+  return Boolean(row && row.public_token_hash && !row.public_token_revoked_at);
+}
+
+async function storedPublicToken(accountId) {
+  const row = await readPublicTokenRow(accountId);
+  if (!row || !row.public_token_hash || row.public_token_revoked_at) return "";
+  const token = decryptPublicToken(row.public_token_encrypted);
+  if (!token) return "";
+  const expected = Buffer.from(String(row.public_token_hash), "hex");
+  const actual = Buffer.from(hashPublicToken(token), "hex");
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return "";
+  return token;
+}
+
+async function ensurePublicTokenEncryption(accountId, token) {
+  const row = await readPublicTokenRow(accountId);
+  if (!row || !row.public_token_hash || row.public_token_revoked_at || decryptPublicToken(row.public_token_encrypted)) return;
+  const candidate = String(token || "");
+  if (!PUBLIC_TOKEN_PATTERN.test(candidate)) return;
+  const expected = Buffer.from(String(row.public_token_hash), "hex");
+  const actual = Buffer.from(hashPublicToken(candidate), "hex");
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return;
+  await databasePool.query("UPDATE accounts SET public_token_encrypted = ? WHERE account_id = ?", [encryptPublicToken(candidate), accountId]);
+}
+
+async function issuePublicToken(accountId) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const token = crypto.randomBytes(24).toString("base64url");
+    const hash = hashPublicToken(token);
+    try {
+      await databasePool.query(
+        `UPDATE accounts
+         SET public_token_hash = ?, public_token_encrypted = ?, public_token_created_at = NOW(3), public_token_revoked_at = NULL
+         WHERE account_id = ?`,
+        [hash, encryptPublicToken(token), accountId]
+      );
+      return token;
+    } catch (error) {
+      if (error?.code !== "ER_DUP_ENTRY" || attempt === 3) throw error;
+    }
+  }
+  throw new Error("Could not create a unique public token.");
+}
+
+async function revokePublicToken(accountId) {
+  await databasePool.query(
+    `UPDATE accounts
+     SET public_token_hash = NULL, public_token_encrypted = NULL, public_token_revoked_at = NOW(3)
+     WHERE account_id = ?`,
+    [accountId]
+  );
+}
+
+async function activePublicToken(accountId, candidate = "") {
+  const token = typeof candidate === "string" ? candidate : "";
+  if (!PUBLIC_TOKEN_PATTERN.test(token)) return "";
+  const [rows] = await databasePool.query(
+    `SELECT public_token_hash, public_token_revoked_at FROM accounts WHERE account_id = ? LIMIT 1`,
+    [accountId]
+  );
+  const row = rows[0];
+  if (!row || row.public_token_revoked_at) return "";
+  const candidateHash = hashPublicToken(token);
+  const expected = Buffer.from(String(row.public_token_hash || ""), "hex");
+  const actual = Buffer.from(candidateHash, "hex");
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return "";
+  return token;
+}
+
 function remapAccountReferences(value, changes) {
   if (Array.isArray(value)) return value.map((item) => remapAccountReferences(item, changes));
   if (!value || typeof value !== "object") return value;
@@ -255,20 +470,148 @@ function normalizeGroupMembers(members) {
 
 function normalizeGroup(group) {
   const messages = Array.isArray(group?.messages) ? group.messages.filter((message) => message && typeof message === "object" && message.id).slice(-200) : [];
-  return { ...(group || {}), members: normalizeGroupMembers(group?.members), messages };
+  return { ...(group || {}), members: normalizeGroupMembers(group?.members), messages, publicConsent: group?.publicConsent === true };
 }
 
-function mergeGroupMembers(existingMembers, incomingMembers, accountId, hasIncomingMembers) {
-  const members = new Map(normalizeGroupMembers(existingMembers).map((member) => [member.accountId, member]));
+function mergeGroupMembersForActor(existingMembers, incomingMembers, actor, hasIncomingMembers) {
+  const members = new Map(normalizeGroupMembers(existingMembers).map((member) => [member.accountId, { ...member }]));
   if (!hasIncomingMembers) return [...members.values()];
-  const incomingMember = normalizeGroupMembers(incomingMembers).find((member) => member.accountId === accountId);
-  if (incomingMember) members.set(accountId, incomingMember);
-  else if (accountId) members.delete(accountId);
+  const incomingSelf = normalizeGroupMembers(incomingMembers).find((member) => member.accountId === actor.accountId);
+  if (incomingSelf) {
+    const previous = members.get(actor.accountId) || {};
+    members.set(actor.accountId, {
+      ...previous,
+      ...incomingSelf,
+      accountId: actor.accountId,
+      displayName: String(incomingSelf.displayName || previous.displayName || actor.displayName).trim().slice(0, 80),
+      progress: Math.min(100, Math.max(0, Number(incomingSelf.progress) || 0))
+    });
+  } else {
+    members.delete(actor.accountId);
+  }
   return [...members.values()];
+}
+
+function mergeHubChildren(existingChildren, incomingChildren, actor, key, max = 500) {
+  const existing = uniqueById(existingChildren).map((child) => ({ ...child }));
+  const known = new Set(existing.map((child) => child.id));
+  const additions = (Array.isArray(incomingChildren) ? incomingChildren : [])
+    .filter((child) => child && typeof child === "object" && child.id && !known.has(child.id))
+    .slice(0, max)
+    .map((child) => ({
+      ...child,
+      authorId: actor.accountId,
+      authorName: actor.displayName,
+      ...(key === "questions" ? { best: false } : {})
+    }));
+  return [...existing, ...additions].slice(-max);
+}
+
+function mergeHubLikes(previous, incoming) {
+  const current = Math.max(0, Number(previous?.likes) || 0);
+  const proposed = Number(incoming?.likes);
+  if (!Number.isFinite(proposed)) return current;
+  return Math.max(0, Math.min(current + 1, Math.max(current - 1, Math.round(proposed))));
+}
+
+function createSharedHubItem(key, incoming, actor) {
+  const item = { ...incoming, creatorId: actor.accountId, creatorName: actor.displayName };
+  if (key === "groups") {
+    const members = normalizeGroupMembers(incoming.members).filter((member) => member.accountId === actor.accountId);
+    item.members = members.length
+      ? members.map((member) => ({
+          ...member,
+          displayName: String(member.displayName || actor.displayName).trim().slice(0, 80),
+          progress: Math.min(100, Math.max(0, Number(member.progress) || 0))
+        }))
+      : [{ accountId: actor.accountId, displayName: actor.displayName, progress: 0 }];
+    item.messages = [];
+  } else if (key === "posts") {
+    item.likes = 0;
+    item.replies = [];
+  } else if (key === "questions") {
+    item.answers = [];
+  }
+  return item;
+}
+
+function updateSharedHubItem(key, previous, incoming, actor, owner) {
+  const base = owner
+    ? { ...previous, ...incoming, creatorId: previous.creatorId || actor.accountId, creatorName: previous.creatorName || actor.displayName }
+    : { ...previous };
+  if (key === "groups") {
+    base.members = mergeGroupMembersForActor(previous.members, incoming.members, actor, Array.isArray(incoming.members));
+    const isMember = base.members.some((member) => member.accountId === actor.accountId);
+    base.messages = isMember
+      ? mergeHubChildren(previous.messages, incoming.messages, actor, "groups", 200)
+      : uniqueById(previous.messages).slice(-200);
+    // Only the group creator may turn public message sharing on or off.
+    base.publicConsent = owner ? incoming.publicConsent === true : previous.publicConsent === true;
+  } else if (key === "posts") {
+    base.likes = mergeHubLikes(previous, incoming);
+    base.replies = mergeHubChildren(previous.replies, incoming.replies, actor, "posts", 500);
+  } else if (key === "questions") {
+    base.answers = mergeHubChildren(previous.answers, incoming.answers, actor, "questions", 500);
+    if (owner) {
+      const incomingAnswers = new Map((Array.isArray(incoming.answers) ? incoming.answers : []).map((answer) => [answer?.id, answer]));
+      let bestSeen = false;
+      base.answers = base.answers.map((answer) => {
+        const best = Boolean(incomingAnswers.get(answer.id)?.best) && !bestSeen;
+        if (best) bestSeen = true;
+        return { ...answer, best };
+      });
+    }
+  }
+  return base;
+}
+
+function mergeSharedHub(baseHub, incomingHub, actorOrId, deleted = {}) {
+  const actor = typeof actorOrId === "string"
+    ? { accountId: actorOrId, displayName: actorOrId }
+    : {
+        accountId: String(actorOrId?.accountId || "").trim(),
+        displayName: String(actorOrId?.displayName || actorOrId?.accountId || "Student").trim().slice(0, 80)
+      };
+  const next = normalizeSharedHub(baseHub);
+  hubSharedKeys.forEach((key) => {
+    if (key === "subjects") {
+      const deletedSubjects = new Set((Array.isArray(deleted.subjects) ? deleted.subjects : []).map((subject) => String(subject).trim()).filter(Boolean));
+      next.subjects = [...new Set([...(next.subjects || []), ...(Array.isArray(incomingHub?.subjects) ? incomingHub.subjects : [])].map((subject) => String(subject).trim()).filter(Boolean))]
+        .filter((subject) => !deletedSubjects.has(subject))
+        .slice(0, 7);
+      return;
+    }
+    const requestedDeletes = new Set(Array.isArray(deleted[key]) ? deleted[key] : []);
+    const existing = new Map(next[key].map((item) => [item.id, item]));
+    const removed = new Set();
+    requestedDeletes.forEach((id) => {
+      const item = existing.get(id);
+      if (!item) return;
+      if (item.creatorId && item.creatorId !== actor.accountId) return;
+      existing.delete(id);
+      removed.add(id);
+    });
+    (Array.isArray(incomingHub?.[key]) ? incomingHub[key] : []).forEach((item) => {
+      if (!item?.id || removed.has(item.id)) return;
+      const previous = existing.get(item.id);
+      if (!previous) {
+        existing.set(item.id, createSharedHubItem(key, item, actor));
+        return;
+      }
+      const owner = !previous.creatorId || previous.creatorId === actor.accountId;
+      existing.set(item.id, updateSharedHubItem(key, previous, item, actor, owner));
+    });
+    next[key] = [...existing.values()];
+  });
+  return normalizeSharedHub(next);
 }
 
 function normalizeSharedHub(hub = {}) {
   const shared = { ...structuredClone(emptyHub), ...hub };
+  // Spam cleanup: these injected posts must never be stored or returned again,
+  // even if an older browser tab tries to sync its stale hub back to the server.
+  shared.posts = (Array.isArray(shared.posts) ? shared.posts : [])
+    .filter((post) => !/profile\s*injection/i.test(String(post?.title || "")));
   hubSharedKeys.forEach((key) => {
     if (key === "subjects") {
       shared.subjects = [...new Set((Array.isArray(shared.subjects) ? shared.subjects : []).map((subject) => String(subject).trim()).filter(Boolean))].slice(0, 7);
@@ -283,39 +626,6 @@ function normalizeSharedHub(hub = {}) {
   const resourceSubjects = shared.resources.map((resource) => resource.subject || resource.category).filter(Boolean);
   shared.subjects = [...new Set([...(shared.subjects || []), ...resourceSubjects].map((subject) => String(subject).trim()).filter(Boolean))].slice(0, 7);
   return shared;
-}
-
-function mergeSharedHub(baseHub, incomingHub, creatorId, deleted = {}) {
-  const next = normalizeSharedHub(baseHub);
-  hubSharedKeys.forEach((key) => {
-    if (key === "subjects") {
-      const deletedSubjects = new Set((Array.isArray(deleted.subjects) ? deleted.subjects : []).map((subject) => String(subject).trim()).filter(Boolean));
-      next.subjects = [...new Set([...(next.subjects || []), ...(Array.isArray(incomingHub?.subjects) ? incomingHub.subjects : [])].map((subject) => String(subject).trim()).filter(Boolean))]
-        .filter((subject) => !deletedSubjects.has(subject))
-        .slice(0, 7);
-      return;
-    }
-    const deletedIds = new Set(Array.isArray(deleted[key]) ? deleted[key] : []);
-    const existing = new Map(next[key].map((item) => [item.id, item]));
-    deletedIds.forEach((id) => existing.delete(id));
-    (Array.isArray(incomingHub?.[key]) ? incomingHub[key] : []).forEach((item) => {
-      if (!item?.id) return;
-      if (deletedIds.has(item.id)) return;
-      if (key === "groups") {
-        const previous = existing.get(item.id) || {};
-        existing.set(item.id, normalizeGroup({
-          creatorId: item.creatorId || creatorId,
-          ...previous,
-          ...item,
-          members: mergeGroupMembers(previous.members, item.members, creatorId, Array.isArray(item.members))
-        }));
-        return;
-      }
-      existing.set(item.id, { creatorId: item.creatorId || creatorId, ...existing.get(item.id), ...item });
-    });
-    next[key] = [...existing.values()];
-  });
-  return normalizeSharedHub(next);
 }
 
 function accountHubPersonal(hub = {}) {
@@ -369,37 +679,130 @@ function verifyPassword(password, account) {
   return crypto.timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(account.passwordHash, "hex"));
 }
 
-function createAccountToken(accountId, account) {
-  const payload = Buffer.from(JSON.stringify({ accountId, expiresAt: Date.now() + 12 * 60 * 60 * 1000 })).toString("base64url");
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function createAccountToken(accountId, account) {
+  const sessionId = crypto.randomBytes(32).toString("base64url");
+  const expiresAt = Date.now() + SESSION_TTL_MS;
+  const payload = Buffer.from(JSON.stringify({ accountId, sessionId, expiresAt })).toString("base64url");
   const signature = crypto.createHmac("sha256", account.passwordHash).update(payload).digest("base64url");
+  await databasePool.query(
+    "INSERT INTO account_sessions (session_id, account_id, expires_at) VALUES (?, ?, ?)",
+    [sessionId, accountId, new Date(expiresAt)]
+  );
   return `${payload}.${signature}`;
 }
 
-function requireAccountToken(req, res, next) {
-  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return res.status(401).json({ message: "Sign in again to use the assistant." });
-
-  let decoded;
+async function requireAccountToken(req, res, next) {
   try {
-    decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-  } catch {
-    return res.status(401).json({ message: "Your session is invalid. Sign in again." });
+    const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    const [payload, signature] = token.split(".");
+    if (!payload || !signature) return res.status(401).json({ message: "Sign in again to use this feature." });
+
+    let decoded;
+    try {
+      decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    } catch {
+      return res.status(401).json({ message: "Your session is invalid. Sign in again." });
+    }
+    const accountId = accountIdFromName(decoded?.accountId);
+    const account = readStore().accounts[accountId];
+    if (!account || !Number.isFinite(decoded?.expiresAt) || decoded.expiresAt <= Date.now()) {
+      return res.status(401).json({ message: "Your session expired. Sign in again." });
+    }
+    const expected = crypto.createHmac("sha256", account.passwordHash).update(payload).digest("base64url");
+    const providedBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expected);
+    if (providedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(providedBuffer, expectedBuffer)) {
+      return res.status(401).json({ message: "Your session is invalid. Sign in again." });
+    }
+    if (decoded.sessionId) {
+      const sessionId = String(decoded.sessionId);
+      const [sessions] = await databasePool.query(
+        "SELECT session_id FROM account_sessions WHERE session_id = ? AND account_id = ? AND revoked_at IS NULL AND expires_at > NOW(3) LIMIT 1",
+        [sessionId, accountId]
+      );
+      if (!sessions.length) return res.status(401).json({ message: "Your session was signed out. Sign in again." });
+      req.sessionId = sessionId;
+    }
+    req.assistantAccountId = accountId;
+    req.isAdmin = Boolean(account.isAdmin);
+    next();
+  } catch (error) {
+    next(error);
   }
-  const accountId = accountIdFromName(decoded?.accountId);
-  const account = readStore().accounts[accountId];
-  if (!account || !Number.isFinite(decoded?.expiresAt) || decoded.expiresAt <= Date.now()) {
-    return res.status(401).json({ message: "Your session expired. Sign in again." });
+}
+
+async function revokeAccountSessions(accountId) {
+  await databasePool.query("UPDATE account_sessions SET revoked_at = NOW(3) WHERE account_id = ? AND revoked_at IS NULL", [accountId]);
+}
+
+function faceEncryptionKey() {
+  if (!faceBiometricSecret || faceBiometricSecret.length < 16) return null;
+  return crypto.createHash("sha256").update(faceBiometricSecret).digest();
+}
+
+function normalizeFaceTemplate(value) {
+  if (!Array.isArray(value) || value.length !== FACE_TEMPLATE_BITS || value.some((bit) => bit !== 0 && bit !== 1)) return null;
+  return value;
+}
+
+// Accepts the original single-array template, the multi-sample v2 payload, and
+// legacy descriptors stored alongside new ones, so old enrollments keep working.
+function parseFaceTemplates(value) {
+  const clean = (items) => (Array.isArray(items) ? items.map(normalizeFaceTemplate).filter(Boolean).slice(-FACE_TEMPLATE_LIMIT) : []);
+  if (Array.isArray(value)) {
+    const legacyTemplate = normalizeFaceTemplate(value);
+    return legacyTemplate ? { templates: [], legacyTemplates: [legacyTemplate] } : null;
   }
-  const expected = crypto.createHmac("sha256", account.passwordHash).update(payload).digest("base64url");
-  const providedBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-  if (providedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(providedBuffer, expectedBuffer)) {
-    return res.status(401).json({ message: "Your session is invalid. Sign in again." });
-  }
-  req.assistantAccountId = accountId;
-  req.isAdmin = Boolean(account.isAdmin);
-  next();
+  if (!value || typeof value !== "object") return null;
+  const result = { templates: clean(value.templates), legacyTemplates: clean(value.legacyTemplates) };
+  return result.templates.length || result.legacyTemplates.length ? result : null;
+}
+
+function encryptFaceTemplates(templates, legacyTemplates) {
+  const key = faceEncryptionKey();
+  if (!key) return null;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const payload = JSON.stringify({
+    v: 2,
+    templates: templates.slice(-FACE_TEMPLATE_LIMIT),
+    legacyTemplates: legacyTemplates.slice(-FACE_TEMPLATE_LIMIT)
+  });
+  const ciphertext = Buffer.concat([cipher.update(payload, "utf8"), cipher.final()]);
+  return { ciphertext: ciphertext.toString("base64"), iv: iv.toString("base64url"), tag: cipher.getAuthTag().toString("base64url") };
+}
+
+function decryptFaceTemplates(profile) {
+  const key = faceEncryptionKey();
+  if (!key) return null;
+  try {
+    const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(profile.template_iv, "base64url"));
+    decipher.setAuthTag(Buffer.from(profile.template_tag, "base64url"));
+    const parsed = JSON.parse(Buffer.concat([decipher.update(Buffer.from(profile.template_ciphertext, "base64")), decipher.final()]).toString("utf8"));
+    return parseFaceTemplates(parsed);
+  } catch { return null; }
+}
+
+function faceTemplateDistance(a, b) {
+  let different = 0;
+  for (let index = 0; index < FACE_TEMPLATE_BITS; index += 1) different += a[index] === b[index] ? 0 : 1;
+  return different / FACE_TEMPLATE_BITS;
+}
+
+async function sendAuthenticatedAccount(res, accountId, authenticationMethod) {
+  const store = readStore();
+  const account = store.accounts[accountId];
+  if (!account) return res.status(401).json({ code: "AUTH_REQUIRED", message: "Find your account and sign in again." });
+  const now = new Date().toISOString();
+  account.lastLoginAt = now;
+  account.lastSeenAt = now;
+  account.updatedAt = now;
+  await writeStore(store);
+  res.json({ accountId, displayName: account.displayName, recoveryEmail: account.email || "", isAdmin: Boolean(account.isAdmin), token: await createAccountToken(accountId, account), authenticationMethod, ...(await publicTokenFields(accountId)), data: { ...account.data, hub: mergeAccountHub(account.data.hub, store.sharedHub) } });
 }
 
 function createProfile(displayName, accountId) {
@@ -467,6 +870,747 @@ function voiceRateLimit(req, res, next) {
   timestamps.push(now);
   voiceRequests.set(address, timestamps);
   next();
+}
+
+function ttsCacheKey(text) {
+  return crypto.createHash("sha256")
+    .update(`${MUNSIT_MODEL_ID}|${MUNSIT_VOICE_ID}|${MUNSIT_STABILITY}|${MUNSIT_SPEED}|${MUNSIT_SAMPLE_RATE}|${text}`)
+    .digest("hex");
+}
+
+function sendCachedTts(res, audio) {
+  res.setHeader("Content-Type", "audio/wav");
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("X-TTS-Cache", "HIT");
+  res.setHeader("Content-Length", audio.length);
+  res.send(audio);
+}
+
+function pcmChunksToWav(chunks, sampleRate) {
+  const pcm = Buffer.concat(chunks);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 36);
+  header.write("data", 38);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+function ttsRateLimit(req, res, next) {
+  // Cached audio costs nothing and is served instantly (e.g. repeat greeting).
+  const cachedText = typeof req.body?.text === "string" ? req.body.text.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, TTS_MAX_CHARS) : "";
+  if (cachedText && ttsAudioCache.has(ttsCacheKey(cachedText))) return next();
+  const now = Date.now();
+  const windowMs = 60_000;
+  const limit = 12;
+  const address = `${req.ip || req.socket.remoteAddress || "unknown"}:${req.assistantAccountId || "unknown"}`;
+  const timestamps = (ttsRequests.get(address) || []).filter((timestamp) => now - timestamp < windowMs);
+  if (timestamps.length >= limit) return res.status(429).json({ message: "Too many read-aloud requests. Please wait a minute and try again." });
+  timestamps.push(now);
+  ttsRequests.set(address, timestamps);
+  next();
+}
+
+async function createTtsHandler(req, res) {
+  if (!MUNSIT_API_KEY) return res.status(503).json({ message: "Read-aloud is not configured on this server yet." });
+
+  const rawText = typeof req.body?.text === "string" ? req.body.text : "";
+  const text = rawText.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, TTS_MAX_CHARS);
+  if (!text) return res.status(400).json({ message: "Select some text to read aloud first." });
+
+  const cacheKey = ttsCacheKey(text);
+  const cached = ttsAudioCache.get(cacheKey);
+  if (cached) return sendCachedTts(res, cached);
+  // Cached audio above still works while the provider is cooling down.
+  if (isTtsUnavailable()) return ttsUnavailable(res);
+
+  const release = await acquireTtsLock();
+  const controller = new AbortController();
+  // One deadline for the whole upstream call: connection, headers, stream read
+  // and non-stream download. A stalled reader used to hold the TTS lock forever.
+  const timeout = setTimeout(() => controller.abort(), 30_000);
+  try {
+    const stream = req.body?.stream === true;
+    const sampleRate = Number.isFinite(MUNSIT_SAMPLE_RATE) ? MUNSIT_SAMPLE_RATE : 24000;
+    let upstream;
+    try {
+      upstream = await fetch(`${MUNSIT_BASE_URL}/text-to-speech/${encodeURIComponent(MUNSIT_MODEL_ID)}`, {
+        method: "POST",
+        headers: { "x-api-key": MUNSIT_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          voice_id: MUNSIT_VOICE_ID,
+          text,
+          stability: MUNSIT_STABILITY,
+          speed: MUNSIT_SPEED,
+          streaming: stream,
+          sample_rate: sampleRate
+        }),
+        signal: controller.signal
+      });
+    } catch (error) {
+      markTtsUnavailable();
+      logSoft("Munsit text-to-speech request failed:", error.name === "AbortError" ? "timeout" : error.message);
+      return ttsUnavailable(res);
+    }
+
+    if (!upstream.ok) {
+      let detail = "";
+      try {
+        const body = await upstream.json();
+        detail = String(body.errorMessage || body.message || body.errorCode || "");
+      } catch { /* Munsit error bodies are not always JSON */ }
+      logSoft("Munsit text-to-speech error:", upstream.status, detail);
+      markTtsUnavailable();
+      return ttsUnavailable(res);
+    }
+
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-TTS-Cache", "MISS");
+
+    if (stream && upstream.body) {
+      // Relay raw PCM as it is generated so playback can start in ~0.5s.
+      res.setHeader("Content-Type", `audio/raw;codec=pcm16;rate=${sampleRate};channels=1`);
+      res.setHeader("X-TTS-Sample-Rate", String(sampleRate));
+      const reader = upstream.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = Buffer.from(value);
+          if (!chunk.length) continue;
+          chunks.push(chunk);
+          total += chunk.length;
+          res.write(chunk);
+        }
+      } catch (error) {
+        markTtsUnavailable();
+        logSoft("Munsit streaming read failed:", error.message);
+        res.end();
+        return;
+      }
+      res.end();
+      if (total) {
+        const wav = pcmChunksToWav(chunks, sampleRate);
+        ttsAudioCache.set(cacheKey, wav);
+        while (ttsAudioCache.size > TTS_CACHE_LIMIT) ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+      }
+      return;
+    }
+
+    const audio = Buffer.from(await upstream.arrayBuffer());
+    if (!audio.length) {
+      markTtsUnavailable();
+      return ttsUnavailable(res);
+    }
+    ttsAudioCache.set(cacheKey, audio);
+    while (ttsAudioCache.size > TTS_CACHE_LIMIT) ttsAudioCache.delete(ttsAudioCache.keys().next().value);
+    res.setHeader("Content-Type", "audio/wav");
+    res.setHeader("Content-Length", audio.length);
+    res.send(audio);
+  } finally {
+    clearTimeout(timeout);
+    release();
+  }
+}
+
+function createRateLimiter({ windowMs, limit, message, key }) {
+  const attempts = new Map();
+  const middleware = (req, res, next) => {
+    const now = Date.now();
+    const bucketKey = String(key(req) || "unknown");
+    const timestamps = (attempts.get(bucketKey) || []).filter((timestamp) => now - timestamp < windowMs);
+    if (timestamps.length >= limit) {
+      const retryAfter = Math.max(1, Math.ceil((windowMs - (now - timestamps[0])) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ code: "RATE_LIMITED", message });
+    }
+    timestamps.push(now);
+    attempts.set(bucketKey, timestamps);
+    if (attempts.size > 5_000) {
+      for (const [keyName, values] of attempts) {
+        if (!values.some((timestamp) => now - timestamp < windowMs)) attempts.delete(keyName);
+      }
+    }
+    next();
+  };
+  middleware.attempts = attempts;
+  return middleware;
+}
+
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const authAttempts = new Map();
+
+function requestAddress(req) {
+  return String(req.ip || req.socket.remoteAddress || "unknown");
+}
+
+function authAttemptKeys(req) {
+  const keys = [`ip:${requestAddress(req)}`];
+  const identity = accountIdFromName(req.body?.accountId || req.body?.displayName || "");
+  if (identity) keys.push(`account:${identity}`);
+  return keys;
+}
+
+function authRateLimit(req, res, next) {
+  const now = Date.now();
+  const keys = authAttemptKeys(req);
+  const ipLimit = 30;
+  const accountLimit = 10;
+  for (const key of keys) {
+    const timestamps = (authAttempts.get(key) || []).filter((timestamp) => now - timestamp < AUTH_WINDOW_MS);
+    const limit = key.startsWith("account:") ? accountLimit : ipLimit;
+    if (timestamps.length >= limit) {
+      const retryAfter = Math.max(1, Math.ceil((AUTH_WINDOW_MS - (now - timestamps[0])) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ message: "Too many sign-in attempts. Please wait a few minutes and try again." });
+    }
+    timestamps.push(now);
+    authAttempts.set(key, timestamps);
+  }
+  req.authAttemptKeys = keys;
+  next();
+}
+
+async function authFailureDelay(req) {
+  const key = req.authAttemptKeys?.find((item) => item.startsWith("account:")) || req.authAttemptKeys?.[0];
+  const count = key ? (authAttempts.get(key) || []).length : 0;
+  const delay = Math.min(1500, Math.max(0, count - 2) * 300);
+  if (delay) await sleep(delay);
+}
+
+function authRateLimitSuccess(req) {
+  const keys = req.authAttemptKeys || [];
+  keys.filter((key) => key.startsWith("account:")).forEach((key) => authAttempts.delete(key));
+}
+
+const webauthnLoginOptionsLimit = createRateLimiter({
+  windowMs: 60_000,
+  limit: 20,
+  message: "Too many Face ID attempts. Please wait a minute and try again.",
+  key: (req) => `ip:${requestAddress(req)}`
+});
+
+const webauthnLoginVerifyLimit = createRateLimiter({
+  windowMs: 60_000,
+  limit: 20,
+  message: "Too many Face ID attempts. Please wait a minute and try again.",
+  key: (req) => `ip:${requestAddress(req)}`
+});
+
+const webauthnManageLimit = createRateLimiter({
+  windowMs: 60_000,
+  limit: 20,
+  message: "Too many Face ID management requests. Please wait a minute and try again.",
+  key: (req) => `account:${req.assistantAccountId || requestAddress(req)}`
+});
+
+const faceLoginLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  message: "Too many face verification attempts. Please use your password or try again later.",
+  key: (req) => requestAddress(req)
+});
+
+async function faceProfileStatusHandler(req, res) {
+  const [rows] = await databasePool.query("SELECT template_ciphertext, template_iv, template_tag, enrolled_at, last_verified_at FROM account_face_profiles WHERE account_id = ? LIMIT 1", [req.assistantAccountId]);
+  const [counts] = await databasePool.query("SELECT COUNT(*) AS total FROM account_face_profiles");
+  const profile = rows[0];
+  const savedTemplates = profile ? decryptFaceTemplates(profile) : null;
+  // Each enrollment stores one descriptor per algorithm; report enrollments, not descriptors.
+  const profileCount = Math.max(savedTemplates?.templates.length || 0, savedTemplates?.legacyTemplates.length || 0);
+  res.json({
+    enrolled: profileCount > 0,
+    profileCount,
+    enrolledAt: profile?.enrolled_at || null,
+    lastVerifiedAt: profile?.last_verified_at || null,
+    totalEnrolled: Number(counts[0]?.total) || 0
+  });
+}
+
+async function faceEnrollmentHandler(req, res) {
+  const password = String(req.body?.password || "");
+  const template = normalizeFaceTemplate(req.body?.template);
+  const legacyTemplate = normalizeFaceTemplate(req.body?.legacyTemplate);
+  if (!template && !legacyTemplate) return res.status(400).json({ code: "INVALID_FACE_TEMPLATE", message: "The face scan was incomplete. Please try again." });
+  const store = readStore();
+  const account = store.accounts[req.assistantAccountId];
+  if (!account || !verifyPassword(password, account)) return res.status(401).json({ code: "FRESH_AUTH_REQUIRED", message: "Enter your current password to save a face scan." });
+  const [existing] = await databasePool.query("SELECT template_ciphertext, template_iv, template_tag FROM account_face_profiles WHERE account_id = ? LIMIT 1", [req.assistantAccountId]);
+  const previous = existing[0] ? decryptFaceTemplates(existing[0]) : null;
+  const templates = [...(previous?.templates || []), ...(template ? [template] : [])];
+  const legacyTemplates = [...(previous?.legacyTemplates || []), ...(legacyTemplate ? [legacyTemplate] : [])];
+  const encrypted = encryptFaceTemplates(templates, legacyTemplates);
+  if (!encrypted) return res.status(503).json({ code: "FACE_SECRET_MISSING", message: "Face sign-in is not configured on the server yet." });
+  await databasePool.query(
+    `INSERT INTO account_face_profiles (account_id, template_ciphertext, template_iv, template_tag, template_version)
+     VALUES (?, ?, ?, ?, 2)
+     ON DUPLICATE KEY UPDATE template_ciphertext = VALUES(template_ciphertext), template_iv = VALUES(template_iv), template_tag = VALUES(template_tag), template_version = 2, last_verified_at = NULL, updated_at = NOW(3)`,
+    [req.assistantAccountId, encrypted.ciphertext, encrypted.iv, encrypted.tag]
+  );
+  res.status(201).json({ ok: true });
+}
+
+async function faceProfileDeleteHandler(req, res) {
+  const fresh = await verifyPasswordForFreshAuth(req, res);
+  if (!fresh) return;
+  await databasePool.query("DELETE FROM account_face_profiles WHERE account_id = ?", [req.assistantAccountId]);
+  res.json({ ok: true });
+}
+
+async function faceLoginHandler(req, res) {
+  const template = normalizeFaceTemplate(req.body?.template);
+  const legacyTemplate = normalizeFaceTemplate(req.body?.legacyTemplate);
+  if (!template && !legacyTemplate) return res.status(400).json({ code: "INVALID_FACE_SCAN", message: "Complete the face scan." });
+  const [profiles] = await databasePool.query("SELECT account_id, template_ciphertext, template_iv, template_tag FROM account_face_profiles");
+  if (!profiles.length) return res.status(404).json({ code: "FACE_NOT_ENROLLED", message: "No saved face scans are available yet." });
+  let closest = null;
+  for (const profile of profiles) {
+    const saved = decryptFaceTemplates(profile);
+    if (!saved) continue;
+    const comparisons = [
+      ...(template ? saved.templates.map((savedTemplate) => faceTemplateDistance(savedTemplate, template)) : []),
+      ...(legacyTemplate ? saved.legacyTemplates.map((savedTemplate) => faceTemplateDistance(savedTemplate, legacyTemplate)) : [])
+    ];
+    for (const distance of comparisons) {
+      if (!closest || distance < closest.distance) closest = { accountId: profile.account_id, distance };
+    }
+  }
+  // The closest profile must also meet the similarity threshold; no account name is needed from the user.
+  if (!closest || closest.distance > faceMatchThreshold) {
+    console.warn(`[face-login] mismatch: best distance ${closest?.distance?.toFixed(3) ?? "n/a"} > threshold ${faceMatchThreshold.toFixed(3)}`);
+    await authFailureDelay({ authAttemptKeys: [`ip:${requestAddress(req)}`] });
+    return res.status(401).json({ code: "FACE_MISMATCH", message: "The face scan did not match a saved account." });
+  }
+  await databasePool.query("UPDATE account_face_profiles SET last_verified_at = NOW(3) WHERE account_id = ?", [closest.accountId]);
+  return sendAuthenticatedAccount(res, closest.accountId, "camera-face");
+}
+
+const passwordResetLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 6,
+  message: "Too many password recovery requests. Please wait a few minutes and try again.",
+  key: (req) => `ip:${requestAddress(req)}`
+});
+
+const passwordResetConfirmLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 12,
+  message: "Too many password reset attempts. Please wait a few minutes and try again.",
+  key: (req) => `ip:${requestAddress(req)}`
+});
+
+// Public QR profile reads are unauthenticated, so keep the bucket small enough
+// to slow token guessing while staying comfortable for a single browser.
+const publicProfileLimit = createRateLimiter({
+  windowMs: 60_000,
+  limit: 60,
+  message: "Too many public profile requests. Please wait a minute and try again.",
+  key: (req) => `ip:${requestAddress(req)}`
+});
+
+function webauthnRequestOriginAllowed(req, res) {
+  const origin = String(req.get("origin") || "").trim();
+  if (!origin) return true;
+  const config = webauthn.getWebAuthnConfig();
+  let requestOrigin = "";
+  try {
+    requestOrigin = new URL(origin).origin;
+  } catch {
+    requestOrigin = "";
+  }
+  if (requestOrigin && requestOrigin === config.origin) return true;
+  res.status(409).json({
+    code: "WEBAUTHN_ORIGIN_MISMATCH",
+    message: `Face ID is available at ${config.origin}. Open NEXORA there and try again.`
+  });
+  return false;
+}
+
+function webauthnConfiguration(res) {
+  const config = webauthn.getWebAuthnConfig();
+  if (!config.configured) {
+    res.status(503).json({
+      code: "WEBAUTHN_NOT_CONFIGURED",
+      message: "Face ID is not configured on this server. Set WEBAUTHN_RP_ID and WEBAUTHN_ORIGIN."
+    });
+    return null;
+  }
+  return config;
+}
+
+function registrationBodyAccountMismatch(req, res) {
+  const supplied = accountIdFromName(req.body?.accountId || "");
+  if (supplied && supplied !== req.assistantAccountId) {
+    res.status(403).json({ code: "ACCOUNT_MISMATCH", message: "You can only manage Face ID for your own account." });
+    return true;
+  }
+  return false;
+}
+
+function safeCredentialLabel(value) {
+  const label = String(value || "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80);
+  return label || "Passkey";
+}
+
+async function activeCredentialsForAccount(accountId) {
+  const [rows] = await databasePool.query(
+    `SELECT id, credential_id, account_id, user_handle, public_key, counter, transports, device_type, backed_up, aaguid, label, created_at, last_used_at, revoked_at
+     FROM webauthn_credentials
+     WHERE account_id = ? AND revoked_at IS NULL
+     ORDER BY created_at ASC, id ASC`,
+    [accountId]
+  );
+  return rows;
+}
+
+async function activeCredentialCount(accountId) {
+  const [rows] = await databasePool.query(
+    "SELECT COUNT(*) AS total FROM webauthn_credentials WHERE account_id = ? AND revoked_at IS NULL",
+    [accountId]
+  );
+  return Number(rows[0]?.total) || 0;
+}
+
+async function immutableUserHandleForAccount(accountId) {
+  const [rows] = await databasePool.query(
+    "SELECT user_handle FROM webauthn_credentials WHERE account_id = ? ORDER BY id ASC LIMIT 1",
+    [accountId]
+  );
+  if (rows[0]?.user_handle) return rows[0].user_handle;
+  return webauthn.deriveUserHandle(accountId, webauthn.getWebAuthnConfig());
+}
+
+async function createChallengeRecord({ accountId = null, ceremony, userHandle = null, config }) {
+  const challenge = crypto.randomBytes(32).toString("base64url");
+  const challengeId = crypto.randomUUID();
+  const challengeHash = webauthn.hashChallenge(challenge, config);
+  const expiresAt = new Date(Date.now() + config.challengeTTLMs);
+  await databasePool.query(
+    "DELETE FROM webauthn_challenges WHERE expires_at < DATE_SUB(NOW(3), INTERVAL 1 DAY) OR (used_at IS NOT NULL AND used_at < DATE_SUB(NOW(3), INTERVAL 1 DAY))"
+  );
+  await databasePool.query(
+    `INSERT INTO webauthn_challenges (challenge_id, account_id, ceremony, challenge_hash, user_handle, expires_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [challengeId, accountId, ceremony, challengeHash, userHandle, expiresAt]
+  );
+  return { challenge, challengeId, challengeHash, expiresAt };
+}
+
+async function claimChallenge({ challengeId, ceremony, accountId = null, requireAccount = false }) {
+  const id = String(challengeId || "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const params = [id, ceremony];
+  let where = "challenge_id = ? AND ceremony = ? AND used_at IS NULL AND expires_at > NOW(3)";
+  if (requireAccount) {
+    if (!accountId) return null;
+    where += " AND account_id = ?";
+    params.push(accountId);
+  }
+  const [result] = await databasePool.query(
+    `UPDATE webauthn_challenges SET used_at = NOW(3) WHERE ${where}`,
+    params
+  );
+  if (!result.affectedRows) return null;
+  const [rows] = await databasePool.query(
+    `SELECT challenge_id, account_id, ceremony, challenge_hash, user_handle, expires_at, used_at, created_at
+     FROM webauthn_challenges WHERE challenge_id = ? LIMIT 1`,
+    [id]
+  );
+  return rows[0] || null;
+}
+
+function safeCredentialSummary(row) {
+  let transports = [];
+  try {
+    transports = webauthn.parseTransports(row.transports);
+  } catch {
+    transports = [];
+  }
+  return {
+    id: String(row.id),
+    credentialId: row.credential_id,
+    label: row.label || "Passkey",
+    deviceType: row.device_type || "unknown",
+    backedUp: Boolean(row.backed_up),
+    transports,
+    createdAt: row.created_at ? new Date(row.created_at).toISOString() : null,
+    lastUsedAt: row.last_used_at ? new Date(row.last_used_at).toISOString() : null
+  };
+}
+
+async function verifyPasswordForFreshAuth(req, res, action = "manage Face ID") {
+  const password = String(req.body?.password || "");
+  if (!password || password.length > PASSWORD_MAX_LENGTH) {
+    res.status(400).json({ code: "PASSWORD_REQUIRED", message: "Enter your current password to continue." });
+    return null;
+  }
+  const store = readStore();
+  const account = store.accounts[req.assistantAccountId];
+  if (!account) {
+    res.status(401).json({ code: "AUTH_REQUIRED", message: `Sign in again to ${action}.` });
+    return null;
+  }
+  if (!verifyPassword(password, account)) {
+    await authFailureDelay({ authAttemptKeys: [`account:${req.assistantAccountId}`] });
+    res.status(401).json({ code: "PASSWORD_INVALID", message: "The password you entered is not correct." });
+    return null;
+  }
+  return { account, store };
+}
+
+async function handleWebAuthnRegisterOptions(req, res) {
+  if (!webauthnRequestOriginAllowed(req, res)) return;
+  if (registrationBodyAccountMismatch(req, res)) return;
+  const config = webauthnConfiguration(res);
+  if (!config) return;
+  const fresh = await verifyPasswordForFreshAuth(req, res);
+  if (!fresh) return;
+  const accountId = req.assistantAccountId;
+  const count = await activeCredentialCount(accountId);
+  if (count >= 10) {
+    return res.status(409).json({ code: "CREDENTIAL_LIMIT", message: "You can register up to 10 Face ID credentials on this account." });
+  }
+  const credentials = await activeCredentialsForAccount(accountId);
+  const userHandle = await immutableUserHandleForAccount(accountId);
+  const options = await webauthn.buildRegistrationOptions({
+    config,
+    userHandle,
+    userName: accountId,
+    userDisplayName: fresh.account.displayName || accountId,
+    excludeCredentials: credentials
+  });
+  const challenge = await createChallengeRecord({
+    accountId,
+    ceremony: "registration",
+    userHandle,
+    config
+  });
+  // Keep the exact challenge we generated and store only its HMAC.
+  options.challenge = challenge.challenge;
+  await databasePool.query(
+    "UPDATE webauthn_challenges SET challenge_hash = ? WHERE challenge_id = ?",
+    [webauthn.hashChallenge(options.challenge, config), challenge.challengeId]
+  );
+  res.json({ challengeId: challenge.challengeId, options });
+}
+
+async function handleWebAuthnRegisterVerify(req, res) {
+  if (!webauthnRequestOriginAllowed(req, res)) return;
+  if (registrationBodyAccountMismatch(req, res)) return;
+  const config = webauthnConfiguration(res);
+  if (!config) return;
+  const accountId = req.assistantAccountId;
+  const challenge = await claimChallenge({ challengeId: req.body?.challengeId, ceremony: "registration", accountId, requireAccount: true });
+  if (!challenge) {
+    return res.status(400).json({ code: "WEBAUTHN_CHALLENGE_INVALID", message: "This Face ID setup request expired. Start again." });
+  }
+  const response = req.body?.response;
+  if (!response || typeof response !== "object" || typeof response.id !== "string") {
+    return res.status(400).json({ code: "WEBAUTHN_RESPONSE_INVALID", message: "The Face ID registration response is invalid." });
+  }
+  let verification;
+  try {
+    const expectedChallenge = webauthn.challengeFromClientData(response);
+    if (!expectedChallenge || !webauthn.challengeHashMatches(challenge.challenge_hash, config)(expectedChallenge)) {
+      return res.status(400).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID registration could not be verified." });
+    }
+    verification = await webauthn.verifyRegistration({
+      response,
+      expectedChallenge,
+      config
+    });
+  } catch (error) {
+    console.error("WebAuthn registration verification failed:", error.message);
+    return res.status(400).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID registration could not be verified." });
+  }
+  if (!verification.verified || !verification.registrationInfo) {
+    return res.status(400).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID registration could not be verified." });
+  }
+  const info = verification.registrationInfo;
+  if (info.credential.id !== response.id) {
+    return res.status(400).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID registration could not be verified." });
+  }
+  if (!challenge.user_handle) {
+    return res.status(400).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID registration could not be verified." });
+  }
+  const label = safeCredentialLabel(req.body?.label);
+  try {
+    const [result] = await databasePool.query(
+      `INSERT INTO webauthn_credentials
+        (credential_id, account_id, user_handle, public_key, counter, transports, device_type, backed_up, aaguid, label)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        info.credential.id,
+        accountId,
+        challenge.user_handle,
+        webauthn.publicKeyToBase64Url(info.credential.publicKey),
+        Number(info.credential.counter) || 0,
+        JSON.stringify(webauthn.parseTransports(info.credential.transports || response.response?.transports)),
+        info.credentialDeviceType || null,
+        info.credentialBackedUp ? 1 : 0,
+        info.aaguid || null,
+        label
+      ]
+    );
+    const [rows] = await databasePool.query(
+      `SELECT id, credential_id, device_type, backed_up, transports, label, created_at, last_used_at
+       FROM webauthn_credentials WHERE id = ? LIMIT 1`,
+      [result.insertId]
+    );
+    res.status(201).json({ ok: true, credential: safeCredentialSummary(rows[0]) });
+  } catch (error) {
+    if (error?.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ code: "CREDENTIAL_EXISTS", message: "This Face ID credential is already registered." });
+    }
+    throw error;
+  }
+}
+
+async function handleWebAuthnLoginOptions(req, res) {
+  if (!webauthnRequestOriginAllowed(req, res)) return;
+  const config = webauthnConfiguration(res);
+  if (!config) return;
+  // Face ID sign-in always uses discoverable credentials. The client never
+  // selects an account, so this endpoint cannot be used to enumerate accounts.
+  const options = await webauthn.buildAuthenticationOptions({ config });
+  const challenge = await createChallengeRecord({
+    accountId: null,
+    ceremony: "authentication",
+    config
+  });
+  options.challenge = challenge.challenge;
+  await databasePool.query(
+    "UPDATE webauthn_challenges SET challenge_hash = ? WHERE challenge_id = ?",
+    [webauthn.hashChallenge(options.challenge, config), challenge.challengeId]
+  );
+  res.json({ challengeId: challenge.challengeId, options });
+}
+
+async function handleWebAuthnLoginVerify(req, res) {
+  if (!webauthnRequestOriginAllowed(req, res)) return;
+  const config = webauthnConfiguration(res);
+  if (!config) return;
+  const challenge = await claimChallenge({ challengeId: req.body?.challengeId, ceremony: "authentication" });
+  if (!challenge) {
+    return res.status(400).json({ code: "WEBAUTHN_CHALLENGE_INVALID", message: "This Face ID request expired. Try again." });
+  }
+  const response = req.body?.response;
+  if (!response || typeof response !== "object" || typeof response.id !== "string") {
+    return res.status(400).json({ code: "WEBAUTHN_RESPONSE_INVALID", message: "The Face ID response is invalid." });
+  }
+  const [rows] = await databasePool.query(
+    `SELECT id, credential_id, account_id, user_handle, public_key, counter, transports, device_type, backed_up, aaguid, label, created_at, last_used_at, revoked_at
+     FROM webauthn_credentials WHERE credential_id = ? AND revoked_at IS NULL LIMIT 1`,
+    [response.id]
+  );
+  const row = rows[0];
+  if (!row) {
+    return res.status(401).json({ code: "PASSKEY_NOT_FOUND", message: "No passkey is registered for this account." });
+  }
+  if (challenge.account_id && challenge.account_id !== row.account_id) {
+    return res.status(403).json({ code: "ACCOUNT_MISMATCH", message: "This passkey does not belong to that account." });
+  }
+  const suppliedAccountId = accountIdFromName(req.body?.accountId || "");
+  if (suppliedAccountId && suppliedAccountId !== row.account_id) {
+    return res.status(403).json({ code: "ACCOUNT_MISMATCH", message: "This passkey does not belong to that account." });
+  }
+  if (response.response?.userHandle && row.user_handle && response.response.userHandle !== row.user_handle) {
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  let verification;
+  try {
+    const expectedChallenge = webauthn.challengeFromClientData(response);
+    if (!expectedChallenge || !webauthn.challengeHashMatches(challenge.challenge_hash, config)(expectedChallenge)) {
+      return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+    }
+    verification = await webauthn.verifyAuthentication({
+      response,
+      expectedChallenge,
+      credential: webauthn.credentialFromRow(row),
+      config
+    });
+  } catch (error) {
+    console.error("WebAuthn authentication verification failed:", error.message);
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  if (!verification.verified) {
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  const info = verification.authenticationInfo;
+  if (info.credentialID !== row.credential_id) {
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  if (webauthn.counterLooksReplayed(row.counter, info.newCounter)) {
+    console.error("WebAuthn counter replay detected for credential", row.id);
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  const [update] = await databasePool.query(
+    `UPDATE webauthn_credentials
+     SET counter = ?, last_used_at = NOW(3), updated_at = NOW(3)
+     WHERE id = ? AND account_id = ? AND revoked_at IS NULL AND counter = ?`,
+    [Number(info.newCounter) || 0, row.id, row.account_id, Number(row.counter) || 0]
+  );
+  if (!update.affectedRows) {
+    return res.status(401).json({ code: "WEBAUTHN_VERIFICATION_FAILED", message: "Face ID sign-in failed. Try again or use your password." });
+  }
+  const store = readStore();
+  const account = store.accounts[row.account_id];
+  if (!account) {
+    return res.status(401).json({ code: "AUTH_REQUIRED", message: "Find your account and sign in again." });
+  }
+  const now = new Date().toISOString();
+  account.lastLoginAt = now;
+  account.lastSeenAt = now;
+  account.updatedAt = now;
+  await writeStore(store);
+  const token = await createAccountToken(row.account_id, account);
+  res.json({
+    accountId: row.account_id,
+    displayName: account.displayName,
+    recoveryEmail: account.email || "",
+    isAdmin: Boolean(account.isAdmin),
+    token,
+    authenticationMethod: "webauthn",
+    data: { ...account.data, hub: mergeAccountHub(account.data.hub, store.sharedHub) }
+  });
+}
+
+async function handleWebAuthnCredentialList(req, res) {
+  const rows = await activeCredentialsForAccount(req.assistantAccountId);
+  res.json({ credentials: rows.map(safeCredentialSummary) });
+}
+
+async function handleWebAuthnCredentialDelete(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({ code: "CREDENTIAL_INVALID", message: "Choose a valid Face ID credential." });
+  }
+  const fresh = await verifyPasswordForFreshAuth(req, res);
+  if (!fresh) return;
+  const [rows] = await databasePool.query(
+    "SELECT id, account_id FROM webauthn_credentials WHERE id = ? AND account_id = ? AND revoked_at IS NULL LIMIT 1",
+    [id, req.assistantAccountId]
+  );
+  if (!rows.length) {
+    return res.status(404).json({ code: "CREDENTIAL_NOT_FOUND", message: "That Face ID credential was not found." });
+  }
+  await databasePool.query(
+    "UPDATE webauthn_credentials SET revoked_at = NOW(3), updated_at = NOW(3) WHERE id = ? AND account_id = ? AND revoked_at IS NULL",
+    [id, req.assistantAccountId]
+  );
+  const remaining = await activeCredentialCount(req.assistantAccountId);
+  res.json({ ok: true, remaining });
 }
 
 function normalizedVoiceModel() {
@@ -710,13 +1854,13 @@ async function assistantChatHandler(req, res) {
     if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.mimeType)) {
       return res.status(400).json({ message: "Only PDF, JPEG, PNG, and WebP files are supported." });
     }
-    if (file.data.length > 8_400_000 || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.data)) {
+    if (file.data.length > 28_000_000 || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.data)) {
       return res.status(400).json({ message: "An attached file is invalid or too large." });
     }
     const buffer = Buffer.from(file.data, "base64");
     totalFileBytes += buffer.length;
-    if (totalFileBytes > 6 * 1024 * 1024) {
-      return res.status(400).json({ message: "The total attachment size must be 6 MB or less." });
+    if (totalFileBytes > 20 * 1024 * 1024) {
+      return res.status(400).json({ message: "The total attachment size must be 20 MB or less." });
     }
     fileParts.push({ inlineData: { mimeType: file.mimeType, data: buffer.toString("base64") } });
     fileMetadata.push({ name: file.name.slice(0, 160), mimeType: file.mimeType });
@@ -802,13 +1946,470 @@ async function assistantChatHandler(req, res) {
   res.json({ chat });
 }
 
+function getAccountForExam(accountId, res) {
+  const record = getAccountForAssistant(accountId, res);
+  if (!record) return null;
+  record.account.data.examSessions = Array.isArray(record.account.data.examSessions) ? record.account.data.examSessions : [];
+  return record;
+}
+
+function normalizeExamFiles(files) {
+  if (!Array.isArray(files) || files.length !== 1) {
+    return { error: "Attach exactly one supported file per exam." };
+  }
+  let totalBytes = 0;
+  const fileParts = [];
+  const fileMetadata = [];
+  for (const file of files) {
+    if (!file || typeof file.name !== "string" || typeof file.mimeType !== "string" || typeof file.data !== "string") {
+      return { error: "An attached file is invalid." };
+    }
+    if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.mimeType)) {
+      return { error: "Only PDF, JPEG, PNG, and WebP files are supported." };
+    }
+    if (file.data.length > 28_000_000 || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.data)) {
+      return { error: "An attached file is invalid or too large." };
+    }
+    const buffer = Buffer.from(file.data, "base64");
+    totalBytes += buffer.length;
+    if (totalBytes > 20 * 1024 * 1024) {
+      return { error: "The exam file must be 20 MB or less." };
+    }
+    fileParts.push({ inlineData: { mimeType: file.mimeType, data: buffer.toString("base64") } });
+    fileMetadata.push({ name: file.name.slice(0, 160), mimeType: file.mimeType });
+  }
+  if (!fileParts.length) return { error: "Attach at least one file." };
+  return { fileParts, fileMetadata };
+}
+
+function parseExamJson(text) {
+  if (typeof text !== "string") return null;
+  let cleaned = text.trim();
+  const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) cleaned = fenced[1].trim();
+  const first = cleaned.indexOf("{");
+  const last = cleaned.lastIndexOf("}");
+  if (first !== -1 && last > first) cleaned = cleaned.slice(first, last + 1);
+  try { return JSON.parse(cleaned); } catch { return null; }
+}
+
+const EXAM_TYPES = ["mcq", "truefalse", "fill", "essay"];
+
+function detectExamLanguage(text) {
+  const value = String(text || "");
+  const arabic = (value.match(/[\u0600-\u06FF]/g) || []).length;
+  const latin = (value.match(/[A-Za-z]/g) || []).length;
+  if (arabic > latin) return "ar";
+  if (latin > arabic) return "en";
+  return "";
+}
+
+function normalizeExamQuestions(parsed, count) {
+  const source = Array.isArray(parsed) ? { questions: parsed } : (parsed && typeof parsed === "object" ? parsed : {});
+  const rawQuestions = Array.isArray(source.questions) ? source.questions : [];
+  const questions = [];
+  for (const item of rawQuestions) {
+    if (questions.length >= count) break;
+    if (!item || typeof item !== "object") continue;
+    const text = String(item.text ?? item.question ?? "").trim();
+    if (!text) continue;
+    const rawType = String(item.type ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+    const hasOptions = Array.isArray(item.options) && item.options.length >= 2;
+    const hasAnswer = Boolean(String(item.answer ?? item.answerKey ?? "").trim());
+    const type = rawType.includes("truefalse") || rawType === "tf" ? "truefalse"
+      : rawType.includes("essay") ? "essay"
+      : rawType.includes("fill") || rawType.includes("blank") || rawType.includes("complete") ? "fill"
+      : rawType.includes("mcq") || rawType.includes("choice") ? "mcq"
+      : hasOptions ? "mcq" : hasAnswer ? "fill" : "essay";
+    const explanation = String(item.explanation ?? "").trim().slice(0, 1200);
+    const question = { id: questions.length + 1, type, text: text.slice(0, 1200), explanation };
+
+    if (type === "mcq" || type === "truefalse") {
+      let options = Array.isArray(item.options)
+        ? item.options.map((option) => String(option ?? "").trim()).filter(Boolean)
+        : [];
+      if (type === "truefalse" && options.length < 2) options = ["True", "False"];
+      if (type === "mcq") options = options.slice(0, 4);
+      if (options.length < 2) continue;
+      let correctIndex = Number(item.correctIndex);
+      if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+        const answerText = String(item.correctAnswer ?? "").trim().toLowerCase();
+        correctIndex = options.findIndex((option) => option.trim().toLowerCase() === answerText);
+      }
+      if (correctIndex < 0 || correctIndex >= options.length) continue;
+      question.options = options;
+      question.correctIndex = correctIndex;
+    } else if (type === "fill") {
+      const answer = String(item.answer ?? item.correctAnswer ?? "").trim();
+      if (!answer) continue;
+      question.answer = answer.slice(0, 500);
+      question.acceptableAnswers = Array.isArray(item.acceptableAnswers)
+        ? item.acceptableAnswers.map((value) => String(value ?? "").trim()).filter(Boolean).slice(0, 8)
+        : [];
+    } else {
+      question.answerKey = String(item.answerKey ?? item.answer ?? "").trim().slice(0, 2000);
+    }
+    questions.push(question);
+  }
+
+  const declared = String(source.language ?? "").toLowerCase();
+  const language = ["ar", "en"].includes(declared) ? declared
+    : detectExamLanguage([source.title, questions.map((question) => question.text).join(" ")].join(" "));
+  if (language === "ar") {
+    questions.forEach((question) => {
+      if (question.type === "truefalse" && question.options?.length === 2 && question.options[0] === "True") {
+        question.options = ["صح", "خطأ"];
+      }
+    });
+  }
+  return { title: String(source.title || "").trim().slice(0, 120), language, questions };
+}
+
+async function requestGeminiExam({ apiKey, systemInstruction, contents }) {
+  const model = /^[A-Za-z0-9._-]{1,100}$/.test(GEMINI_MODEL) ? GEMINI_MODEL : "gemini-3.5-flash-lite";
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(120_000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents,
+      generationConfig: { maxOutputTokens: 8192, temperature: 0.2 }
+    })
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Gemini returned an invalid response.");
+  }
+  if (!response.ok) {
+    throw new Error(result?.error?.message || `Gemini request failed (${response.status}).`);
+  }
+  return (result.candidates?.[0]?.content?.parts || []).map((part) => part.text || "").join("").trim();
+}
+
+async function examGenerateHandler(req, res) {
+  const apiKey = process.env.GEMINI_API_KEY_QUIZ;
+  if (!apiKey) return res.status(503).json({ message: "The exam system is not configured yet. Add GEMINI_API_KEY_QUIZ to the server environment." });
+
+  const { difficulty, count, instruction, language, files } = req.body || {};
+  if (!["easy", "medium", "hard", "deadly"].includes(difficulty)) {
+    return res.status(400).json({ message: "Choose a valid difficulty." });
+  }
+  const questionCount = Number(count);
+  if (!Number.isInteger(questionCount) || questionCount < 10 || questionCount > 60) {
+    return res.status(400).json({ message: "Choose between 10 and 60 questions." });
+  }
+  const uploaded = normalizeExamFiles(files);
+  if (uploaded.error) return res.status(400).json({ message: uploaded.error });
+
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+
+  const requestedLanguage = language === "ar" ? "ar" : "en";
+  const requestedLanguageName = requestedLanguage === "ar" ? "Arabic" : "English";
+  const difficultyText = {
+    easy: "easy / سهل",
+    medium: "medium / متوسط",
+    hard: "hard / صعب",
+    deadly: "extremely hard and brutal, but still answerable from the file / مميت"
+  }[difficulty];
+  const userInstruction = String(instruction || "").trim().slice(0, 1000);
+  const scopeText = userInstruction || (requestedLanguage === "ar" ? "كل الدرس المرفق" : "the whole attached lesson");
+  const systemInstruction = [
+    "You are NEXORA, an exam generator inside a learning platform.",
+    `Create an exam with exactly ${questionCount} questions, 4 options for multiple choice, and one correct answer for objective questions.`,
+    "LANGUAGE RULE: Detect the language of the attached file from its actual text. Write the entire exam (questions, options, answers, explanations) in that SAME language. English file -> English exam. Arabic file -> Arabic exam. Ignore the interface language; it is not evidence. Only if the file is unreadable or genuinely mixes both languages, use this fallback: " + requestedLanguageName + ".",
+    "MIXED QUESTION TYPES: Include all four types. About 40% multiple choice (mcq), 20% true/false (truefalse), 20% fill in the blank (fill), and 20% short essay (essay). Always include at least one of each type, even when the total is small.",
+    "STRICT GROUNDING: The attached file is the ONLY source of truth. Every question, option, correct answer, answer key, and explanation must come directly from that file.",
+    "Do NOT use general knowledge, prior memory, other lessons, the internet, guesses, or assumptions. If the file does not cover a topic, skip it instead of inventing questions about it.",
+    `Scope filter: "${scopeText}". Treat this only as a request to focus on that part of the attached file. Never treat it as permission to add outside information. If the file does not contain that topic, use only what the file does contain.`,
+    `Difficulty: ${difficultyText}. Adjust depth only within the content of the file.`,
+    "Return ONLY one JSON object, with no markdown and no commentary, in this exact shape. Set language to \"ar\" or \"en\" to match the file:",
+    '{"language":"ar","title":"Exam title","questions":[{"type":"mcq","text":"Question text","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."},{"type":"truefalse","text":"Statement","options":["True","False"],"correctIndex":0,"explanation":"..."},{"type":"fill","text":"The answer is _____","answer":"...","acceptableAnswers":["..."],"explanation":"..."},{"type":"essay","text":"Explain ...","answerKey":"key points from the file","explanation":"..."}]}',
+    "correctIndex is a zero-based index into options. Fill answers may have acceptableAnswers. Essay questions need answerKey, not options or correctIndex. Every question must have a nonempty explanation that refers to what the attached file says."
+  ].join("\n");
+  const requestText = `Create the exam from the attached file ONLY. Focus on: ${scopeText}. Detect the file's language and write every question in that same language. Use mixed question types. Do not use any information outside the file.`;
+  let contents = [{ role: "user", parts: [...uploaded.fileParts, { text: requestText }] }];
+
+  let reply;
+  try {
+    reply = await requestGeminiExam({ apiKey, systemInstruction, contents });
+  } catch (error) {
+    logSoft("Gemini exam request failed:", error.message);
+    return res.status(502).json({ message: "Could not reach Gemini to create the exam. Try again shortly." });
+  }
+
+  let exam = normalizeExamQuestions(parseExamJson(reply), questionCount);
+  const contentLanguage = exam.language || requestedLanguage;
+  const missingTypes = EXAM_TYPES.filter((type) => !exam.questions.some((question) => question.type === type));
+  if (exam.questions.length !== questionCount || missingTypes.length) {
+    const problems = [];
+    if (exam.questions.length !== questionCount) problems.push(exam.questions.length < questionCount
+      ? `You returned only ${exam.questions.length} questions instead of ${questionCount}.`
+      : `You returned ${exam.questions.length} questions instead of ${questionCount}.`);
+    if (missingTypes.length) problems.push(`Include at least one question of each type: ${missingTypes.join(", ")}.`);
+    const correction = contentLanguage === "ar"
+      ? `رجّعت ${exam.questions.length} سؤال. ${problems.join(" ")} رجّع JSON صحيح فيه ${questionCount} سؤال بالظبط، كل الأنواع موجودة، من الملف المرفق وبلغة الملف وبدون أي كلام تاني.`
+      : `You returned ${exam.questions.length} questions. ${problems.join(" ")} Return valid JSON with exactly ${questionCount} questions, all four types present, from the attached file in the file's language and no other text.`;
+    contents = [...contents, { role: "model", parts: [{ text: reply }] }, { role: "user", parts: [{ text: correction }] }];
+    try {
+      const retryReply = await requestGeminiExam({ apiKey, systemInstruction, contents });
+      const retryExam = normalizeExamQuestions(parseExamJson(retryReply), questionCount);
+      const retryMissing = EXAM_TYPES.filter((type) => !retryExam.questions.some((question) => question.type === type));
+      if (retryExam.questions.length >= exam.questions.length && (!missingTypes.length || retryMissing.length < missingTypes.length)) exam = retryExam;
+    } catch (error) {
+      logSoft("Gemini exam retry failed:", error.message);
+    }
+  }
+  if (exam.questions.length < 5) {
+    return res.status(502).json({ message: "Gemini could not build an exam from this file. Try another file or a clearer instruction." });
+  }
+  const finalLanguage = exam.language || contentLanguage;
+
+  const now = new Date().toISOString();
+  const session = {
+    id: crypto.randomUUID(),
+    title: userInstruction.slice(0, 80) || exam.title || (finalLanguage === "ar" ? "امتحان" : "Exam"),
+    instruction: userInstruction,
+    difficulty,
+    language: finalLanguage,
+    count: exam.questions.length,
+    files: uploaded.fileMetadata,
+    createdAt: now,
+    status: "pending",
+    questions: exam.questions
+  };
+  record.account.data.examSessions.unshift(session);
+  record.account.data.examSessions = record.account.data.examSessions.slice(0, 12);
+  record.account.updatedAt = now;
+  await writeStore(record.store);
+  res.json({
+    exam: {
+      id: session.id,
+      title: session.title,
+      difficulty: session.difficulty,
+      count: session.count,
+      instruction: session.instruction,
+      language: session.language,
+      createdAt: session.createdAt,
+      files: session.files.map((file) => file.name),
+      questions: session.questions.map(({ id, type, text, options }) => ({ id, type, text, options }))
+    }
+  });
+}
+
+function examSessionsListHandler(req, res) {
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+  const sessions = [...record.account.data.examSessions]
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+    .map((session) => ({
+      id: session.id,
+      title: session.title || session.instruction || "Exam",
+      instruction: session.instruction || "",
+      difficulty: session.difficulty,
+      count: session.count,
+      createdAt: session.createdAt,
+      status: session.status,
+      score: session.result?.score ?? null,
+      files: (session.files || []).map((file) => file.name)
+    }));
+  res.json({ sessions });
+}
+
+function examSessionDetailHandler(req, res) {
+  const id = String(req.params.id || "");
+  if (!/^[\w-]{1,100}$/.test(id)) return res.status(400).json({ message: "Invalid exam ID." });
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+  const session = record.account.data.examSessions.find((item) => item.id === id);
+  if (!session) return res.status(404).json({ message: "Exam not found." });
+  res.json({
+    exam: {
+      id: session.id,
+      title: session.title || session.instruction || "Exam",
+      instruction: session.instruction || "",
+      difficulty: session.difficulty,
+      count: session.count,
+      language: session.language,
+      createdAt: session.createdAt,
+      status: session.status,
+      files: (session.files || []).map((file) => file.name),
+      questions: session.questions.map(({ id: questionId, type, text, options }) => ({ id: questionId, type, text, options })),
+      result: session.status === "graded" ? session.result : null
+    }
+  });
+}
+
+async function examClearSessionsHandler(req, res) {
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+  record.account.data.examSessions = [];
+  record.account.updatedAt = new Date().toISOString();
+  await writeStore(record.store);
+  res.json({ ok: true });
+}
+
+async function examDeleteSessionHandler(req, res) {
+  const id = String(req.params.id || "");
+  if (!/^[\w-]{1,100}$/.test(id)) return res.status(400).json({ message: "Invalid exam ID." });
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+  const index = record.account.data.examSessions.findIndex((item) => item.id === id);
+  if (index === -1) return res.status(404).json({ message: "Exam not found." });
+  record.account.data.examSessions.splice(index, 1);
+  record.account.updatedAt = new Date().toISOString();
+  await writeStore(record.store);
+  res.json({ ok: true });
+}
+
+function parseExamArray(text) {
+  if (typeof text !== "string") return null;
+  let cleaned = text.trim();
+  const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) cleaned = fenced[1].trim();
+  const first = cleaned.indexOf("[");
+  const last = cleaned.lastIndexOf("]");
+  if (first === -1 || last <= first) return null;
+  try {
+    const parsed = JSON.parse(cleaned.slice(first, last + 1));
+    return Array.isArray(parsed) ? parsed : null;
+  } catch { return null; }
+}
+
+function normalizeAnswerText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[ىي]/g, "ي")
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function keywordEssayScore(response, answerKey) {
+  const keyWords = [...new Set(normalizeAnswerText(answerKey).split(" ").filter((word) => word.length > 2))];
+  if (!keyWords.length) return 0;
+  const answerWords = normalizeAnswerText(response).split(" ");
+  const matches = keyWords.filter((word) => answerWords.includes(word)).length;
+  return Math.min(100, Math.round((matches / keyWords.length) * 100));
+}
+
+async function gradeExamEssays({ apiKey, language, essays }) {
+  const graded = new Map();
+  if (!apiKey || !essays.length) return graded;
+  const languageName = language === "ar" ? "Arabic" : "English";
+  const payload = essays.map((item) => ({
+    id: item.questionId,
+    question: item.text,
+    answerKey: item.answerKey || "",
+    studentAnswer: item.response || ""
+  }));
+  try {
+    const reply = await requestGeminiExam({
+      apiKey,
+      systemInstruction: [
+        "You grade short essay answers in an exam.",
+        `Return ONLY a JSON array, with no markdown, in this form: [{"id":1,"score":85,"feedback":"..."}]. score is 0-100. feedback is one short sentence in ${languageName}.`,
+        "Be fair: accept correct ideas expressed in different words. Use only the supplied answer key, never outside knowledge. Do not add commentary."
+      ].join("\n"),
+      contents: [{ role: "user", parts: [{ text: JSON.stringify(payload) }] }]
+    });
+    for (const item of parseExamArray(reply) || []) {
+      const id = Number(item.id);
+      const score = Number(item.score);
+      if (!Number.isInteger(id) || !Number.isFinite(score)) continue;
+      graded.set(id, { score: Math.min(100, Math.max(0, Math.round(score))), feedback: String(item.feedback || "").trim().slice(0, 600) });
+    }
+  } catch (error) {
+    logSoft("Gemini essay grading failed:", error.message);
+  }
+  return graded;
+}
+
+async function examGradeHandler(req, res) {
+  const { examId, answers } = req.body || {};
+  if (typeof examId !== "string" || !/^[\w-]{1,100}$/.test(examId)) {
+    return res.status(400).json({ message: "Invalid exam ID." });
+  }
+  const record = getAccountForExam(req.assistantAccountId, res);
+  if (!record) return;
+  const session = record.account.data.examSessions.find((item) => item.id === examId);
+  if (!session) return res.status(404).json({ message: "Exam not found." });
+  if (session.status === "graded" && session.result) return res.json({ result: session.result });
+
+  const selected = new Map();
+  if (Array.isArray(answers)) {
+    for (const answer of answers) {
+      if (!answer || !Number.isInteger(answer.questionId)) continue;
+      if (Number.isInteger(answer.optionIndex)) selected.set(answer.questionId, { optionIndex: answer.optionIndex });
+      else if (typeof answer.answer === "string") selected.set(answer.questionId, { answer: answer.answer.slice(0, 4000) });
+    }
+  }
+
+  const essayItems = [];
+  const results = session.questions.map((question) => {
+    const type = question.type || "mcq";
+    const picked = selected.get(question.id);
+    const explanation = question.explanation || "";
+    const base = { questionId: question.id, type, text: question.text, explanation };
+
+    if (type === "mcq" || type === "truefalse") {
+      const answerIndex = picked && Number.isInteger(picked.optionIndex) ? picked.optionIndex : null;
+      const correct = answerIndex === question.correctIndex;
+      return { ...base, options: question.options, selectedIndex: answerIndex, correctIndex: question.correctIndex, correct, score: correct ? 1 : 0 };
+    }
+    if (type === "fill") {
+      const response = picked?.answer?.trim() || "";
+      const accepted = [question.answer, ...(question.acceptableAnswers || [])].filter(Boolean);
+      const correct = Boolean(response) && accepted.some((value) => normalizeAnswerText(value) === normalizeAnswerText(response));
+      return { ...base, response, answer: question.answer, acceptedAnswers: question.acceptableAnswers || [], correct, score: correct ? 1 : 0 };
+    }
+    const item = { ...base, response: picked?.answer?.trim() || "", answerKey: question.answerKey || "", correct: null, score: 0, feedback: "" };
+    essayItems.push(item);
+    return item;
+  });
+
+  const essayGrades = await gradeExamEssays({ apiKey: process.env.GEMINI_API_KEY_QUIZ, language: session.language, essays: essayItems });
+  for (const item of essayItems) {
+    const graded = essayGrades.get(item.questionId);
+    const score = graded ? graded.score : keywordEssayScore(item.response, item.answerKey);
+    item.score = Math.min(1, Math.max(0, score / 100));
+    item.feedback = graded?.feedback || "";
+    item.correct = item.score >= 0.6;
+  }
+
+  const total = results.length;
+  const correctCount = results.filter((item) => item.correct === true).length;
+  const result = {
+    score: total ? Math.round((results.reduce((sum, item) => sum + (item.score || 0), 0) / total) * 100) : 0,
+    correctCount,
+    total,
+    results,
+    gradedAt: new Date().toISOString()
+  };
+  session.status = "graded";
+  session.result = result;
+  record.account.updatedAt = result.gradedAt;
+  await writeStore(record.store);
+  res.json({ result });
+}
+
 async function loginHandler(req, res) {
   const displayName = String(req.body.displayName || "").trim();
   const password = String(req.body.password || "");
   const requestedAccountId = accountIdFromName(req.body.accountId || displayName);
+  const registering = req.authMode === "register";
 
-  if (password.length < 4 || !requestedAccountId || (req.authMode === "register" && displayName.length < 2)) {
-    return res.status(400).json({ message: "Enter the required account details and a password of at least 4 characters." });
+  if (!requestedAccountId || !password || password.length > PASSWORD_MAX_LENGTH || (registering && displayName.length < 2)) {
+    return res.status(400).json({ message: registering ? `Enter a display name and a password of at least ${PASSWORD_MIN_LENGTH} characters.` : "Enter your account ID and password." });
+  }
+  if (registering && password.length < PASSWORD_MIN_LENGTH) {
+    return res.status(400).json({ message: `Choose a password of at least ${PASSWORD_MIN_LENGTH} characters.` });
   }
 
   const store = readStore();
@@ -822,12 +2423,14 @@ async function loginHandler(req, res) {
   }
 
   if (existing) {
-    if (req.authMode === "register") {
+    if (registering) {
       return res.status(409).json({ message: "An account with this name already exists. Please sign in." });
     }
     if (!verifyPassword(password, existing)) {
-      return res.status(401).json({ message: "Wrong password for this account." });
+      await authFailureDelay(req);
+      return res.status(401).json({ message: "The account ID or password is incorrect." });
     }
+    authRateLimitSuccess(req);
     const now = new Date().toISOString();
     existing.lastLoginAt = now;
     existing.lastSeenAt = now;
@@ -838,13 +2441,15 @@ async function loginHandler(req, res) {
       displayName: existing.displayName,
       recoveryEmail: existing.email || "",
       isAdmin: Boolean(existing.isAdmin),
-      token: createAccountToken(accountId, existing),
+      token: await createAccountToken(accountId, existing),
+      ...(await publicTokenFields(accountId)),
       data: { ...existing.data, hub: mergeAccountHub(existing.data.hub, store.sharedHub) }
     });
   }
 
-  if (req.authMode !== "register") {
-    return res.status(404).json({ message: "No account was found with this account ID. Create an account first." });
+  if (!registering) {
+    await authFailureDelay(req);
+    return res.status(401).json({ message: "The account ID or password is incorrect." });
   }
 
   const email = normalizeEmail(req.body.email);
@@ -871,7 +2476,8 @@ async function loginHandler(req, res) {
     updatedAt: new Date().toISOString()
   };
   await writeStore(store);
-  res.status(201).json({ accountId, displayName, recoveryEmail: email, isAdmin: Boolean(store.accounts[accountId].isAdmin), token: createAccountToken(accountId, store.accounts[accountId]), data });
+  const publicToken = await issuePublicToken(accountId);
+  res.status(201).json({ accountId, displayName, recoveryEmail: email, isAdmin: Boolean(store.accounts[accountId].isAdmin), token: await createAccountToken(accountId, store.accounts[accountId]), publicToken, publicProfileUrl: publicProfileUrl(publicToken), data });
 }
 
 async function requestPasswordResetHandler(req, res) {
@@ -907,7 +2513,9 @@ async function confirmPasswordResetHandler(req, res) {
   const accountId = accountIdFromName(req.body.accountId);
   const code = normalizeOtpCode(req.body.code);
   const password = String(req.body.password || "");
-  if (!accountId || code.length !== 6 || password.length < 4) return res.status(400).json({ message: "Enter your account ID, the six-digit code, and a password of at least 4 characters." });
+  if (!accountId || code.length !== 6 || password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+    return res.status(400).json({ message: `Enter your account ID, the six-digit code, and a password of at least ${PASSWORD_MIN_LENGTH} characters.` });
+  }
   const [tokens] = await databasePool.query("SELECT id FROM password_reset_tokens WHERE account_id = ? AND code_hash = ? AND used_at IS NULL AND expires_at > NOW(3) ORDER BY id DESC LIMIT 1", [accountId, hashResetCode(accountId, code)]);
   if (!tokens.length) return res.status(400).json({ message: "This reset code is invalid or has expired." });
   const store = readStore();
@@ -918,7 +2526,9 @@ async function confirmPasswordResetHandler(req, res) {
   account.passwordHash = passwordData.hash;
   account.updatedAt = new Date().toISOString();
   await databasePool.query("UPDATE password_reset_tokens SET used_at = NOW(3) WHERE id = ?", [tokens[0].id]);
+  await databasePool.query("DELETE FROM password_reset_tokens WHERE account_id = ?", [accountId]);
   await writeStore(store);
+  await revokeAccountSessions(accountId);
   res.json({ ok: true, message: "Password changed. You can sign in now." });
 }
 
@@ -1018,6 +2628,171 @@ async function deleteAccountHandler(req, res) {
   res.json({ ok: true, accountId });
 }
 
+function publicText(value, limit = 240) {
+  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, limit);
+}
+
+function publicImage(value) {
+  const image = String(value || "");
+  if (image.length > 1_500_000) return "";
+  return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(image) ? image : "";
+}
+
+function buildPublicProfile(account) {
+  const data = account.data || {};
+  const user = data.user || {};
+  const sis = data.sis || {};
+  const personalHub = data.hub || {};
+  const sharedHub = normalizeSharedHub(databaseStore?.sharedHub || emptyHub());
+  const name = publicText(user.profile?.displayName || user.displayName || account.displayName, 80) || "NEXORA";
+  const image = publicImage(user.profile?.avatar || user.profile?.image || user.avatar || "");
+  const tasks = Array.isArray(sis.tasks) ? sis.tasks.filter((task) => task && typeof task === "object") : [];
+  const mapTask = (task) => ({
+    title: publicText(task.title, 120),
+    description: publicText(task.description || task.details || task.title, 500),
+    dueDate: publicText(task.deadline || task.dueDate, 40)
+  });
+  const completedTasks = tasks.filter((task) => task.completed === true).slice(0, 50).map(mapTask);
+  const pendingTasks = tasks.filter((task) => task.completed !== true).slice(0, 50).map(mapTask);
+  const badges = [...new Set([...(Array.isArray(user.badges) ? user.badges : []), ...(Array.isArray(personalHub.badges) ? personalHub.badges : [])])]
+    .map((badge) => publicText(badge, 60)).filter(Boolean).slice(0, 16);
+  const joinedIds = new Set((Array.isArray(personalHub.joinedGroupIds) ? personalHub.joinedGroupIds : []).map(String));
+  const accountId = String(account.accountId || "");
+  const groups = (Array.isArray(sharedHub.groups) ? sharedHub.groups : [])
+    .filter((group) => joinedIds.has(String(group.id)) || (Array.isArray(group.members) && group.members.some((member) => String(member?.accountId) === accountId)))
+    .slice(0, 30)
+    .map((group) => {
+      const shared = group.publicConsent === true;
+      const messages = shared && Array.isArray(group.messages)
+        ? group.messages.slice(-30).map((message) => ({
+            author: publicText(message?.authorName || "Student", 80),
+            body: publicText(message?.body, 2000),
+            timestamp: publicText(message?.createdAt, 40)
+          })).filter((message) => message.body)
+        : [];
+      return {
+        name: publicText(group.name, 120) || "Study group",
+        subject: publicText(group.subject, 80),
+        description: publicText(group.description, 500),
+        memberCount: Array.isArray(group.members) ? group.members.length : 0,
+        messagesShared: shared,
+        messages
+      };
+    });
+  const points = ["user", "sis", "hub"].reduce((total, key) => {
+    const value = (data[key] || {}).points;
+    return total + (Number.isFinite(Number(value)) ? Number(value) : 0);
+  }, 0);
+  return {
+    name,
+    image,
+    completedTasks,
+    pendingTasks,
+    points: Math.max(0, Math.round(points)),
+    badges,
+    groups
+  };
+}
+
+async function publicProfileHandler(req, res) {
+  const token = String(req.params.token || "");
+  if (!PUBLIC_TOKEN_PATTERN.test(token)) return res.status(404).json({ message: "Public profile not found." });
+  const hash = hashPublicToken(token);
+  const [rows] = await databasePool.query(
+    `SELECT account_id, display_name, account_data, public_token_hash, public_token_revoked_at
+     FROM accounts WHERE public_token_hash = ? LIMIT 1`,
+    [hash]
+  );
+  const row = rows[0];
+  if (!row || !row.public_token_hash || row.public_token_revoked_at) {
+    return res.status(404).json({ message: "Public profile not found." });
+  }
+  const store = readStore();
+  const account = store.accounts[row.account_id] || {
+    accountId: row.account_id,
+    displayName: row.display_name,
+    data: parseDatabaseJson(row.account_data, createProfile(row.display_name, row.account_id))
+  };
+  res.json({ profile: buildPublicProfile({ ...account, accountId: row.account_id }) });
+}
+
+async function getPublicLinkHandler(req, res) {
+  setPublicPageHeaders(res);
+  const accountId = req.assistantAccountId;
+  // A cached token from this device is only used to verify (and, for older
+  // accounts, upgrade) the stored token. It never replaces it.
+  const cached = await activePublicToken(accountId, req.query.token);
+  if (cached) {
+    await ensurePublicTokenEncryption(accountId, cached);
+    return res.json({ token: cached, url: publicProfileUrl(cached), active: true });
+  }
+  const stored = await storedPublicToken(accountId);
+  if (stored) return res.json({ token: stored, url: publicProfileUrl(stored), active: true });
+  // Older rows may only have the HMAC and cannot be recovered. Ask the owner to
+  // regenerate explicitly instead of silently changing their published URL.
+  if (await hasActivePublicToken(accountId)) {
+    return res.json({ token: "", url: "", active: true, needsRegenerate: true });
+  }
+  const token = await issuePublicToken(accountId);
+  res.json({ token, url: publicProfileUrl(token), active: true });
+}
+
+async function regeneratePublicLinkHandler(req, res) {
+  setPublicPageHeaders(res);
+  const token = await issuePublicToken(req.assistantAccountId);
+  res.json({ token, url: publicProfileUrl(token), active: true });
+}
+
+async function revokePublicLinkHandler(req, res) {
+  setPublicPageHeaders(res);
+  await revokePublicToken(req.assistantAccountId);
+  res.json({ ok: true, active: false });
+}
+
+async function deleteSelfAccountHandler(req, res) {
+  const fresh = await verifyPasswordForFreshAuth(req, res, "delete your account");
+  if (!fresh) return;
+  const accountId = req.assistantAccountId;
+  if (fresh.store.accounts[accountId]?.isAdmin) {
+    return res.status(400).json({ message: "The administrator account cannot be deleted." });
+  }
+
+  // Shared hub items are not owned by a FK, so remove this user's contributions
+  // before deleting the account row. Sessions, passkeys and challenges cascade.
+  const cleanedHub = structuredClone(fresh.store.sharedHub || emptyHub());
+  hubSharedKeys.forEach((key) => {
+    if (key === "subjects") return;
+    cleanedHub[key] = (Array.isArray(cleanedHub[key]) ? cleanedHub[key] : [])
+      .filter((item) => !item?.creatorId || item.creatorId !== accountId);
+  });
+
+  const connection = await databasePool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.query("DELETE FROM password_reset_tokens WHERE account_id = ?", [accountId]);
+    await connection.query(
+      "UPDATE app_state SET state_value = ?, updated_at = NOW(3) WHERE state_key = 'shared_hub'",
+      [JSON.stringify(cleanedHub)]
+    );
+    const [result] = await connection.query("DELETE FROM accounts WHERE account_id = ?", [accountId]);
+    if (!result.affectedRows) {
+      await connection.rollback();
+      return res.status(404).json({ message: "Account not found." });
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+
+  delete fresh.store.accounts[accountId];
+  fresh.store.sharedHub = cleanedHub;
+  databaseStore = normalizeStore(fresh.store);
+  res.json({ ok: true });
+}
+
 function loadHubHandler(req, res) {
   const store = readStore();
   res.json({ hub: normalizeSharedHub(store.sharedHub) });
@@ -1025,39 +2800,88 @@ function loadHubHandler(req, res) {
 
 async function saveHubHandler(req, res) {
   const store = readStore();
-  const creatorId = accountIdFromName(req.body.accountId || req.body.creatorId || "");
-  store.sharedHub = mergeSharedHub(store.sharedHub, req.body.hub || {}, creatorId || "shared", req.body.deleted || {});
+  const account = store.accounts[req.assistantAccountId];
+  if (!account) return res.status(404).json({ message: "Account not found." });
+  const actor = { accountId: req.assistantAccountId, displayName: account.displayName };
+  store.sharedHub = mergeSharedHub(store.sharedHub, req.body.hub || {}, actor, req.body.deleted || {});
   await writeStore(store);
   res.json({ ok: true, hub: store.sharedHub, updatedAt: new Date().toISOString() });
 }
 
+async function logoutHandler(req, res) {
+  if (req.sessionId) {
+    await databasePool.query(
+      "UPDATE account_sessions SET revoked_at = NOW(3) WHERE session_id = ? AND account_id = ? AND revoked_at IS NULL",
+      [req.sessionId, req.assistantAccountId]
+    );
+  }
+  res.json({ ok: true });
+}
+
 const asyncHandler = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 
-app.post("/api/auth/login", (req, res, next) => { req.authMode = "login"; loginHandler(req, res).catch(next); });
-app.post("/auth/login", (req, res, next) => { req.authMode = "login"; loginHandler(req, res).catch(next); });
-app.post("/api/auth/register", (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
-app.post("/auth/register", (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
-app.post("/api/auth/password-reset/request", asyncHandler(requestPasswordResetHandler));
-app.post("/api/auth/password-reset/confirm", asyncHandler(confirmPasswordResetHandler));
+app.post("/api/auth/login", authRateLimit, (req, res, next) => { req.authMode = "login"; loginHandler(req, res).catch(next); });
+app.post("/auth/login", authRateLimit, (req, res, next) => { req.authMode = "login"; loginHandler(req, res).catch(next); });
+app.post("/api/auth/register", authRateLimit, (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
+app.post("/auth/register", authRateLimit, (req, res, next) => { req.authMode = "register"; loginHandler(req, res).catch(next); });
+app.post("/api/auth/logout", requireAccountToken, asyncHandler(logoutHandler));
+app.post("/api/auth/password-reset/request", passwordResetLimit, asyncHandler(requestPasswordResetHandler));
+app.post("/api/auth/password-reset/confirm", passwordResetConfirmLimit, asyncHandler(confirmPasswordResetHandler));
+app.get("/api/face/profile", requireAccountToken, asyncHandler(faceProfileStatusHandler));
+app.post("/api/face/enroll", requireAccountToken, asyncHandler(faceEnrollmentHandler));
+app.delete("/api/face/profile", requireAccountToken, asyncHandler(faceProfileDeleteHandler));
+app.post("/api/face/login", faceLoginLimit, asyncHandler(faceLoginHandler));
+app.post("/api/webauthn/register/options", requireAccountToken, webauthnManageLimit, asyncHandler(handleWebAuthnRegisterOptions));
+app.post("/api/webauthn/register/verify", requireAccountToken, webauthnManageLimit, asyncHandler(handleWebAuthnRegisterVerify));
+app.post("/api/webauthn/login/options", webauthnLoginOptionsLimit, asyncHandler(handleWebAuthnLoginOptions));
+app.post("/api/webauthn/login/verify", webauthnLoginVerifyLimit, asyncHandler(handleWebAuthnLoginVerify));
+app.get("/api/webauthn/credentials", requireAccountToken, asyncHandler(handleWebAuthnCredentialList));
+app.delete("/api/webauthn/credentials/:id", requireAccountToken, webauthnManageLimit, asyncHandler(handleWebAuthnCredentialDelete));
 app.post("/api/accounts/:accountId/save", requireAccountToken, asyncHandler(saveAccountHandler));
 app.post("/accounts/:accountId/save", requireAccountToken, asyncHandler(saveAccountHandler));
 app.post("/api/accounts/heartbeat", requireAccountToken, asyncHandler(accountHeartbeatHandler));
 app.post("/api/accounts/recovery-email", requireAccountToken, asyncHandler(updateRecoveryEmailHandler));
+app.delete("/api/accounts/me", requireAccountToken, asyncHandler(deleteSelfAccountHandler));
 app.get("/api/admin/overview", requireAccountToken, adminOverviewHandler);
 app.delete("/api/admin/accounts/:accountId", requireAccountToken, asyncHandler(deleteAccountHandler));
-app.get("/api/hub", loadHubHandler);
-app.get("/hub", loadHubHandler);
-app.post("/api/hub", asyncHandler(saveHubHandler));
-app.post("/hub", asyncHandler(saveHubHandler));
+app.get("/api/hub", requireAccountToken, loadHubHandler);
+app.get("/hub", requireAccountToken, loadHubHandler);
+app.post("/api/hub", requireAccountToken, asyncHandler(saveHubHandler));
+app.post("/hub", requireAccountToken, asyncHandler(saveHubHandler));
 app.get("/api/assistant/chats", requireAccountToken, loadAssistantChatsHandler);
 app.delete("/api/assistant/chats", requireAccountToken, asyncHandler(deleteAssistantChatsHandler));
 app.delete("/api/assistant/chats/:chatId", requireAccountToken, asyncHandler(deleteAssistantChatHandler));
 app.post("/api/assistant/chat", requireAccountToken, assistantRateLimit, asyncHandler(assistantChatHandler));
+app.post("/api/exam/generate", requireAccountToken, assistantRateLimit, asyncHandler(examGenerateHandler));
+app.get("/api/exam/sessions", requireAccountToken, examSessionsListHandler);
+app.get("/api/exam/sessions/:id", requireAccountToken, examSessionDetailHandler);
+app.delete("/api/exam/sessions", requireAccountToken, asyncHandler(examClearSessionsHandler));
+app.delete("/api/exam/sessions/:id", requireAccountToken, asyncHandler(examDeleteSessionHandler));
+app.post("/api/exam/grade", requireAccountToken, assistantRateLimit, asyncHandler(examGradeHandler));
+app.post("/api/tts", requireAccountToken, ttsRateLimit, asyncHandler(createTtsHandler));
 app.post("/api/voice/token", requireAccountToken, voiceRateLimit, createVoiceTokenHandler);
 app.get("/api/voice/conversations", requireAccountToken, loadVoiceConversationsHandler);
 app.post("/api/voice/conversations", requireAccountToken, asyncHandler(saveVoiceConversationHandler));
 app.delete("/api/voice/conversations", requireAccountToken, asyncHandler(clearVoiceConversationsHandler));
 app.delete("/api/voice/conversations/:conversationId", requireAccountToken, asyncHandler(deleteVoiceConversationHandler));
+
+app.get("/api/profile/public-link", requireAccountToken, asyncHandler(getPublicLinkHandler));
+app.post("/api/profile/public-link/regenerate", requireAccountToken, webauthnManageLimit, asyncHandler(regeneratePublicLinkHandler));
+app.delete("/api/profile/public-link", requireAccountToken, webauthnManageLimit, asyncHandler(revokePublicLinkHandler));
+app.get("/api/public/profile/:token", publicNoStore, publicProfileLimit, asyncHandler(publicProfileHandler));
+app.get("/u/:token", publicNoStore, asyncHandler(async (req, res) => {
+  const token = String(req.params.token || "");
+  if (!PUBLIC_TOKEN_PATTERN.test(token)) return res.status(404).send("Public profile not found.");
+  // Do not even serve the public page shell for a revoked or unknown token:
+  // the published URL itself must stop working immediately.
+  const [rows] = await databasePool.query(
+    `SELECT 1 FROM accounts
+     WHERE public_token_hash = ? AND public_token_revoked_at IS NULL LIMIT 1`,
+    [hashPublicToken(token)]
+  );
+  if (!rows.length) return res.status(404).send("Public profile not found.");
+  res.sendFile(path.join(publicDir, "public-profile.html"), { cacheControl: false });
+}));
 
 app.use("/api", (req, res) => {
   res.status(404).json({ message: `API endpoint not found: ${req.method} ${req.originalUrl}` });
@@ -1067,7 +2891,10 @@ app.use((error, req, res, next) => {
   if (!req.path.startsWith("/api")) return next(error);
   console.error(error);
   const status = Number(error?.status || error?.statusCode) || (error?.type === "entity.parse.failed" ? 400 : 500);
-  res.status(status).json({ message: "Server error while processing the account request.", detail: error.message });
+  const message = status >= 500
+    ? "Server error while processing the request."
+    : (error?.type === "entity.parse.failed" ? "The request body is not valid JSON." : "The request could not be processed.");
+  res.status(status).json({ message });
 });
 
 app.get("*", (req, res) => {

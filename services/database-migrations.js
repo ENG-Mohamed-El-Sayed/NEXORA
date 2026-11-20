@@ -1,0 +1,144 @@
+const crypto = require("crypto");
+
+const WEBAUTHN_SCHEMA = [
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email VARCHAR(254) NULL AFTER display_name`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER updated_at`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_encrypted VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER public_token_hash`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_created_at DATETIME(3) NULL AFTER public_token_encrypted`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_revoked_at DATETIME(3) NULL AFTER public_token_created_at`,
+  `CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    account_id VARCHAR(48) NOT NULL,
+    code_hash CHAR(64) NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    used_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (id),
+    KEY password_reset_lookup (account_id, expires_at)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS account_sessions (
+    session_id CHAR(43) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    account_id VARCHAR(48) NOT NULL,
+    expires_at DATETIME(3) NOT NULL,
+    revoked_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (session_id),
+    KEY account_sessions_account (account_id, expires_at),
+    CONSTRAINT fk_account_sessions_account FOREIGN KEY (account_id) REFERENCES accounts (account_id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS webauthn_credentials (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    credential_id VARCHAR(1024) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    account_id VARCHAR(48) NOT NULL,
+    user_handle VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    public_key TEXT NOT NULL,
+    counter BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    transports JSON NULL,
+    device_type VARCHAR(24) NULL,
+    backed_up TINYINT(1) NOT NULL DEFAULT 0,
+    aaguid CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    label VARCHAR(80) NOT NULL DEFAULT 'Passkey',
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    last_used_at DATETIME(3) NULL,
+    revoked_at DATETIME(3) NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (id),
+    UNIQUE KEY uniq_webauthn_credential_id (credential_id),
+    KEY webauthn_credentials_account (account_id, revoked_at),
+    CONSTRAINT fk_webauthn_credentials_account FOREIGN KEY (account_id) REFERENCES accounts (account_id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS webauthn_challenges (
+    challenge_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    account_id VARCHAR(48) NULL,
+    ceremony ENUM('registration', 'authentication') NOT NULL,
+    challenge_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    user_handle VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    expires_at DATETIME(3) NOT NULL,
+    used_at DATETIME(3) NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (challenge_id),
+    KEY webauthn_challenges_lookup (ceremony, account_id, expires_at),
+    KEY webauthn_challenges_expiry (expires_at),
+    CONSTRAINT fk_webauthn_challenges_account FOREIGN KEY (account_id) REFERENCES accounts (account_id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  `CREATE TABLE IF NOT EXISTS account_face_profiles (
+    account_id VARCHAR(48) NOT NULL,
+    template_ciphertext MEDIUMTEXT NOT NULL,
+    template_iv VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    template_tag VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    template_version TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    enrolled_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    last_verified_at DATETIME(3) NULL,
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (account_id),
+    CONSTRAINT fk_account_face_profiles_account FOREIGN KEY (account_id) REFERENCES accounts (account_id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
+];
+
+async function ensureUniqueEmailIndex(pool, logger = console) {
+  const [indexes] = await pool.query(
+    `SELECT INDEX_NAME FROM information_schema.statistics
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND INDEX_NAME = 'uniq_accounts_email'
+     LIMIT 1`
+  );
+  if (indexes.length) return { added: false, reason: "already-present" };
+
+  const [duplicates] = await pool.query(
+    `SELECT email FROM accounts
+     WHERE email IS NOT NULL AND email <> ''
+     GROUP BY email HAVING COUNT(*) > 1 LIMIT 1`
+  );
+  if (duplicates.length) {
+    logger.warn("Skipped the unique accounts.email index because duplicate email addresses already exist.");
+    return { added: false, reason: "duplicates" };
+  }
+
+  await pool.query("ALTER TABLE accounts ADD UNIQUE KEY uniq_accounts_email (email)");
+  return { added: true, reason: "created" };
+}
+
+async function ensurePublicTokenIndex(pool, logger = console) {
+  const [indexes] = await pool.query(
+    `SELECT INDEX_NAME FROM information_schema.statistics
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND INDEX_NAME = 'uniq_accounts_public_token_hash'
+     LIMIT 1`
+  );
+  if (indexes.length) return { added: false, reason: "already-present" };
+
+  const [duplicates] = await pool.query(
+    `SELECT public_token_hash FROM accounts
+     WHERE public_token_hash IS NOT NULL AND public_token_hash <> ''
+     GROUP BY public_token_hash HAVING COUNT(*) > 1 LIMIT 1`
+  );
+  if (duplicates.length) {
+    logger.warn("Skipped the unique accounts.public_token_hash index because duplicate hashes already exist.");
+    return { added: false, reason: "duplicates" };
+  }
+
+  await pool.query("ALTER TABLE accounts ADD UNIQUE KEY uniq_accounts_public_token_hash (public_token_hash)");
+  return { added: true, reason: "created" };
+}
+
+async function runDatabaseMigrations(pool, logger = console) {
+  const [tables] = await pool.query("SHOW TABLES LIKE 'accounts'");
+  if (!tables.length) {
+    throw new Error("The accounts table does not exist. Import nexora_app.sql before running NEXORA.");
+  }
+
+  for (const statement of WEBAUTHN_SCHEMA) {
+    await pool.query(statement);
+  }
+  const emailIndex = await ensureUniqueEmailIndex(pool, logger);
+  const publicTokenIndex = await ensurePublicTokenIndex(pool, logger);
+  return { emailIndex, publicTokenIndex };
+}
+
+function newChallengeId() {
+  return crypto.randomUUID();
+}
+
+module.exports = { runDatabaseMigrations, ensureUniqueEmailIndex, ensurePublicTokenIndex, newChallengeId };

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>NEXORA · Public student profile</title>
+  <link rel="icon" href="/picture/favicon-32.png">
+  <link rel="stylesheet" href="/public-profile.css">
+  <script src="/public-profile.js" defer></script>
+</head>
+<body>
+  <header class="pub-nav">
+    <div class="pub-nav-inner">
+      <a class="pub-brand" href="/" aria-label="NEXORA home">
+        <span class="pub-brand-mark">N</span><span>NEXORA</span>
+      </a>
+      <span class="pub-nav-label" id="pubNavLabel">Public student profile</span>
+    </div>
+  </header>
+
+  <main class="pub-wrap">
+    <section class="pub-hero" id="hero" aria-live="polite">
+      <div class="pub-avatar" id="pubAvatar">N</div>
+      <div class="pub-hero-copy">
+        <p class="pub-eyebrow" id="pubEyebrow">NEXORA student</p>
+        <h1 id="pubName">NEXORA</h1>
+        <p class="pub-points" id="pubPoints"></p>
+      </div>
+    </section>
+
+    <p class="pub-status" id="pubStatus" role="status">Loading public profile...</p>
+
+    <nav class="pub-tabs" id="pubTabs" aria-label="Profile sections" hidden>
+      <a href="#tasks" id="tabTasks">Tasks</a>
+      <a href="#badges" id="tabBadges">Badges</a>
+      <a href="#groups" id="tabGroups">Study groups</a>
+      <a href="#messages" id="tabMessages">Group messages</a>
+    </nav>
+
+    <div class="pub-sections" id="pubSections" hidden>
+      <section class="pub-card" id="tasks">
+        <div class="pub-card-head"><h2 id="headingTasks">Tasks</h2></div>
+        <div class="pub-task-columns">
+          <div>
+            <h3 class="pub-subhead" id="headingCompleted">Completed</h3>
+            <div class="pub-list" id="pubCompleted"></div>
+          </div>
+          <div>
+            <h3 class="pub-subhead" id="headingPending">Pending</h3>
+            <div class="pub-list" id="pubPending"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pub-card" id="badges">
+        <div class="pub-card-head"><h2 id="headingBadges">Badges</h2></div>
+        <div class="pub-badges" id="pubBadges"></div>
+      </section>
+
+      <section class="pub-card" id="groups">
+        <div class="pub-card-head"><h2 id="headingGroups">Study groups</h2></div>
+        <div class="pub-list" id="pubGroups"></div>
+      </section>
+
+      <section class="pub-card" id="messages">
+        <div class="pub-card-head"><h2 id="headingMessages">Group messages</h2></div>
+        <div class="pub-list" id="pubMessages"></div>
+      </section>
+    </div>
+
+    <footer class="pub-footer">
+      <strong class="pub-footer-brand"><span class="pub-footer-mark">N</span><span>NEXORA</span></strong>
+      <span id="pubFooterText">Local educational platform for future-ready learners.</span>
+    </footer>
+  </main>
+</body>
+</html>

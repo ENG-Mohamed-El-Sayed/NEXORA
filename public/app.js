@@ -26,13 +26,14 @@ const copy = {
     voiceClearConfirm: "Clear all voice conversations? This cannot be undone.", voiceDeleteConfirm: "Delete this voice conversation?",
     voiceTranscript: "Live transcript", voicePrivacy: "Voice transcripts are saved to your account. Permanent API keys never reach your browser.",
     voiceAttachFiles: "Choose PDF or image", voiceAttachHint: "Choose a file, start the voice conversation, then ask your question by voice.",
+    ttsError: "Could not read the text aloud. Please try again.",
     newChat: "New chat", assistantMessagePh: "Ask your personal assistant", attachFiles: "Attach PDF or images",
     clearChats: "Delete all chats", deleteChat: "Delete chat", deleteChatConfirm: "Delete this conversation?", deleteAllChatsConfirm: "Delete all saved conversations? This cannot be undone.",
     nexoraName: "NEXORA", chatsDeleted: "Conversations deleted.",
     sendMessage: "Send", assistantPrivacy: "Messages are saved to your account. Attached files are sent to Google Gemini for this reply and are not stored.",
     assistantWelcome: "Hi! Ask a question or attach a PDF or image to get started.", assistantNoChats: "Your saved conversations will appear here.",
     assistantOlderMessages: "Showing the latest {count} messages for smoother scrolling.",
-    assistantThinking: "Thinking...", assistantReady: "Your conversation is saved automatically.", assistantFileLimit: "Choose up to 3 PDF or image files, with a combined size of 6 MB or less.",
+    assistantThinking: "Thinking...", assistantReady: "Your conversation is saved automatically.", assistantFileLimit: "Attach PDF or image files up to 20 MB in total.",
     assistantFileType: "Only PDF, JPEG, PNG, and WebP files are supported.", assistantSendError: "Could not send your message.",
     backToPlatform: "Back to platform", futureMapPoints: "Future Map points", schoolPoints: "Stay In School points",
     dashboard: "Dashboard", points: "Points", platforms: "Platforms", enter: "Enter",
@@ -83,11 +84,15 @@ const copy = {
     currentSettings: "Current Settings", resetAll: "Reset All", enabled: "Enabled", disabled: "Disabled", dyslexiaFriendly: "Dyslexia-friendly", colorBlindTheme: "Color blind theme",
     accountProfile: "Account Profile", accountInformation: "Account information", displayName: "Display name", accountId: "Account ID", age: "Age", country: "Country", educationLevel: "Education level", passwordNotShown: "Your password is private and is never shown here.", pointsProgress: "Points & progress", learningPoints: "Learning points", totalPoints: "Total points", weeklyProgress: "Weekly progress", monthlyProgress: "Monthly progress", learningSummary: "Learning summary", badges: "Badges",
     authLoginKicker: "Student login", authLoginTitle: "Welcome back", authLoginDescription: "Sign in to continue your points, progress, plans, and settings.", authRegisterKicker: "New student account", authRegisterTitle: "Create your account", authRegisterDescription: "Create an account to save your points, progress, plans, and settings.", authNameLabel: "Account display name", authNamePlaceholder: "Your name on NEXORA", authPasswordLabel: "Password", authPasswordPlaceholder: "At least 4 characters", authLoginSubmit: "Sign in", authRegisterSubmit: "Create account", authNoAccount: "New to NEXORA?", authCreateLink: "Create an account", authHaveAccount: "Already have an account?", authLoginLink: "Sign in", authSigningIn: "Signing in...", authCreating: "Creating account...", authLoggedOut: "Logged out. Sign in again to continue.",
-    adminDashboard: "Admin dashboard", adminDashboardIntro: "Account activity across NEXORA.", adminAccounts: "Registered accounts", refresh: "Refresh", totalAccounts: "Total accounts", activeAccounts: "Active now", inactiveAccounts: "Inactive", lastLogin: "Last login", never: "Never", adminProgress: "Progress", adminTotalPoints: "Total points", adminGoalsDone: "Goals completed", adminTasksDone: "Tasks completed", adminStudyHours: "Study hours", adminStreak: "Study streak", adminPointsBreakdown: "Points: Learning {learning} • School {school} • Community {community}", adminDeleteAccount: "Delete account", adminDeleteConfirm: "Delete this account and all its saved data? This cannot be undone."
+    adminDashboard: "Admin dashboard", adminDashboardIntro: "Account activity across NEXORA.", adminAccounts: "Registered accounts", refresh: "Refresh", totalAccounts: "Total accounts", activeAccounts: "Active now", inactiveAccounts: "Inactive", lastLogin: "Last login", never: "Never", adminProgress: "Progress", adminTotalPoints: "Total points", adminGoalsDone: "Goals completed", adminTasksDone: "Tasks completed", adminStudyHours: "Study hours", adminStreak: "Study streak", adminPointsBreakdown: "Points: Learning {learning} • School {school} • Community {community}", adminDeleteAccount: "Delete account", adminDeleteConfirm: "Delete this account and all its saved data? This cannot be undone.",
+    faceIdLogin: "Face ID", faceIdVerifying: "Verifying Face ID...", faceIdCancelled: "Face ID was cancelled.", faceIdSuccess: "Face ID verified. Welcome back!", faceIdFailed: "Face ID sign-in failed. Try again or use your password.", faceIdUnsupported: "Face ID is not supported in this browser.", faceIdNotSetup: "No Face ID is registered for this account yet. Sign in with your password, then add Face ID from your profile.", faceIdOriginMismatch: "Face ID is available at {origin}. Open NEXORA there and try again.",
+    faceIdManagement: "Face ID & passkeys", faceIdManagementHint: "Add Face ID to sign in without typing your password. Your device verifies your face locally; NEXORA only stores a public key.", currentPassword: "Current password", currentPasswordPlaceholder: "Enter your current password", addFaceId: "Add Face ID", addingFaceId: "Waiting for your device...", addFaceIdSuccess: "Face ID was added to your account.", addFaceIdFailed: "Face ID could not be added. Try again.", removePasskey: "Remove", removePasskeyConfirm: "Remove this Face ID credential?", passkeyRemoved: "Face ID credential removed.", passkeyPasswordRequired: "Enter your current password first.", passkeysEmpty: "No Face ID credentials yet.", passkeyRegisteredOn: "Added {date}", passkeyLastUsed: "Last used {date}", passkeyNeverUsed: "Never used", passkeyThisDevice: "This device", passkeySynced: "Synced passkey", passkeyUnnamed: "Face ID", passkeyLimit: "You can register up to 10 Face ID credentials.", passkeyRegistrationCancelled: "Face ID setup was cancelled."
   },
   ar: {
-    authLoginKicker: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authLoginTitle: "\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649", authLoginDescription: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0627\u0633\u062a\u0645\u0631\u0627\u0631 \u0641\u064a \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authRegisterKicker: "\u062d\u0633\u0627\u0628 \u0637\u0627\u0644\u0628 \u062c\u062f\u064a\u062f", authRegisterTitle: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0643", authRegisterDescription: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b \u0644\u062d\u0641\u0638 \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authNameLabel: "\u0627\u0633\u0645 \u0627\u0644\u062d\u0633\u0627\u0628", authNamePlaceholder: "\u0627\u0633\u0645\u0643 \u0639\u0644\u0649 NEXORA", authPasswordLabel: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631", authPasswordPlaceholder: "4 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", authLoginSubmit: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authRegisterSubmit: "\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628", authNoAccount: "\u0644\u064a\u0633 \u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628\u061f", authCreateLink: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b", authHaveAccount: "\u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628 \u0628\u0627\u0644\u0641\u0639\u0644\u061f", authLoginLink: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643", authSigningIn: "\u062c\u0627\u0631\u064d \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644...", authCreating: "\u062c\u0627\u0631\u064d \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628...", authLoggedOut: "\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c. \u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0645\u062a\u0627\u0628\u0639\u0629.", adminDashboard: "\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u062f\u064a\u0631", adminDashboardIntro: "\u0645\u062a\u0627\u0628\u0639\u0629 \u062d\u0633\u0627\u0628\u0627\u062a NEXORA \u0648\u0646\u0634\u0627\u0637\u0647\u0627.", adminAccounts: "\u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u0644\u0629", refresh: "\u062a\u062d\u062f\u064a\u062b", totalAccounts: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a", activeAccounts: "\u0646\u0634\u0637 \u0627\u0644\u0622\u0646", inactiveAccounts: "\u063a\u064a\u0631 \u0646\u0634\u0637", lastLogin: "\u0622\u062e\u0631 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644", never: "\u0644\u0645 \u064a\u0633\u062c\u0644 \u062f\u062e\u0648\u0644", adminProgress: "\u0627\u0644\u062a\u0642\u062f\u0645", adminTotalPoints: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0646\u0642\u0627\u0637", adminGoalsDone: "\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminTasksDone: "\u0627\u0644\u0645\u0647\u0627\u0645 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminStudyHours: "\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629", adminStreak: "\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062f\u0631\u0627\u0633\u0629", adminPointsBreakdown: "\u0627\u0644\u0646\u0642\u0627\u0637: \u0627\u0644\u062a\u0639\u0644\u0645 {learning} \u2022 \u0627\u0644\u0645\u062f\u0631\u0633\u0629 {school} \u2022 \u0627\u0644\u0645\u062c\u062a\u0645\u0639 {community}", adminDeleteAccount: "\u062d\u0630\u0641 \u0627\u0644\u062d\u0633\u0627\u0628", adminDeleteConfirm: "\u0647\u0644 \u062a\u0631\u064a\u062f \u062d\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0648\u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647 \u0646\u0647\u0627\u0626\u064a\u064b\u0627\u061f \u0644\u0627 \u064a\u0645\u0643\u0646 \u0627\u0644\u062a\u0631\u0627\u062c\u0639 \u0639\u0646 \u0630\u0644\u0643.",
+    authLoginKicker: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authLoginTitle: "\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649", authLoginDescription: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0627\u0633\u062a\u0645\u0631\u0627\u0631 \u0641\u064a \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authRegisterKicker: "\u062d\u0633\u0627\u0628 \u0637\u0627\u0644\u0628 \u062c\u062f\u064a\u062f", authRegisterTitle: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0643", authRegisterDescription: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b \u0644\u062d\u0641\u0638 \u0646\u0642\u0627\u0637\u0643 \u0648\u062a\u0642\u062f\u0645\u0643 \u0648\u062e\u0637\u0637\u0643 \u0648\u0625\u0639\u062f\u0627\u062f\u0627\u062a\u0643.", authNameLabel: "\u0627\u0633\u0645 \u0627\u0644\u062d\u0633\u0627\u0628", authNamePlaceholder: "\u0627\u0633\u0645\u0643 \u0639\u0644\u0649 NEXORA", authPasswordLabel: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631", authPasswordPlaceholder: "8 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644", authLoginSubmit: "\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644", authRegisterSubmit: "\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628", authNoAccount: "\u0644\u064a\u0633 \u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628\u061f", authCreateLink: "\u0623\u0646\u0634\u0626 \u062d\u0633\u0627\u0628\u0627\u064b", authHaveAccount: "\u0644\u062f\u064a\u0643 \u062d\u0633\u0627\u0628 \u0628\u0627\u0644\u0641\u0639\u0644\u061f", authLoginLink: "\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643", authSigningIn: "\u062c\u0627\u0631\u064d \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644...", authCreating: "\u062c\u0627\u0631\u064d \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628...", authLoggedOut: "\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c. \u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644\u0643 \u0644\u0644\u0645\u062a\u0627\u0628\u0639\u0629.", adminDashboard: "\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u062f\u064a\u0631", adminDashboardIntro: "\u0645\u062a\u0627\u0628\u0639\u0629 \u062d\u0633\u0627\u0628\u0627\u062a NEXORA \u0648\u0646\u0634\u0627\u0637\u0647\u0627.", adminAccounts: "\u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u0644\u0629", refresh: "\u062a\u062d\u062f\u064a\u062b", totalAccounts: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u062d\u0633\u0627\u0628\u0627\u062a", activeAccounts: "\u0646\u0634\u0637 \u0627\u0644\u0622\u0646", inactiveAccounts: "\u063a\u064a\u0631 \u0646\u0634\u0637", lastLogin: "\u0622\u062e\u0631 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644", never: "\u0644\u0645 \u064a\u0633\u062c\u0644 \u062f\u062e\u0648\u0644", adminProgress: "\u0627\u0644\u062a\u0642\u062f\u0645", adminTotalPoints: "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0646\u0642\u0627\u0637", adminGoalsDone: "\u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminTasksDone: "\u0627\u0644\u0645\u0647\u0627\u0645 \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629", adminStudyHours: "\u0633\u0627\u0639\u0627\u062a \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629", adminStreak: "\u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u062f\u0631\u0627\u0633\u0629", adminPointsBreakdown: "\u0627\u0644\u0646\u0642\u0627\u0637: \u0627\u0644\u062a\u0639\u0644\u0645 {learning} \u2022 \u0627\u0644\u0645\u062f\u0631\u0633\u0629 {school} \u2022 \u0627\u0644\u0645\u062c\u062a\u0645\u0639 {community}", adminDeleteAccount: "\u062d\u0630\u0641 \u0627\u0644\u062d\u0633\u0627\u0628", adminDeleteConfirm: "\u0647\u0644 \u062a\u0631\u064a\u062f \u062d\u0630\u0641 \u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0648\u0643\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u0647 \u0646\u0647\u0627\u0626\u064a\u064b\u0627\u061f \u0644\u0627 \u064a\u0645\u0643\u0646 \u0627\u0644\u062a\u0631\u0627\u062c\u0639 \u0639\u0646 \u0630\u0644\u0643.",
     members: "\u0639\u0636\u0648", myProgress: "\u062a\u0642\u062f\u0645\u064a", groupProgress: "\u062a\u0642\u062f\u0645 \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629", noMembersYet: "\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0639\u0636\u0627\u0621 \u0628\u0639\u062f.", progressPercent: "\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0642\u062f\u0645", saveProgress: "\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645",
+    faceIdLogin: "بصمة الوجه", faceIdVerifying: "جارٍ التحقق من بصمة الوجه...", faceIdCancelled: "تم إلغاء بصمة الوجه.", faceIdSuccess: "تم التحقق من بصمة الوجه. أهلاً بعودتك!", faceIdFailed: "تعذر تسجيل الدخول ببصمة الوجه. حاول مرة أخرى أو استخدم كلمة المرور.", faceIdUnsupported: "بصمة الوجه غير مدعومة في هذا المتصفح.", faceIdNotSetup: "لم يتم تسجيل بصمة وجه لهذا الحساب بعد. سجّل الدخول بكلمة المرور ثم أضف بصمة الوجه من ملفك.", faceIdOriginMismatch: "بصمة الوجه متاحة على {origin}. افتح NEXORA هناك وحاول مرة أخرى.",
+    faceIdManagement: "بصمة الوجه ومفاتيح المرور", faceIdManagementHint: "أضف بصمة الوجه لتسجيل الدخول دون كتابة كلمة المرور. يتحقق جهازك من وجهك محلياً، ولا يحفظ NEXORA سوى المفتاح العام.", currentPassword: "كلمة المرور الحالية", currentPasswordPlaceholder: "أدخل كلمة المرور الحالية", addFaceId: "إضافة بصمة الوجه", addingFaceId: "بانتظار جهازك...", addFaceIdSuccess: "تمت إضافة بصمة الوجه إلى حسابك.", addFaceIdFailed: "تعذرت إضافة بصمة الوجه. حاول مرة أخرى.", removePasskey: "إزالة", removePasskeyConfirm: "هل تريد إزالة بصمة الوجه هذه؟", passkeyRemoved: "تمت إزالة بصمة الوجه.", passkeyPasswordRequired: "أدخل كلمة المرور الحالية أولاً.", passkeysEmpty: "لا توجد بصمات وجه بعد.", passkeyRegisteredOn: "أضيفت في {date}", passkeyLastUsed: "آخر استخدام {date}", passkeyNeverUsed: "لم تُستخدم بعد", passkeyThisDevice: "هذا الجهاز", passkeySynced: "مفتاح مرور متزامن", passkeyUnnamed: "بصمة الوجه", passkeyLimit: "يمكنك تسجيل حتى 10 بصمات وجه.", passkeyRegistrationCancelled: "تم إلغاء إعداد بصمة الوجه.",
     navHome: "الرئيسية", navPlatform: "المنصة", navAbout: "عن نكسورا", navFeatures: "المزايا",
     heroKicker: "تعلم جاهز للمستقبل لكل طالب",
     heroTitle: "ارسم مستقبلك. استمر في الدراسة. تعلم مع الآخرين.",
@@ -107,13 +112,14 @@ const copy = {
     voiceClearConfirm: "هل تريد مسح كل المحادثات الصوتية؟ لا يمكن التراجع عن ذلك.", voiceDeleteConfirm: "هل تريد حذف هذه المحادثة الصوتية؟",
     voiceTranscript: "النص المباشر", voicePrivacy: "يتم حفظ نصوص الصوت في حسابك. لا تصل مفاتيح API الدائمة إلى متصفحك.",
     voiceAttachFiles: "اختر PDF أو صورة", voiceAttachHint: "اختر الملف، ابدأ المحادثة الصوتية، ثم اسأل بصوتك.",
+    ttsError: "تعذر قراءة النص بصوتك. حاول مرة أخرى.",
     newChat: "محادثة جديدة", assistantMessagePh: "اسأل مساعدك الشخصي", attachFiles: "أرفق PDF أو صورا",
     clearChats: "مسح كل المحادثات", deleteChat: "حذف المحادثة", deleteChatConfirm: "هل تريد حذف هذه المحادثة؟", deleteAllChatsConfirm: "هل تريد حذف كل المحادثات المحفوظة؟ لا يمكن التراجع عن ذلك.",
     nexoraName: "نكسورا", chatsDeleted: "تم حذف المحادثات.",
     sendMessage: "إرسال", assistantPrivacy: "تُحفظ الرسائل في حسابك. تُرسل الملفات إلى Google Gemini للرد ولا تُخزّن.",
     assistantWelcome: "أهلا! اكتب سؤالك أو أرفق ملف PDF أو صورة للبدء.", assistantNoChats: "ستظهر محادثاتك المحفوظة هنا.",
     assistantOlderMessages: "يتم عرض آخر {count} رسالة لتسهيل التمرير.",
-    assistantThinking: "جاري التفكير...", assistantReady: "تُحفظ المحادثة تلقائيا.", assistantFileLimit: "اختر حتى 3 ملفات PDF أو صور، بإجمالي لا يتجاوز 6 ميجابايت.",
+    assistantThinking: "جاري التفكير...", assistantReady: "تُحفظ المحادثة تلقائيا.", assistantFileLimit: "حجم ملفات PDF أو الصور لازم يكون حتى 20 ميجابايت بإجمالي.",
     assistantFileType: "الصيغ المدعومة هي PDF وJPEG وPNG وWebP فقط.", assistantSendError: "تعذر إرسال رسالتك.",
     backToPlatform: "العودة للمنصة", futureMapPoints: "نقاط خريطة المستقبل", schoolPoints: "نقاط ابق في المدرسة",
     dashboard: "لوحة التحكم", points: "النقاط", platforms: "المنصات", enter: "دخول",
@@ -173,6 +179,126 @@ Object.assign(copy.ar, {
   groupChat: "دردشة المجموعة", startGroupChat: "ابدأ الحديث مع أعضاء المجموعة.", groupMessagePh: "اكتب للمجموعة", send: "إرسال", attachImage: "إرفاق صورة", imagePreview: "معاينة الصورة", downloadImage: "تنزيل الصورة", close: "إغلاق", imageTooLarge: "اختر صورة PNG أو JPEG أو WebP أو GIF بحجم لا يتجاوز 1 ميجابايت.", imageReadError: "تعذرت قراءة الصورة.", invalidLink: "أدخل رابط موقع صحيح.", otpCode: "رمز التحقق", otpCodePh: "رمز من 6 أرقام", forgotPassword: "نسيت كلمة المرور؟", backToSignIn: "العودة لتسجيل الدخول", passwordRecovery: "استعادة كلمة المرور", passwordReset: "إعادة تعيين كلمة المرور", resetPasswordTitle: "استعد كلمة المرور", newPasswordTitle: "أنشئ كلمة مرور جديدة", recoveryDescription: "أدخل معرف الحساب وبريد Gmail المسجل للحساب.", resetDescription: "أدخل رمز التحقق المرسل إلى Gmail ثم اختر كلمة مرور جديدة.", sendOtp: "إرسال رمز التحقق", changePassword: "تغيير كلمة المرور", newPassword: "كلمة المرور الجديدة", needAccount: "تحتاج حسابًا؟", otpSent: "تم إرسال رمز مكوّن من 6 أرقام إلى بريد Gmail.", passwordChanged: "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن."
 });
 
+Object.assign(copy.en, {
+  replyToMessage: "Reply to message", replyingTo: "Replying to", voiceMessage: "Voice message", recordVoice: "Record voice message", stopVoice: "Stop recording", voiceReady: "Recording ready — send or delete it", voiceRecording: "Recording… {time}", voiceTooLong: "Voice messages can be up to 1 minute 30 seconds.", voiceError: "Voice recording is unavailable. Allow microphone access and try again.", voiceTooLarge: "The recording is too large to save.", cairoTime: "Cairo time"
+});
+Object.assign(copy.ar, {
+  replyToMessage: "رد على الرسالة", replyingTo: "رد على", voiceMessage: "رسالة صوتية", recordVoice: "تسجيل رسالة صوتية", stopVoice: "إيقاف التسجيل", voiceReady: "التسجيل جاهز — ابعته أو امسحه", voiceRecording: "جارٍ التسجيل… {time}", voiceTooLong: "الرسالة الصوتية حتى دقيقة ونص.", voiceError: "التسجيل غير متاح. اسمح بالمايكروفون وحاول مرة أخرى.", voiceTooLarge: "التسجيل كبير جداً ولا يمكن حفظه.", cairoTime: "توقيت القاهرة"
+});
+
+Object.assign(copy.en, {
+  faceScanTitle: "Face scan", faceScanHint: "Save your face scan to this account. The camera is used only while you scan; encrypted scan templates are saved for this account.", faceScanAdd: "Add another face scan", faceScanRemove: "Remove face scans", faceScanStarting: "Starting camera…", faceScanPrivacy: "The camera stream stays on this device; only normalized, encrypted scan templates are sent to your account.", faceScanCameraTitle: "Center your face in the frame", faceScanCancel: "Cancel", faceScanLowLight: "Too dark or too flat — move toward a light source and hold still…", faceScanUnsupported: "Camera access is not available in this browser.", faceScanSecureContext: "Open NEXORA on http://localhost or HTTPS to use the camera.", faceScanFound: "Face found — reading scan ({current}/{total})…", faceScanPosition: "Place one face inside the guide and look at the camera…", faceScanNoFace: "Camera is ready. Place your face in the frame…", faceScanClear: "We could not get a clear face scan. Improve the light and look at the camera.", faceScanSaved: "Face scan saved for this account.", faceScanEmpty: "No face scan saved yet.", faceScanCount: "Saved face scans: {count}", faceScanOpening: "Opening camera for face scan…", faceScanNameFirst: "Enter your account name first, then scan your face.", faceScanVerified: "Face verified. Welcome back!", faceScanFailed: "Face sign-in failed. Use your password instead.", faceScanPassword: "Enter your current password first.", faceScanSaveFailed: "Face scan could not be saved.", faceScanRemoveConfirm: "Remove the saved face scans from this account?", faceScanRemoved: "Face scans removed."
+});
+Object.assign(copy.ar, {
+  authPasswordPlaceholder: "4 حروف على الأقل", faceScanTitle: "بصمة الوجه", faceScanHint: "احفظ بصمة وجهك لهذا الحساب. تُستخدم الكاميرا أثناء الالتقاط فقط، ويُحفظ قوالب مشفّرة لهذا الحساب.", faceScanAdd: "إضافة بصمة وجه أخرى", faceScanRemove: "إزالة بصمات الوجه", faceScanStarting: "جارٍ تشغيل الكاميرا…", faceScanPrivacy: "بث الكاميرا يبقى على جهازك، ويُرسل قوالب بصمة موحّدة ومشفّرة فقط إلى حسابك.", faceScanCameraTitle: "وسّط وجهك داخل الإطار", faceScanCancel: "إلغاء", faceScanLowLight: "الإضاءة ضعيفة أو الصورة مسطّحة — اقترب من مصدر ضوء وثبّت رأسك…", faceScanUnsupported: "الكاميرا غير متاحة في هذا المتصفح.", faceScanSecureContext: "افتح NEXORA على http://localhost أو HTTPS لاستخدام الكاميرا.", faceScanFound: "تم العثور على الوجه — جارٍ قراءة البصمة ({current}/{total})…", faceScanPosition: "ضع وجهك داخل الإطار وانظر إلى الكاميرا…", faceScanNoFace: "الكاميرا جاهزة. ضع وجهك داخل الإطار…", faceScanClear: "تعذر التقاط بصمة واضحة. حسّن الإضاءة وانظر إلى الكاميرا.", faceScanSaved: "تم حفظ بصمة الوجه لهذا الحساب.", faceScanEmpty: "لم يتم حفظ بصمة وجه بعد.", faceScanCount: "عدد بصمات الوجه المحفوظة: {count}", faceScanOpening: "جارٍ فتح الكاميرا لالتقاط بصمة الوجه…", faceScanNameFirst: "أدخل اسم الحساب أولًا ثم التقط بصمة وجهك.", faceScanVerified: "تم التحقق من بصمة الوجه. أهلاً بعودتك!", faceScanFailed: "لم تتطابق بصمة الوجه. وسّط وجهك داخل الإطار وحسّن الإضاءة وحاول مرة أخرى، أو استخدم كلمة المرور.", faceScanPassword: "أدخل كلمة المرور الحالية أولًا.", faceScanSaveFailed: "تعذر حفظ بصمة الوجه.", faceScanRemoveConfirm: "هل تريد إزالة بصمات الوجه المحفوظة من هذا الحساب؟", faceScanRemoved: "تمت إزالة بصمات الوجه."
+});
+
+Object.assign(copy.en, {
+  exam: "Exam", examModeTitle: "Exam mode", examModeDesc: "Send a file with your instruction like the assistant, pick the level, then answer and get your grade.",
+  examBack: "Back to assistant", examAttachFiles: "Source file", examChooseFile: "Choose PDF or image",
+  examInstruction: "What should the exam cover?", examInstructionPh: "e.g. exam on the first lesson",
+  examDifficulty: "Difficulty", examEasy: "Easy", examMedium: "Medium", examHard: "Hard", examDeadly: "Deadly",
+  examCount: "Questions", examGenerate: "Generate exam", examPreparing: "Preparing your exam...",
+  examReady: "Answer the questions, then submit to get your grade.", examCorrecting: "Correcting your answers...",
+  examSubmit: "Submit answers", examSend: "Send", examNew: "New exam", examNeedFile: "Attach one PDF or image first.",
+  examNeedOneFile: "Attach exactly one PDF or image for the exam.", examFileLimit: "Attach one PDF or image up to 20 MB.", examNeedInstruction: "Write what you want the exam to cover.", examNeedAuth: "Sign in to use the exam system.",
+  examCountRange: "Choose between 10 and 60 questions.",
+  examNoQuestions: "NEXORA could not build the exam from this file. Try again with a clearer file.",
+  examHistory: "Exam history", examNoHistory: "Your exams will appear here.", examPending: "Not graded",
+  examClearHistory: "Clear history", examClearHistoryConfirm: "Delete all saved exams? This cannot be undone.",
+  examDelete: "Delete exam", examDeleteConfirm: "Delete this saved exam?", examHistoryDeleted: "Exam history deleted.", examSessionDeleted: "Exam deleted.",
+  examLoading: "Loading exam...", examWelcome: "Attach one file, tell NEXORA what to cover, and it will build your exam only from that file. Your previous exams are saved in the history.",
+  examGenerated: "I checked the file and prepared a mixed exam in the file's language. Answer the questions, then submit to get your grade.",
+  examTypeMcq: "Choose", examTypeTrueFalse: "True / False", examTypeFill: "Fill in", examTypeEssay: "Essay",
+  examAnswerPh: "Your answer", examEssayPh: "Write your answer", examAnswerKey: "Answer key", examFeedback: "Feedback",
+  examPaperMeta: "{count} questions · {difficulty}", examAnswered: "Answered {current} of {total}",
+  examConfirmSubmit: "Submit your answers and get your grade?", examScore: "Your grade",
+  examCorrectCount: "{correct} out of {total} correct", examCorrect: "Correct", examWrong: "Wrong",
+  examCorrectAnswer: "Correct answer", examYourAnswer: "Your answer", examNoAnswer: "No answer",
+  examExplanation: "Explanation", examGeneratedFrom: "Generated from: {files}",
+  removeFile: "Remove file", fileRemoved: "File removed."
+});
+Object.assign(copy.ar, {
+  exam: "امتحان", examModeTitle: "نظام الامتحان", examModeDesc: "ابعت ملف مع تعليماتك زي المساعد بالظبط، واختار المستوى، وبعدين حل وخد درجتك.",
+  examBack: "العودة للمساعد", examAttachFiles: "الملف المصدر", examChooseFile: "اختر PDF أو صورة",
+  examInstruction: "الامتحان عن إيه؟", examInstructionPh: "مثال: امتحان على الدرس الاول",
+  examDifficulty: "المستوى", examEasy: "سهل", examMedium: "متوسط", examHard: "صعب", examDeadly: "مميت",
+  examCount: "الأسئلة", examGenerate: "اعمل الامتحان", examPreparing: "جاري تجهيز الامتحان...",
+  examReady: "حل الأسئلة وبعدين ابعتها عشان أصححها وأديك درجتك.", examCorrecting: "جاري تصحيح إجاباتك...",
+  examSubmit: "ابعت الإجابات", examSend: "ابعت", examNew: "امتحان جديد", examNeedFile: "ارفق ملف PDF أو صورة أولاً.",
+  examNeedOneFile: "الامتحان يحتاج ملف واحد بالظبط PDF أو صورة.", examFileLimit: "ارفق ملف PDF أو صورة واحد حتى 20 ميجابايت.", examNeedInstruction: "اكتب اللي تريد الامتحان عنه.", examNeedAuth: "سجّل الدخول عشان تستخدم نظام الامتحان.",
+  examCountRange: "اختار عدد أسئلة من 10 لحد 60.",
+  examNoQuestions: "نكسورا ما قدرش يعمل الامتحان من الملف ده. جرّب ملف أوضح.",
+  examHistory: "سجل الامتحانات", examNoHistory: "امتحاناتك هتظهر هنا.", examPending: "لسه متصححش",
+  examClearHistory: "مسح السجل", examClearHistoryConfirm: "تمسح كل الامتحانات المحفوظة؟ مش هتقدر ترجع فيها.",
+  examDelete: "حذف الامتحان", examDeleteConfirm: "تحذف الامتحان ده من السجل؟", examHistoryDeleted: "اتمسح سجل الامتحانات.", examSessionDeleted: "اتمسح الامتحان.",
+  examLoading: "جاري تحميل الامتحان...", examWelcome: "ارفق ملف واحد وقول لنكسورا عايز امتحان عن إيه، وهيعمله منه بس. امتحاناتك القديمة محفوظة في السجل.",
+  examGenerated: "فحصت الملف وجهزت لك امتحان متنوع بلغة الملف. حل الأسئلة وبعدين ابعتها عشان أصححها وأديك درجتك.",
+  examTypeMcq: "اختر", examTypeTrueFalse: "صح وغلط", examTypeFill: "أكمل", examTypeEssay: "مقالي",
+  examAnswerPh: "إجابتك", examEssayPh: "اكتب إجابتك", examAnswerKey: "إجابة النموذج", examFeedback: "ملاحظات التصحيح",
+  examPaperMeta: "{count} سؤال · {difficulty}", examAnswered: "جاوبت {current} من {total}",
+  examConfirmSubmit: "ابعت إجاباتك وتاخد درجتك؟", examScore: "درجتك",
+  examCorrectCount: "{correct} من {total} إجابة صحيحة", examCorrect: "صح", examWrong: "غلط",
+  examCorrectAnswer: "الإجابة الصحيحة", examYourAnswer: "إجابتك", examNoAnswer: "ما أجبتش",
+  examExplanation: "الشرح", examGeneratedFrom: "اتولد من: {files}",
+  removeFile: "إزالة الملف", fileRemoved: "اتشال الملف."
+});
+
+Object.assign(copy.en, {
+  siteSettings: "Site settings", appearanceSettings: "Appearance & language",
+  settingsAppearanceHint: "Switch the site theme and the interface language at any time.",
+  language: "Language", settingsOpen: "Open", settingsAccount: "Account",
+  settingsAccountHint: "Manage your profile or sign out of NEXORA.",
+  logout: "Log out", settingsUpdated: "Settings updated.",
+  deleteAccountTitle: "Delete account",
+  deleteAccountHint: "This permanently removes your account, progress, chats and saved data. Your current password is required.",
+  deleteAccountAction: "Delete my account", deleteAccountConfirm: "Delete your account and all its data? This cannot be undone.",
+  deletePasswordRequired: "Enter your current password first.", deletingAccount: "Deleting your account...",
+  accountDeleted: "Your account and all its data were deleted.",
+  studentQrTitle: "My student QR", studentQrHint: "Share this QR code to open your public NEXORA profile. It never shows your email or private messages.",
+  qrDownload: "Download QR image", qrCopy: "Copy link", qrCopied: "Link copied.", qrCopyFailed: "Could not copy the link. Select it and copy manually.",
+  qrRegenerate: "Regenerate link", qrRevoke: "Revoke link",
+  qrLoading: "Preparing your QR code...", qrReady: "Your QR code is ready.", qrUnavailable: "QR code is unavailable right now.",
+  qrNeedsRegenerate: "Your older QR link cannot be restored automatically. Use the Regenerate link button to create a new one.",
+  qrRegenerateConfirm: "Create a new QR link? The old QR code will stop working immediately.",
+  qrRevokeConfirm: "Revoke this QR link? Anyone holding the old code will lose access immediately.",
+  qrRevoked: "Public link revoked. Generate a new one from your profile.",
+  groupPublicConsent: "Share this group's chat on my public QR profile",
+  messagesPublic: "Public chat", messagesPrivate: "Private chat",
+  publicProfile: "Public profile", publicTasks: "Tasks", publicCompleted: "Completed", publicPending: "Pending",
+  publicBadges: "Badges", publicGroups: "Study groups", publicMessages: "Group messages",
+  publicNoTasks: "No tasks to show yet.", publicNoBadges: "No badges yet.", publicNoGroups: "No study groups yet.",
+  publicPrivateMessages: "Messages are private.", publicNoMessages: "No messages to show yet.",
+  publicLoadError: "This public profile could not be loaded or the link was revoked."
+});
+Object.assign(copy.ar, {
+  siteSettings: "إعدادات الموقع", appearanceSettings: "المظهر واللغة",
+  settingsAppearanceHint: "غيّر مظهر الموقع ولغة الواجهة في أي وقت.",
+  language: "اللغة", settingsOpen: "فتح", settingsAccount: "الحساب",
+  settingsAccountHint: "اعمل إدارة لملفك أو سجّل خروجك من نكسورا.",
+  logout: "تسجيل الخروج", settingsUpdated: "تم تحديث الإعدادات.",
+  deleteAccountTitle: "مسح الحساب",
+  deleteAccountHint: "ده بيشيل حسابك وتقدمك ومحادثاتك وكل بياناتك نهائياً. محتاج كلمة المرور الحالية.",
+  deleteAccountAction: "امسح حسابي", deleteAccountConfirm: "تمسح حسابك وكل بياناته؟ مش هتقدر ترجع فيه.",
+  deletePasswordRequired: "ادخل كلمة المرور الحالية أولاً.", deletingAccount: "جاري مسح حسابك...",
+  accountDeleted: "اتمسح حسابك وكل بياناته.",
+  studentQrTitle: "QR بتاعك", studentQrHint: "شارك الـ QR ده عشان يفتح بروفايلك العام في نكسورا. مش بيعرض إيميلك أو رسائلك الخاصة.",
+  qrDownload: "نزّل صورة الـ QR", qrCopy: "انسخ الرابط", qrCopied: "اتنسخ الرابط.", qrCopyFailed: "مش قادرين ننسخ الرابط. اختاره واعمل copy بنفسك.",
+  qrRegenerate: "اعمل رابط جديد", qrRevoke: "إلغاء الرابط",
+  qrLoading: "جاري تجهيز الـ QR...", qrReady: "الـ QR جاهز.", qrUnavailable: "الـ QR مش متاح دلوقتي.",
+  qrNeedsRegenerate: "الرابط القديم بتاعك مش ممكن استرجاعه تلقائياً. استخدم زر «اعمل رابط جديد» عشان تعمل واحد.",
+  qrRegenerateConfirm: "تعمل رابط جديد؟ الـ QR القديم هيوقف فوراً.",
+  qrRevokeConfirm: "تلغي الرابط ده؟ أي حد معه الـ QR القديم هيفقد الوصول فوراً.",
+  qrRevoked: "اتلغى الرابط العام. اعمل واحد جديد من البروفايل.",
+  groupPublicConsent: "شارك محادثات المجموعة في البروفايل العام بتاعي",
+  messagesPublic: "محادثة عامة", messagesPrivate: "محادثة خاصة",
+  publicProfile: "بروفايل عام", publicTasks: "المهام", publicCompleted: "المكتملة", publicPending: "المعلقة",
+  publicBadges: "الأوسمة", publicGroups: "مجموعات الدراسة", publicMessages: "رسائل المجموعة",
+  publicNoTasks: "مافيش مهام لسه.", publicNoBadges: "مافيش أوسمة لسه.", publicNoGroups: "مافيش مجموعات دراسة لسه.",
+  publicPrivateMessages: "الرسائل خاصة.", publicNoMessages: "مافيش رسائل لسه.",
+  publicLoadError: "مش قادرين نحمل البروفايل العام، أو الرابط اتلغى."
+});
+
 function createGuestUser() {
   return {
     accountId: "guest",
@@ -192,17 +318,29 @@ let state = {
   user: createGuestUser(),
   lang: localStorage.getItem("nexora_lang") || "en",
   accountId: null,
+  displayName: "",
   authToken: null,
   authenticated: false,
   isAdmin: false,
   recoveryEmail: ""
 };
+let publicQrToken = "";
+let publicQrUrl = "";
+function publicQrStorageKey() {
+  return `nexora_public_qr_${state.accountId || "guest"}`;
+}
 let saveAccountTimer = null;
 let authMode = "login";
 const VIEWS = ["select", "future", "school", "hub", "inclusive", "assistant", "voice", "admin"];
 let assistantChats = [];
 let activeAssistantChatId = null;
 let assistantBusy = false;
+let examMode = false;
+let examBusy = false;
+let examSession = null;
+let examAnswers = {};
+let examResult = null;
+let examHistory = [];
 let voiceConversations = [];
 let activeVoiceConversationId = null;
 let voiceSocket = null;
@@ -224,6 +362,30 @@ let voiceNavigationPending = false;
 let voicePendingFiles = [];
 let voicePendingLogout = false;
 let voicePreparedStream = null;
+const TTS_MAX_CHARS = 800;
+let ttsAudio = null;
+let ttsAudioContext = null;
+let ttsSources = [];
+let ttsNextStartTime = 0;
+let ttsPlaybackToken = 0;
+let ttsAutoReadTimer = null;
+const HUB_VOICE_LIMIT_MS = 90000;
+const HUB_VOICE_MAX_BYTES = 1500000;
+let hubChatReply = null;
+let hubVoiceRecorder = null;
+let hubVoiceStream = null;
+let hubVoiceChunks = [];
+let hubVoiceTimer = null;
+let hubVoiceStartedAt = 0;
+let hubVoiceGroupId = null;
+let hubVoicePending = null;
+let ttsLastAutoText = "";
+let ttsLastAutoAt = 0;
+// Fixed text so the server can cache the greeting audio and play it instantly.
+const welcomeMessages = {
+  ar: ["استمر، كل يوم خطوة لقدام."],
+  en: ["Keep going — every lesson counts."]
+};
 
 function t(key) {
   return copy[state.lang][key] || copy.en[key] || key;
@@ -257,6 +419,10 @@ function applyLanguage() {
   $$("[data-i18n-aria-label]").forEach((node) => { node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel)); });
   localStorage.setItem("nexora_lang", state.lang);
   if (typeof renderVoice === "function") renderVoice();
+  if ($("#assistantFiles") && $("#assistantFileNames")) renderFileChips($("#assistantFiles"), $("#assistantFileNames"));
+  if ($("#examFiles") && $("#examFileNames")) renderFileChips($("#examFiles"), $("#examFileNames"));
+  if (typeof renderExam === "function") renderExam();
+  if (state.authenticated && !$("#profilePage").classList.contains("hidden")) refreshPasskeys();
   updateAuthMode();
 }
 
@@ -286,6 +452,7 @@ async function parseApiResponse(response) {
     }
     const error = new Error(message);
     error.status = response.status;
+    error.code = isJson ? body.code : undefined;
     throw error;
   }
 
@@ -300,6 +467,204 @@ async function parseApiResponse(response) {
 async function apiRequest(url, options) {
   const response = await fetch(url, options);
   return parseApiResponse(response);
+}
+
+const TTS_BROWSER_CACHE = "nexora-tts-v1";
+function ttsCacheRequest(text) {
+  return new Request(`/tts-cache/${encodeURIComponent(text)}`);
+}
+async function getBrowserTts(text) {
+  if (!window.caches) return null;
+  try {
+    const cache = await caches.open(TTS_BROWSER_CACHE);
+    return await cache.match(ttsCacheRequest(text));
+  } catch { return null; }
+}
+async function cacheBrowserTts(text, token) {
+  if (!window.caches) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 35_000);
+  try {
+    const response = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ text }),
+      signal: controller.signal
+    });
+    if (!response.ok || response.headers.get("x-tts-unavailable") === "1" || token !== ttsPlaybackToken) return;
+    const cache = await caches.open(TTS_BROWSER_CACHE);
+    await cache.put(ttsCacheRequest(text), new Response(await response.blob(), { headers: { "Content-Type": "audio/wav" } }));
+  } catch { /* browser cache is best-effort */ } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function ensureTtsAudioContext() {
+  if (!ttsAudioContext || ttsAudioContext.state === "closed") ttsAudioContext = new AudioContext();
+  if (ttsAudioContext.state !== "running") return ttsAudioContext.resume().catch(() => {});
+  return Promise.resolve();
+}
+
+function stopTtsAudio() {
+  ttsPlaybackToken += 1;
+  ttsSources.forEach((source) => { try { source.stop(); } catch { /* already stopped */ } });
+  ttsSources = [];
+  if (!ttsAudio) return;
+  ttsAudio.pause();
+  ttsAudio.removeAttribute("src");
+  ttsAudio.load();
+  ttsAudio = null;
+}
+
+async function playTtsPcmStream(response, token) {
+  await ensureTtsAudioContext();
+  const sampleRate = Number(response.headers.get("x-tts-sample-rate")) || 24000;
+  ttsNextStartTime = ttsAudioContext.currentTime;
+  const reader = response.body.getReader();
+  let lastSource = null;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (token !== ttsPlaybackToken) { await reader.cancel(); return false; }
+    const samples = new Int16Array(value.buffer, value.byteOffset, Math.floor(value.byteLength / 2));
+    if (!samples.length) continue;
+    const buffer = ttsAudioContext.createBuffer(1, samples.length, sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i += 1) channel[i] = samples[i] / 32768;
+    const source = ttsAudioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ttsAudioContext.destination);
+    const startAt = Math.max(ttsAudioContext.currentTime, ttsNextStartTime);
+    source.start(startAt);
+    ttsNextStartTime = startAt + buffer.duration;
+    ttsSources.push(source);
+    lastSource = source;
+    source.onended = () => { ttsSources = ttsSources.filter((item) => item !== source); };
+  }
+  if (lastSource && token === ttsPlaybackToken) {
+    // A suspended audio context can leave onended unfired forever. Resolve on
+    // a fallback timer so playback (and the greeting) can never hang.
+    await new Promise((resolve) => {
+      let finished = false;
+      let timer;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      timer = setTimeout(finish, 15_000);
+      lastSource.addEventListener("ended", finish, { once: true });
+    });
+  }
+  return token === ttsPlaybackToken;
+}
+
+async function playTtsWavBlob(blob, token) {
+  const url = URL.createObjectURL(blob);
+  try {
+    if (token !== ttsPlaybackToken) return false;
+    const audio = new Audio(url);
+    ttsAudio = audio;
+    await new Promise((resolve, reject) => {
+      audio.addEventListener("ended", resolve, { once: true });
+      audio.addEventListener("error", () => reject(new Error(t("ttsError"))), { once: true });
+      audio.play().catch(reject);
+    });
+    return token === ttsPlaybackToken;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function speakText(text, notifyErrors = false) {
+  const clean = String(text || "")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, TTS_MAX_CHARS);
+  if (!clean || !state.authenticated) return false;
+  stopTtsAudio();
+  const token = ttsPlaybackToken;
+  const browserCached = await getBrowserTts(clean);
+  if (browserCached && token === ttsPlaybackToken) {
+    return await playTtsWavBlob(await browserCached.blob(), token);
+  }
+  const controller = new AbortController();
+  // Covers the request, the streamed body and playback, not just the headers.
+  const timeout = setTimeout(() => controller.abort(), 40_000);
+  try {
+    const response = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ text: clean, stream: true }),
+      signal: controller.signal
+    });
+    if (response.headers.get("x-tts-unavailable") === "1") return false;
+    if (!response.ok) {
+      let message = t("ttsError");
+      try {
+        const data = await response.json();
+        if (data.message) message = data.message;
+      } catch { /* keep the localized fallback */ }
+      throw new Error(message);
+    }
+    if (String(response.headers.get("content-type") || "").startsWith("audio/raw")) {
+      // First generation is streamed: sound starts while Munsit is still producing it.
+      const ok = await playTtsPcmStream(response, token);
+      if (ok) void cacheBrowserTts(clean, token);
+      return ok;
+    }
+    // Cached responses are ready-made WAV and play instantly.
+    return await playTtsWavBlob(await response.blob(), token);
+  } catch (error) {
+    if (notifyErrors) hubToast(error.message || t("ttsError"));
+    // Auto-read is best-effort; stay quiet when the voice service is offline.
+    return false;
+  } finally {
+    clearTimeout(timeout);
+    if (token === ttsPlaybackToken) stopTtsAudio();
+  }
+}
+
+function playWelcomeSpeech(displayName) {
+  if (!state.authenticated) return;
+  const name = String(displayName || state.displayName || state.user?.profile?.displayName || "")
+    .trim().slice(0, 60) || (state.lang === "ar" ? "طالب" : "Student");
+  const messages = welcomeMessages[state.lang] || welcomeMessages.en;
+  const motivation = messages[Math.floor(Math.random() * messages.length)];
+  const text = state.lang === "ar"
+    ? `أهلاً بيك يا ${name}، نورت نكسورا. ${motivation}`
+    : `Welcome to NEXORA, ${name}. ${motivation}`;
+  // Start the request immediately — no artificial delay after sign-in.
+  void speakText(text);
+}
+
+function readSelectionAloud() {
+  if (!state.authenticated) return;
+  const selection = window.getSelection();
+  const text = selection?.toString().trim() || "";
+  if (!text || selection.isCollapsed) return;
+
+  const range = selection.getRangeAt(0);
+  const node = range.commonAncestorContainer;
+  const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  if (element?.closest("#authScreen")) return;
+  const field = element?.closest("input, textarea, select, [contenteditable='true']");
+  if (field && String(field.type || "").toLowerCase() === "password") return;
+
+  const clean = text.replace(/\s+/g, " ").trim();
+  const now = Date.now();
+  if (clean === ttsLastAutoText && now - ttsLastAutoAt < 2000) return;
+  ttsLastAutoText = clean;
+  ttsLastAutoAt = now;
+  void speakText(clean);
+}
+
+function scheduleSelectionRead() {
+  clearTimeout(ttsAutoReadTimer);
+  // Let the drag/double-click finish before reading the final selection.
+  ttsAutoReadTimer = setTimeout(readSelectionAloud, 180);
 }
 
 function saveAccountNow() {
@@ -366,6 +731,8 @@ function updateAuthMode() {
   password.closest("label").classList.toggle("hidden", forgotRequest);
   password.required = !forgotRequest;
   password.autocomplete = register || forgotReset ? "new-password" : "current-password";
+  password.minLength = register || forgotReset ? 8 : 4;
+  $("#authFaceIdButton").classList.toggle("hidden", register || forgotRequest || forgotReset);
   $("#authPasswordLabel").textContent = forgotReset ? t("newPassword") : t("authPasswordLabel");
   code.closest("label").classList.toggle("hidden", !forgotReset);
   code.required = forgotReset;
@@ -385,8 +752,11 @@ function localizedResetMessage(message) {
 function showAuth(message = "") {
   cancelAuthFlip();
   $("#authScreen").classList.remove("hidden");
-  $("#logoutButton").classList.add("hidden");
   $("#accountProfileButton").classList.add("hidden");
+  $("#settingsNavButton").classList.add("hidden");
+  $("#settingsAccountCard").classList.add("hidden");
+  $("#settingsPage").classList.add("hidden");
+  $("#profilePage").classList.add("hidden");
   $("#authMessage").textContent = message;
   $("#authMessage").classList.toggle("error", Boolean(message));
   updateAuthMode();
@@ -396,8 +766,35 @@ function showAuth(message = "") {
 function hideAuth() {
   cancelAuthFlip();
   $("#authScreen").classList.add("hidden");
-  $("#logoutButton").classList.remove("hidden");
   $("#accountProfileButton").classList.remove("hidden");
+  $("#settingsNavButton").classList.remove("hidden");
+  $("#settingsAccountCard").classList.remove("hidden");
+}
+
+async function completeSignIn(result) {
+  state.accountId = result.accountId;
+  state.displayName = result.displayName || "";
+  state.authToken = result.token;
+  state.authenticated = true;
+  state.isAdmin = Boolean(result.isAdmin);
+  state.recoveryEmail = result.recoveryEmail || "";
+  localStorage.setItem("nexora_last_account", result.accountId);
+  publicQrToken = result.publicToken || localStorage.getItem(publicQrStorageKey()) || "";
+  if (publicQrToken) localStorage.setItem(publicQrStorageKey(), publicQrToken);
+  applyAccountData(result.data || {});
+  sendAccountHeartbeat();
+  // Show the platform and start the greeting immediately; heavy data loads
+  // run in the background so the voice is not delayed by network requests.
+  hideAuth();
+  renderUser();
+  if (location.hash === "#platform" || location.hash.startsWith("#platform/")) handlePlatformHash();
+  else location.hash = "platform";
+  playWelcomeSpeech(state.displayName);
+  await Promise.all([
+    loadSharedHub().catch(console.error),
+    loadAssistantChats().catch(console.error),
+    loadVoiceConversations().catch(console.error)
+  ]);
 }
 
 const AUTH_FLIP_TIMING = {
@@ -571,11 +968,14 @@ const bearState = {
   passwordFocused: false,
   loginHover: false,
   loginError: false,
-  wink: false
+  wink: false,
+  verifying: false,
+  success: false
 };
 let bearErrorTimer = null;
 let bearWinkTimer = null;
 let bearWinkResetTimer = null;
+let bearSuccessTimer = null;
 let bearGazeFrame = 0;
 
 const authPassword = () => $("#authForm").elements.password;
@@ -648,24 +1048,58 @@ function renderBear() {
   const stage = $("#authStage");
   const bear = $("#authBear");
   if (!stage || !bear) return;
-  const covering = isBearCovering();
-  const sad = bearState.loginError;
+  const verifying = bearState.verifying;
+  const success = bearState.success;
+  const covering = isBearCovering() && !verifying && !success;
+  const sad = bearState.loginError && !verifying && !success;
   const visible = isPasswordVisible();
-  const happy = !sad && !covering && (bearState.loginHover || bearState.usernameTyping || bearState.wink || (bearState.passwordFocused && visible));
-  const focused = !sad && !covering && (bearState.usernameFocused || bearState.usernameTyping);
+  const happy = !sad && !covering && !verifying && (success || bearState.loginHover || bearState.usernameTyping || bearState.wink || (bearState.passwordFocused && visible));
+  const focused = !sad && !covering && !verifying && !success && (bearState.usernameFocused || bearState.usernameTyping);
+  stage.classList.toggle("bear-verifying", verifying);
+  stage.classList.toggle("bear-success", success);
   stage.classList.toggle("bear-covering", covering);
   stage.classList.toggle("bear-sad", sad);
   stage.classList.toggle("bear-happy", happy);
   stage.classList.toggle("bear-focused", focused);
-  stage.classList.toggle("bear-wink", bearState.wink && bearState.usernameFocused && !bearState.passwordFocused && !sad && !covering);
+  stage.classList.toggle("bear-wink", bearState.wink && (bearState.usernameFocused || success) && !bearState.passwordFocused && !sad && !covering && !verifying);
   bear.setAttribute("aria-label", visible ? "Hide password" : "Show password");
   bear.title = bear.getAttribute("aria-label");
   bear.setAttribute("aria-pressed", String(visible));
 }
 
-function showBearError() {
+function showBearVerifying() {
   clearTimeout(bearErrorTimer);
   clearBearWink();
+  bearState.loginError = false;
+  bearState.success = false;
+  bearState.verifying = true;
+  setBearGaze(0, 0);
+  renderBear();
+}
+
+function showBearSuccess() {
+  clearTimeout(bearErrorTimer);
+  clearTimeout(bearSuccessTimer);
+  clearBearWink();
+  bearState.verifying = false;
+  bearState.loginError = false;
+  bearState.success = true;
+  bearState.wink = true;
+  setBearGaze(0, 0);
+  renderBear();
+  bearSuccessTimer = setTimeout(() => {
+    bearState.success = false;
+    bearState.wink = false;
+    renderBear();
+  }, 1800);
+}
+
+function showBearError() {
+  clearTimeout(bearErrorTimer);
+  clearTimeout(bearSuccessTimer);
+  clearBearWink();
+  bearState.verifying = false;
+  bearState.success = false;
   bearState.loginError = true;
   setBearGaze(0, 3);
   renderBear();
@@ -677,6 +1111,278 @@ function showBearError() {
     if (bearState.usernameFocused) scheduleBearWink(1400);
   }, 2400);
 }
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+}
+
+const faceIdState = { busy: false };
+
+function authStatus(message, isError = false) {
+  const node = $("#authMessage");
+  node.textContent = message;
+  node.classList.toggle("error", Boolean(isError));
+}
+
+function passkeyStatus(message, isError = false) {
+  const node = $("#passkeyMessage");
+  node.textContent = message;
+  node.classList.toggle("error", Boolean(isError));
+}
+
+function faceErrorText(error, fallbackKey) {
+  const messages = {
+    FACE_NOT_ENROLLED: "faceScanEmpty",
+    FACE_MISMATCH: "faceScanFailed",
+    INVALID_FACE_SCAN: "faceScanNameFirst",
+    INVALID_FACE_TEMPLATE: "faceScanClear",
+    FRESH_AUTH_REQUIRED: "faceScanPassword",
+    FACE_SECRET_MISSING: "faceScanSaveFailed",
+    FACE_PROFILE_UNAVAILABLE: "faceScanSaveFailed"
+  };
+  return messages[error?.code] ? t(messages[error.code]) : (error?.message || t(fallbackKey));
+}
+
+const FACE_SCAN_GRID = 16; // 16 x 15 = 240 bits, exactly what the server stores
+const FACE_SCAN_FRAMES = 7;
+const faceScanState = { cancelled: false };
+
+function ensureFaceScanDialog() {
+  let dialog = $("#faceScanDialog");
+  if (dialog) return dialog;
+  dialog = document.createElement("div");
+  dialog.id = "faceScanDialog";
+  dialog.className = "face-scan-modal";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-hidden", "true");
+  dialog.innerHTML = [
+    '<div class="face-scan-panel">',
+    `<h3 class="face-scan-heading">${escapeHtml(t("faceScanCameraTitle"))}</h3>`,
+    '<div class="face-scan-frame">',
+    '<video id="faceScanVideo" autoplay muted playsinline></video>',
+    '<div class="face-scan-guide" aria-hidden="true"><span></span></div>',
+    '</div>',
+    `<p id="faceScanStatus" role="status">${escapeHtml(t("faceScanPrivacy"))}</p>`,
+    `<button class="ghost-button face-scan-cancel" id="faceScanCancel" type="button">${escapeHtml(t("faceScanCancel"))}</button>`,
+    '</div>'
+  ].join("");
+  document.body.append(dialog);
+  const close = () => {
+    faceScanState.cancelled = true;
+    dialog.classList.remove("is-open");
+    dialog.setAttribute("aria-hidden", "true");
+  };
+  dialog.querySelector("#faceScanCancel").addEventListener("click", close);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && dialog.classList.contains("is-open")) close();
+  });
+  return dialog;
+}
+
+function faceRegion(video) {
+  const width = video.videoWidth;
+  const height = video.videoHeight;
+  if (!width || !height) return null;
+  // Always crop the region shown by the visible guide. This keeps enrollment and
+  // sign-in identical in every browser, even when FaceDetector reports a box in
+  // different coordinates (CSS pixels vs camera pixels).
+  return { x: width * 0.28, y: height * 0.08, width: width * 0.44, height: height * 0.8 };
+}
+
+// Illumination-invariant descriptor: grayscale -> contrast stretch -> histogram
+// equalisation -> centre/surround response. Smooth shading and camera exposure
+// disappear, so the same face produces the same bits in bright or dim light.
+function faceBits(video, box) {
+  const grid = FACE_SCAN_GRID;
+  const canvas = document.createElement("canvas");
+  canvas.width = grid;
+  canvas.height = grid;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(video, box.x, box.y, box.width, box.height, 0, 0, grid, grid);
+  const pixels = context.getImageData(0, 0, grid, grid).data;
+
+  const gray = new Float32Array(grid * grid);
+  for (let index = 0; index < gray.length; index += 1) {
+    const offset = index * 4;
+    gray[index] = pixels[offset] * 0.299 + pixels[offset + 1] * 0.587 + pixels[offset + 2] * 0.114;
+  }
+  let mean = 0;
+  for (const value of gray) mean += value;
+  mean /= gray.length;
+  let variance = 0;
+  for (const value of gray) variance += (value - mean) ** 2;
+  variance /= gray.length;
+  if (Math.sqrt(variance) < 5) return null; // no real detail: wait for the camera to adjust
+
+  const histogram = new Uint32Array(256);
+  for (const value of gray) histogram[Math.max(0, Math.min(255, Math.round(value)))] += 1;
+  const cdf = new Float32Array(256);
+  let running = 0;
+  for (let bin = 0; bin < 256; bin += 1) {
+    running += histogram[bin];
+    cdf[bin] = running;
+  }
+  const low = Math.floor(gray.length * 0.02);
+  const high = Math.ceil(gray.length * 0.98);
+  let lowBin = 0;
+  let highBin = 255;
+  while (lowBin < 255 && cdf[lowBin] < low) lowBin += 1;
+  while (highBin > 0 && cdf[highBin - 1] > high) highBin -= 1;
+  const span = Math.max(1, cdf[highBin] - cdf[lowBin]);
+  const equalized = new Float32Array(gray.length);
+  for (let index = 0; index < gray.length; index += 1) {
+    const bin = Math.max(0, Math.min(255, Math.round(gray[index])));
+    equalized[index] = Math.max(0, Math.min(1, (cdf[bin] - cdf[lowBin]) / span));
+  }
+
+  const radius = 2;
+  const response = new Float32Array(equalized.length);
+  for (let y = 0; y < grid; y += 1) for (let x = 0; x < grid; x += 1) {
+    const index = y * grid + x;
+    const up = equalized[Math.max(0, y - radius) * grid + x];
+    const down = equalized[Math.min(grid - 1, y + radius) * grid + x];
+    const left = equalized[y * grid + Math.max(0, x - radius)];
+    const right = equalized[y * grid + Math.min(grid - 1, x + radius)];
+    response[index] = equalized[index] - (up + down + left + right) / 4;
+  }
+  let equalizedMean = 0;
+  for (const value of equalized) equalizedMean += value;
+  equalizedMean /= equalized.length;
+
+  const bits = [];
+  for (let y = 0; y < grid; y += 1) for (let x = 0; x < grid - 1; x += 1) {
+    const index = y * grid + x;
+    const centerSurround = response[index];
+    bits.push(Math.abs(centerSurround) < 0.02 ? (equalized[index] > equalizedMean ? 1 : 0) : (centerSurround > 0 ? 1 : 0));
+  }
+  return bits;
+}
+
+// Kept so faces enrolled with the previous algorithm still sign in after this update.
+function legacyFaceHash(video) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 17;
+  canvas.height = 16;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const box = { x: video.videoWidth * 0.2, y: video.videoHeight * 0.12, width: video.videoWidth * 0.6, height: video.videoHeight * 0.76 };
+  const inset = Math.min(box.width, box.height) * 0.1;
+  context.drawImage(video, box.x - inset, box.y - inset, box.width + inset * 2, box.height + inset * 2, 0, 0, 17, 16);
+  const pixels = context.getImageData(0, 0, 17, 16).data;
+  const bits = [];
+  for (let y = 0; y < 16; y += 1) for (let x = 0; x < 15; x += 1) {
+    const left = pixels[(y * 17 + x) * 4] * 0.299 + pixels[(y * 17 + x) * 4 + 1] * 0.587 + pixels[(y * 17 + x) * 4 + 2] * 0.114;
+    const right = pixels[(y * 17 + x + 1) * 4] * 0.299 + pixels[(y * 17 + x + 1) * 4 + 1] * 0.587 + pixels[(y * 17 + x + 1) * 4 + 2] * 0.114;
+    bits.push(left > right ? 1 : 0);
+  }
+  return bits;
+}
+
+async function captureFaceTemplate() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error(t("faceScanUnsupported"));
+  if (window.isSecureContext === false) throw new Error(t("faceScanSecureContext"));
+  const dialog = ensureFaceScanDialog();
+  const video = dialog.querySelector("#faceScanVideo");
+  const status = dialog.querySelector("#faceScanStatus");
+  faceScanState.cancelled = false;
+  status.textContent = t("faceScanPosition");
+  dialog.classList.add("is-open");
+  dialog.setAttribute("aria-hidden", "false");
+  let stream = null;
+  try {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    } catch {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+    video.srcObject = stream;
+    await video.play();
+    const samples = [];
+    const legacySamples = [];
+    const deadline = Date.now() + 20000;
+    let lowLight = false;
+    while (samples.length < FACE_SCAN_FRAMES && Date.now() < deadline) {
+      if (faceScanState.cancelled) throw new Error(t("faceIdCancelled"));
+      const region = faceRegion(video);
+      if (!region) {
+        status.textContent = t("faceScanStarting");
+        await new Promise((resolve) => setTimeout(resolve, 220));
+        continue;
+      }
+      const bits = faceBits(video, region);
+      if (!bits) {
+        lowLight = true;
+        dialog.classList.add("is-low-light");
+        status.textContent = t("faceScanLowLight");
+      } else {
+        lowLight = false;
+        dialog.classList.remove("is-low-light");
+        samples.push(bits);
+        legacySamples.push(legacyFaceHash(video));
+        status.textContent = tf("faceScanFound", { current: samples.length, total: FACE_SCAN_FRAMES });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 220));
+    }
+    if (faceScanState.cancelled) throw new Error(t("faceIdCancelled"));
+    if (samples.length < FACE_SCAN_FRAMES) throw new Error(lowLight ? t("faceScanLowLight") : t("faceScanClear"));
+    const votesNeeded = Math.ceil(samples.length / 2);
+    const consensus = (group) => group[0].map((_, index) => group.filter((bits) => bits[index]).length >= votesNeeded ? 1 : 0);
+    return { template: consensus(samples), legacyTemplate: consensus(legacySamples) };
+  } finally {
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    video.srcObject = null;
+    dialog.classList.remove("is-open", "is-low-light");
+    dialog.setAttribute("aria-hidden", "true");
+  }
+}
+
+async function refreshPasskeys() {
+  if (!state.authenticated) return;
+  const list = $("#passkeyList");
+  try {
+    const profile = await apiRequest("/api/face/profile", { headers: { Authorization: `Bearer ${state.authToken}` } });
+    const saved = profile.enrolled ? t("faceScanSaved") : t("faceScanEmpty");
+    list.innerHTML = `<p class="passkey-empty">${escapeHtml(saved)}<br>${escapeHtml(tf("faceScanCount", { count: profile.profileCount || 0 }))}</p>`;
+  } catch (error) { list.innerHTML = `<p class="passkey-empty">${escapeHtml(error.message)}</p>`; }
+}
+
+async function faceIdLogin() {
+  if (faceIdState.busy || authFlipState.animating) return;
+  faceIdState.busy = true; $("#authFaceIdButton").disabled = true; authStatus(t("faceScanOpening")); showBearVerifying();
+  try {
+    const { template, legacyTemplate } = await captureFaceTemplate();
+    const result = await apiRequest("/api/face/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template, legacyTemplate }) });
+    authStatus(t("faceScanVerified")); showBearSuccess();
+    await new Promise((resolve) => setTimeout(resolve, prefersReducedMotion() ? 250 : 900));
+    await completeSignIn(result);
+  } catch (error) { console.warn("[face-login]", error); authStatus(faceErrorText(error, "faceScanFailed"), true); showBearError(); }
+  finally { faceIdState.busy = false; $("#authFaceIdButton").disabled = false; renderBear(); }
+}
+
+async function addPasskey() {
+  if (!state.authenticated || faceIdState.busy) return;
+  const password = $("#passkeyPassword").value;
+  if (!password) { passkeyStatus(t("faceScanPassword"), true); $("#passkeyPassword").focus(); return; }
+  faceIdState.busy = true; $("#addPasskeyButton").disabled = true; passkeyStatus(t("faceScanOpening"));
+  try {
+    const { template, legacyTemplate } = await captureFaceTemplate();
+    await apiRequest("/api/face/enroll", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` }, body: JSON.stringify({ password, template, legacyTemplate }) });
+    $("#passkeyPassword").value = ""; passkeyStatus(t("faceScanSaved")); await refreshPasskeys();
+  } catch (error) { passkeyStatus(faceErrorText(error, "faceScanSaveFailed"), true); }
+  finally { faceIdState.busy = false; $("#addPasskeyButton").disabled = false; }
+}
+
+async function removeFaceScan() {
+  const password = $("#passkeyPassword").value;
+  if (!password) { passkeyStatus(t("faceScanPassword"), true); return; }
+  if (!confirm(t("faceScanRemoveConfirm"))) return;
+  try { await apiRequest("/api/face/profile", { method: "DELETE", headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` }, body: JSON.stringify({ password }) }); $("#passkeyPassword").value = ""; passkeyStatus(t("faceScanRemoved")); await refreshPasskeys(); }
+  catch (error) { passkeyStatus(faceErrorText(error, "faceScanSaveFailed"), true); }
+}
+
+$("#authFaceIdButton").addEventListener("click", faceIdLogin);
+$("#addPasskeyButton").addEventListener("click", addPasskey);
+$("#removeFaceButton").addEventListener("click", removeFaceScan);
 
 $("#authIdentity").addEventListener("focus", () => {
   bearState.usernameFocused = true;
@@ -746,6 +1452,8 @@ $("#authForm").addEventListener("submit", async (event) => {
   message.textContent = authMode === "register" ? t("authCreating") : (authMode === "login" ? t("authSigningIn") : "Please wait...");
   message.classList.remove("error");
   $("#authSubmit").disabled = true;
+  // Unlock audio while the click gesture is still active, so the greeting starts instantly.
+  if (authMode === "login" || authMode === "register") void ensureTtsAudioContext();
 
   try {
     const endpoint = authMode === "forgot-request" ? "/api/auth/password-reset/request" : (authMode === "forgot-reset" ? "/api/auth/password-reset/confirm" : `/api/auth/${authMode}`);
@@ -769,21 +1477,7 @@ $("#authForm").addEventListener("submit", async (event) => {
       return;
     }
     if (authMode === "register") window.alert(`Your Account ID is ${result.accountId}. Save it; you will use it to sign in.`);
-    state.accountId = result.accountId;
-    state.authToken = result.token;
-    state.authenticated = true;
-    state.isAdmin = Boolean(result.isAdmin);
-    state.recoveryEmail = result.recoveryEmail || "";
-    localStorage.setItem("nexora_last_account", result.accountId);
-    applyAccountData(result.data || {});
-    sendAccountHeartbeat();
-    await loadSharedHub();
-    await loadAssistantChats();
-    await loadVoiceConversations();
-    hideAuth();
-    renderUser();
-    if (location.hash === "#platform" || location.hash.startsWith("#platform/")) handlePlatformHash();
-    else location.hash = "platform";
+    await completeSignIn(result);
   } catch (error) {
     message.textContent = error.message;
     message.classList.add("error");
@@ -830,8 +1524,11 @@ $("#authLanguageToggle").addEventListener("click", () => {
   applyLanguage();
 });
 
-$("#logoutButton").addEventListener("click", async () => {
-  await saveAccountNow();
+function clearSessionState(message = "") {
+  // The public QR link is not a session credential. Keep the per-account cache
+  // so signing in again on this device does not silently rotate the QR code.
+  publicQrToken = "";
+  publicQrUrl = "";
   state.accountId = null;
   state.authToken = null;
   state.authenticated = false;
@@ -844,11 +1541,26 @@ $("#logoutButton").addEventListener("click", async () => {
   activeVoiceConversationId = null;
   renderVoice();
   renderAssistant();
+  resetExam();
+  setExamMode(false);
   state.user = createGuestUser();
   $("#platform").classList.add("hidden");
+  $("#settingsPage").classList.add("hidden");
+  $("#profilePage").classList.add("hidden");
   $("#authForm").reset();
-  showAuth(t("authLoggedOut"));
-});
+  showAuth(message || t("authLoggedOut"));
+}
+
+async function logoutAccount() {
+  await saveAccountNow();
+  if (state.authToken) {
+    await apiRequest("/api/auth/logout", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    }).catch(() => {});
+  }
+  clearSessionState();
+}
 
 function applyAccessibility(settings = state.user?.accessibility) {
   if (typeof applyInclusiveSettings === "function") {
@@ -866,9 +1578,15 @@ function platformHash(view) {
 }
 
 function applyView(view) {
+  if (view !== "hub") {
+    hubVoicePending = null;
+    document.querySelectorAll(".hub-voice-preview").forEach((node) => node.remove());
+    if (hubVoiceRecorder) stopHubVoiceRecording(true);
+  }
   $$(".view").forEach((item) => item.classList.remove("active"));
   $(`#view-${view}`)?.classList.add("active");
   $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.view === view));
+  if (view === "hub") renderHubApp();
   if (view === "assistant") renderAssistant();
   if (view === "voice") renderVoice();
   if (view === "admin") loadAdminOverview().catch(console.error);
@@ -964,9 +1682,14 @@ async function loadAdminOverview() {
   }).join("");
 }
 
+let heartbeatPausedUntil = 0;
 function sendAccountHeartbeat() {
   if (!state.authenticated || !state.authToken) return;
-  apiRequest("/api/accounts/heartbeat", { method: "POST", headers: { Authorization: `Bearer ${state.authToken}` } }).catch(() => {});
+  // A server restart can reset an in-flight request. Back off briefly so a
+  // single blip does not turn into a stream of failed heartbeats.
+  if (Date.now() < heartbeatPausedUntil) return;
+  apiRequest("/api/accounts/heartbeat", { method: "POST", headers: { Authorization: `Bearer ${state.authToken}` } })
+    .catch(() => { heartbeatPausedUntil = Date.now() + 60_000; });
 }
 
 function accountInitial(name) {
@@ -1023,6 +1746,164 @@ function renderProfile() {
     ? allBadges.map((badge) => `<span>${escapeHtml(knownBadgeLabel(badge))}</span>`).join("")
     : `<span>—</span>`;
 }
+
+function qrStatus(message, isError = false) {
+  const node = $("#qrMessage");
+  if (!node) return;
+  node.textContent = message;
+  node.classList.toggle("error", Boolean(isError));
+}
+
+function drawStudentQr(url) {
+  const canvas = $("#qrCanvas");
+  if (!canvas || !window.NexoraQR || !url) return false;
+  window.NexoraQR.drawToCanvas(canvas, url, { scale: 8 });
+  canvas.classList.remove("hidden");
+  $("#qrPlaceholder").classList.add("hidden");
+  $("#qrFrame").classList.remove("qr-download-open");
+  $("#qrDownload").classList.remove("hidden");
+  $("#qrCopyButton").classList.remove("hidden");
+  $("#qrUrl").textContent = url;
+  return true;
+}
+
+async function loadPublicQr() {
+  if (!state.authenticated) return;
+  qrStatus(t("qrLoading"));
+  try {
+    const query = publicQrToken ? `?token=${encodeURIComponent(publicQrToken)}` : "";
+    const result = await apiRequest(`/api/profile/public-link${query}`, {
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    if (result.needsRegenerate) {
+      // Legacy hash-only rows: never silently issue a new URL. Show a clear
+      // message and wait for the owner to press Regenerate explicitly.
+      localStorage.removeItem(publicQrStorageKey());
+      resetStudentQr();
+      qrStatus(t("qrNeedsRegenerate"), true);
+      return;
+    }
+    publicQrToken = result.token;
+    publicQrUrl = result.url || result.publicProfileUrl || "";
+    localStorage.setItem(publicQrStorageKey(), publicQrToken);
+    if (!drawStudentQr(publicQrUrl)) throw new Error(t("qrUnavailable"));
+    qrStatus(t("qrReady"));
+  } catch (error) {
+    qrStatus(error.message || t("qrUnavailable"), true);
+  }
+}
+
+function resetStudentQr() {
+  publicQrToken = "";
+  publicQrUrl = "";
+  localStorage.removeItem(publicQrStorageKey());
+  $("#qrCanvas").classList.add("hidden");
+  $("#qrFrame").classList.remove("qr-download-open");
+  $("#qrDownload").classList.add("hidden");
+  $("#qrCopyButton").classList.add("hidden");
+  $("#qrPlaceholder").classList.remove("hidden");
+  $("#qrUrl").textContent = "";
+}
+
+function closeQrDownload() {
+  $("#qrFrame").classList.remove("qr-download-open");
+}
+
+// The download button lives in the middle of the QR. It only appears after the
+// owner taps the QR itself, so the code stays unobstructed the rest of the time.
+$("#qrFrame").addEventListener("click", (event) => {
+  if (event.target.closest("#qrDownload")) return;
+  if (!publicQrUrl || $("#qrCanvas").classList.contains("hidden")) return;
+  $("#qrFrame").classList.toggle("qr-download-open");
+});
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("#qrFrame")) closeQrDownload();
+});
+
+$("#qrDownload").addEventListener("click", () => {
+  const canvas = $("#qrCanvas");
+  if (!publicQrUrl || !canvas.width) return;
+  const link = document.createElement("a");
+  link.download = "nexora-student-qr.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  closeQrDownload();
+});
+
+async function copyQrUrl(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (error) {
+    // Fall back to the selection method below when the Clipboard API is blocked.
+  }
+  try {
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.top = "0";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.focus();
+    helper.select();
+    helper.setSelectionRange(0, helper.value.length);
+    const copied = document.execCommand("copy");
+    helper.remove();
+    return Boolean(copied);
+  } catch (error) {
+    return false;
+  }
+}
+
+$("#qrCopyButton").addEventListener("click", async () => {
+  const url = publicQrUrl || $("#qrUrl").textContent.trim();
+  if (!url) return;
+  const copied = await copyQrUrl(url);
+  qrStatus(copied ? t("qrCopied") : t("qrCopyFailed"), !copied);
+});
+
+$("#qrRegenerateButton").addEventListener("click", async () => {
+  if (!state.authenticated || !confirm(t("qrRegenerateConfirm"))) return;
+  const button = $("#qrRegenerateButton");
+  button.disabled = true;
+  try {
+    const result = await apiRequest("/api/profile/public-link/regenerate", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    publicQrToken = result.token;
+    publicQrUrl = result.url;
+    localStorage.setItem(publicQrStorageKey(), publicQrToken);
+    drawStudentQr(publicQrUrl);
+    qrStatus(t("qrReady"));
+  } catch (error) {
+    qrStatus(error.message || t("qrUnavailable"), true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("#qrRevokeButton").addEventListener("click", async () => {
+  if (!state.authenticated || !confirm(t("qrRevokeConfirm"))) return;
+  const button = $("#qrRevokeButton");
+  button.disabled = true;
+  try {
+    await apiRequest("/api/profile/public-link", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    resetStudentQr();
+    qrStatus(t("qrRevoked"));
+  } catch (error) {
+    qrStatus(error.message || t("qrUnavailable"), true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function renderPointTotals() {
   const total = (Number(state.user?.points) || 0) + (Number(sis?.points) || 0) + (Number(hub?.points) || 0);
@@ -1102,6 +1983,8 @@ $("#langToggle").addEventListener("click", () => {
   renderHubApp();
   renderInclusiveApp();
   renderAssistant();
+  renderExam();
+  renderSettings();
   if (voiceSocket) setTimeout(() => restartVoiceSession(), 0);
 });
 
@@ -1114,19 +1997,25 @@ $("#themeToggle").addEventListener("click", () => {
   }
   applyTheme();
   if (typeof renderInclusiveApp === "function") renderInclusiveApp();
+  renderSettings();
 });
 
 $("#heroStart").addEventListener("click", () => location.hash = "platform");
 $("#accountProfileButton").addEventListener("click", () => {
   if (!state.authenticated) return;
   renderProfile();
+  $("#passkeyPassword").value = "";
+  passkeyStatus("");
+  refreshPasskeys();
   $("#home").classList.add("hidden");
   $("#features").classList.add("hidden");
   $("#platform").classList.add("hidden");
   $("#profilePage").classList.remove("hidden");
+  $("#settingsPage").classList.add("hidden");
   $("#about").classList.add("hidden");
   $(".nav-links").classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+  loadPublicQr();
 });
 
 $("#profileBackButton").addEventListener("click", () => {
@@ -1140,8 +2029,86 @@ $("#profileBackButton").addEventListener("click", () => {
   $("#platform").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+function renderSettings() {
+  $("#settingsThemeValue").textContent = document.body.classList.contains("light") ? t("light") : t("dark");
+  $("#settingsLanguageValue").textContent = state.lang === "ar" ? "English" : "العربية";
+}
+
+function showSettingsPage() {
+  if (!state.authenticated) return;
+  renderProfile();
+  renderSettings();
+  $("#settingsPage").classList.remove("hidden");
+  $("#profilePage").classList.add("hidden");
+  $("#home").classList.add("hidden");
+  $("#features").classList.add("hidden");
+  $("#platform").classList.add("hidden");
+  $("#about").classList.add("hidden");
+  $(".nav-links").classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeSettingsPage() {
+  $("#settingsPage").classList.add("hidden");
+  $("#home").classList.remove("hidden");
+  $("#features").classList.remove("hidden");
+  $("#platform").classList.remove("hidden");
+  $("#about").classList.remove("hidden");
+  $(".nav-links").classList.remove("hidden");
+  setView("select");
+  $("#platform").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("#settingsNavButton").addEventListener("click", showSettingsPage);
+$("#settingsBackButton").addEventListener("click", closeSettingsPage);
+$("#settingsThemeButton").addEventListener("click", () => {
+  $("#themeToggle").click();
+  renderSettings();
+});
+$("#settingsLanguageButton").addEventListener("click", () => {
+  $("#langToggle").click();
+  renderSettings();
+});
+$("#settingsAccessibilityButton").addEventListener("click", () => {
+  closeSettingsPage();
+  setView("inclusive");
+});
+$("#settingsProfileButton").addEventListener("click", () => $("#accountProfileButton").click());
+$("#settingsLogoutButton").addEventListener("click", () => logoutAccount());
+
+$("#deleteAccountButton").addEventListener("click", async () => {
+  const password = $("#deleteAccountPassword").value;
+  const message = $("#deleteAccountMessage");
+  const button = $("#deleteAccountButton");
+  message.classList.remove("error");
+  if (!password) {
+    message.textContent = t("deletePasswordRequired");
+    message.classList.add("error");
+    return;
+  }
+  if (!confirm(t("deleteAccountConfirm"))) return;
+  button.disabled = true;
+  message.textContent = t("deletingAccount");
+  try {
+    await apiRequest("/api/accounts/me", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ password })
+    });
+    localStorage.removeItem("nexora_last_account");
+    localStorage.removeItem("nexora_pending_account_save");
+    $("#deleteAccountPassword").value = "";
+    clearSessionState(t("accountDeleted"));
+  } catch (error) {
+    message.textContent = error.message || t("assistantSendError");
+    message.classList.add("error");
+    button.disabled = false;
+  }
+});
+
 $(".brand").addEventListener("click", () => {
   if (!$("#profilePage").classList.contains("hidden")) $("#profileBackButton").click();
+  else if (!$("#settingsPage").classList.contains("hidden")) $("#settingsBackButton").click();
 });
 
 $$(".tab").forEach((tab) => tab.addEventListener("click", () => setView(tab.dataset.view)));
@@ -1149,7 +2116,7 @@ $$("[data-enter]").forEach((card) => card.addEventListener("click", () => setVie
 $("#platformBackButton").addEventListener("click", () => setView("select"));
 window.addEventListener("hashchange", () => {
   if (location.hash === "#platform" || location.hash.startsWith("#platform/")) handlePlatformHash();
-  else if (!$("#profilePage").classList.contains("hidden")) return;
+  else if (!$("#profilePage").classList.contains("hidden") || !$("#settingsPage").classList.contains("hidden")) return;
   else showLandingPage();
 });
 $("#adminRefresh").addEventListener("click", () => loadAdminOverview().catch(console.error));
@@ -1215,6 +2182,7 @@ const sisAchievements = [
 const sisDefault = { goals: [], sessions: [], tasks: [], timerLogs: [], activityDates: [], unlocked: [], points: 0 };
 let sis = loadSis();
 let sisTimer = { mode: "focus", remaining: sisFocusSeconds, duration: sisFocusSeconds, interval: null, running: false, completedFocusSeconds: 0 };
+const cairoTimeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false });
 
 function loadSis() {
   try {
@@ -1432,7 +2400,13 @@ function renderSisAchievements() {
   `).join("");
 }
 
+function renderCairoClock() {
+  const node = $("#sisCairoClock span");
+  if (node) node.textContent = cairoTimeFormatter.format(new Date());
+}
+
 function renderSisTimer() {
+  renderCairoClock();
   const min = Math.floor(sisTimer.remaining / 60).toString().padStart(2, "0");
   const sec = Math.floor(sisTimer.remaining % 60).toString().padStart(2, "0");
   const progress = ((sisTimer.duration - sisTimer.remaining) / sisTimer.duration) * 360;
@@ -1680,6 +2654,7 @@ function normalizeHub(data) {
     const seenMemberIds = new Set();
     return {
       ...item,
+      publicConsent: item.publicConsent === true,
       messages: (Array.isArray(item.messages) ? item.messages : []).filter((message) => message && typeof message === "object" && message.id).slice(-200),
       members: (Array.isArray(item.members) ? item.members : []).reduce((validMembers, member) => {
         const accountId = String(member?.accountId || "").trim();
@@ -1722,11 +2697,11 @@ function sharedHubPayload() {
 }
 
 function stampHubItem(item = {}) {
-  return { creatorId: state.accountId || "local", creatorName: hubMemberIdentity().displayName, ...item };
+  return { ...item, creatorId: state.accountId || "local", creatorName: hubMemberIdentity().displayName };
 }
 
 function stampHubChild(item = {}) {
-  return { authorId: state.accountId || "local", authorName: hubMemberIdentity().displayName, ...item };
+  return { ...item, authorId: state.accountId || "local", authorName: hubMemberIdentity().displayName };
 }
 
 function hubAuthorName(item = {}) {
@@ -1793,7 +2768,7 @@ function markHubDeleted(key, id) {
 
 async function loadSharedHub() {
   if (!state.authenticated) return;
-  const result = await apiRequest("/api/hub");
+  const result = await apiRequest("/api/hub", { headers: { Authorization: `Bearer ${state.authToken}` } });
   hub = normalizeHub({ ...hub, ...(result.hub || {}) });
   localStorage.setItem(HUB_KEY, JSON.stringify(hub));
 }
@@ -1803,8 +2778,8 @@ function saveSharedHub() {
   const deleted = structuredClone(hubDeleted);
   return apiRequest("/api/hub", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ accountId: state.accountId, hub: sharedHubPayload(), deleted })
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+    body: JSON.stringify({ hub: sharedHubPayload(), deleted })
   }).then((result) => {
     hub = normalizeHub({ ...hub, ...(result.hub || {}) });
     hubDeleted = Object.fromEntries(HUB_SHARED_KEYS.map((key) => [key, []]));
@@ -1900,6 +2875,54 @@ $("#view-hub").addEventListener("keydown", (event) => {
 $("#hubImageClose").addEventListener("click", () => $("#hubImageDialog").close());
 $("#hubImageDialog").addEventListener("click", (event) => { if (event.target === event.currentTarget) event.currentTarget.close(); });
 
+function hubIsOwnMessage(message) {
+  return (message.authorId || message.creatorId || "local") === (state.accountId || "local");
+}
+
+function hubSafeAudio(value) {
+  const source = String(value || "");
+  return /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/i.test(source) ? source : "";
+}
+
+function hubDurationLabel(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function hubChatMessageMarkup(group, message) {
+  const own = hubIsOwnMessage(message);
+  const quote = message.replyTo
+    ? `<div class="hub-reply-quote"><strong>${escapeHtml(message.replyTo.author || "")}</strong><span>${escapeHtml(message.replyTo.body || "")}</span></div>`
+    : "";
+  const audio = hubSafeAudio(message.audio);
+  const content = audio
+    ? `<span class="hub-voice-label">🎙 ${t("voiceMessage")} · ${hubDurationLabel(message.duration)}</span><audio class="hub-voice-player" controls preload="metadata" src="${audio}"></audio>`
+    : `<span>${escapeHtml(message.body)}</span>`;
+  return `
+    <div class="hub-chat-message ${own ? "is-own" : ""}">
+      <div class="hub-chat-meta">
+        <small>${escapeHtml(hubAuthorName(message))}</small>
+        <button class="hub-message-reply" type="button" data-hub-reply-group="${escapeHtml(group.id)}" data-hub-reply-message="${escapeHtml(message.id)}" aria-label="${t("replyToMessage")}" title="${t("replyToMessage")}">↩</button>
+      </div>
+      ${quote}${content}
+    </div>
+  `;
+}
+
+function hubVoicePreviewMarkup(groupId) {
+  if (!hubVoicePending || hubVoicePending.groupId !== groupId) return "";
+  return `
+    <div class="hub-voice-preview">
+      <span>🎙 ${t("voiceReady")} · ${hubDurationLabel(hubVoicePending.duration)}</span>
+      <audio class="hub-voice-player" controls preload="metadata" src="${hubVoicePending.audio}"></audio>
+      <div class="hub-voice-preview-actions">
+        <button class="ghost-button" type="button" data-hub-voice-discard="${escapeHtml(groupId)}">${t("delete")}</button>
+        <button class="primary-button" type="button" data-hub-voice-send="${escapeHtml(groupId)}">${t("send")}</button>
+      </div>
+    </div>
+  `;
+}
+
 function renderHubGroups() {
   $("#hubGroupList").innerHTML = hub.groups.length ? hub.groups.map((group) => {
     const accountId = state.accountId || "local";
@@ -1914,15 +2937,41 @@ function renderHubGroups() {
       </div>
     `).join("") : `<small>${t("noMembersYet")}</small>`;
     const chatMessages = (group.messages || []).slice(-50);
-    return `
-      <div class="hub-group-pair">
-        <article class="hub-card">
+    const replyPreview = hubChatReply?.groupId === group.id ? `
+      <div class="hub-reply-preview">
+        <span>${t("replyingTo")} <strong>${escapeHtml(hubChatReply.author)}</strong>: ${escapeHtml(hubChatReply.excerpt)}</span>
+        <button class="ghost-button" type="button" data-hub-cancel-reply="${escapeHtml(group.id)}">${t("cancel")}</button>
+      </div>
+    ` : "";
+    const chatPane = joined ? `
+      <section class="hub-group-chat">
+        <strong>${t("groupChat")}</strong>
+        <div class="hub-chat-messages">${chatMessages.length ? chatMessages.map((message) => hubChatMessageMarkup(group, message)).join("") : `<small>${t("startGroupChat")}</small>`}</div>
+        <div class="hub-chat-compose">
+          ${replyPreview}
+          ${hubVoicePreviewMarkup(group.id)}
+          <form class="hub-chat-form" data-hub-group-chat="${escapeHtml(group.id)}">
+            <input name="message" required maxlength="300" placeholder="${t("groupMessagePh")}">
+            <div class="hub-chat-form-actions">
+              <button class="hub-voice-record" type="button" data-hub-voice-record="${escapeHtml(group.id)}" aria-label="${t("recordVoice")}" title="${t("recordVoice")}">🎙</button>
+              <button class="ghost-button hub-chat-send" type="submit">${t("send")}</button>
+            </div>
+            <span class="hub-voice-status" aria-live="polite"></span>
+          </form>
+        </div>
+      </section>
+    ` : "";
+    const infoPane = `
+      <aside class="hub-group-members">
         <div class="hub-row"><strong>${escapeHtml(group.name)}</strong><span class="hub-pill blue">${escapeHtml(group.subject)}</span></div>
         <p>${escapeHtml(group.description || t("noDescription"))}</p>
         <div class="hub-meta">
           <span class="hub-pill gold">${membersCount} ${t("members")}</span>
+          <span class="hub-pill ${group.publicConsent ? "" : "blue"}">${group.publicConsent ? t("messagesPublic") : t("messagesPrivate")}</span>
           <small>${joined ? t("member") : t("openGroup")}</small>
         </div>
+        <small>${t("groupProgress")}</small>
+        <div class="hub-members-list">${membersList}</div>
         ${joined ? `
           <form class="hub-group-progress" data-hub-group-progress="${group.id}">
             <label for="group-progress-${group.id}">${t("myProgress")}</label>
@@ -1936,16 +2985,154 @@ function renderHubGroups() {
           <button class="ghost-button" data-hub-group-edit="${group.id}">${t("edit")}</button>
           <button class="ghost-button" data-hub-group-delete="${group.id}">${t("delete")}</button>
         </div>
-        </article>
-        <aside class="hub-group-members">
-          <small>${t("groupProgress")}</small>
-          <strong>${escapeHtml(group.name)}</strong>
-          <div class="hub-members-list">${membersList}</div>
-          ${joined ? `<section class="hub-group-chat"><strong>${t("groupChat")}</strong><div class="hub-chat-messages">${chatMessages.length ? chatMessages.map((message) => `<div class="hub-chat-message"><small>${escapeHtml(hubAuthorName(message))}</small><span>${escapeHtml(message.body)}</span></div>`).join("") : `<small>${t("startGroupChat")}</small>`}</div><form class="hub-chat-form" data-hub-group-chat="${group.id}"><input name="message" required maxlength="300" placeholder="${t("groupMessagePh")}"><button class="ghost-button">${t("send")}</button></form></section>` : ""}
-        </aside>
-      </div>
+      </aside>
     `;
+    return `<div class="hub-group-pair">${chatPane}${infoPane}</div>`;
   }).join("") : `<article class="hub-card"><strong>${t("noStudyGroups")}</strong><small>${t("noStudyGroupsHint")}</small></article>`;
+  $("#hubGroupList").querySelectorAll(".hub-chat-messages").forEach((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  syncHubVoiceControls();
+}
+
+function hubChatFormFor(groupId) {
+  return [...document.querySelectorAll(".hub-chat-form")].find((form) => form.dataset.hubGroupChat === groupId) || null;
+}
+
+function hubVoiceElapsed() {
+  return Math.min(HUB_VOICE_LIMIT_MS, Math.max(0, Date.now() - hubVoiceStartedAt));
+}
+
+function hubVoiceTimeLabel() {
+  const total = Math.floor(hubVoiceElapsed() / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function syncHubVoiceControls() {
+  document.querySelectorAll(".hub-chat-form").forEach((form) => {
+    const recording = Boolean(hubVoiceRecorder) && form.dataset.hubGroupChat === hubVoiceGroupId;
+    const input = form.querySelector('input[name="message"]');
+    const send = form.querySelector(".hub-chat-send");
+    const record = form.querySelector(".hub-voice-record");
+    const status = form.querySelector(".hub-voice-status");
+    form.classList.toggle("is-recording", recording);
+    if (input) input.disabled = recording;
+    if (send) send.disabled = recording;
+    if (record) {
+      record.textContent = recording ? "■" : "🎙";
+      record.classList.toggle("is-recording", recording);
+      const label = recording ? t("stopVoice") : t("recordVoice");
+      record.setAttribute("aria-label", label);
+      record.title = label;
+    }
+    if (status) status.textContent = recording ? tf("voiceRecording", { time: hubVoiceTimeLabel() }) : "";
+  });
+}
+
+function releaseHubVoiceStream() {
+  hubVoiceStream?.getTracks().forEach((track) => track.stop());
+  hubVoiceStream = null;
+}
+
+function persistHubVoiceRecording(groupId, durationMs, recorder, discard) {
+  const blob = new Blob(hubVoiceChunks, { type: recorder.mimeType || "audio/webm" });
+  hubVoiceChunks = [];
+  if (discard || !blob.size) return;
+  if (blob.size > HUB_VOICE_MAX_BYTES) {
+    hubToast(t("voiceTooLarge"));
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const audio = String(reader.result || "");
+    if (!hubSafeAudio(audio)) return;
+    hubVoicePending = { groupId, audio, duration: Math.max(1, Math.round(durationMs / 1000)) };
+    renderHubApp();
+  };
+  reader.readAsDataURL(blob);
+}
+
+function stopHubVoiceRecording(discard = false) {
+  if (!hubVoiceRecorder) return;
+  const recorder = hubVoiceRecorder;
+  const groupId = hubVoiceGroupId;
+  const durationMs = hubVoiceElapsed();
+  clearInterval(hubVoiceTimer);
+  hubVoiceTimer = null;
+  hubVoiceRecorder = null;
+  hubVoiceGroupId = null;
+  hubVoiceStartedAt = 0;
+  releaseHubVoiceStream();
+  if (recorder.state !== "inactive") {
+    recorder.onstop = () => persistHubVoiceRecording(groupId, durationMs, recorder, discard);
+    recorder.stop();
+  } else {
+    persistHubVoiceRecording(groupId, durationMs, recorder, discard);
+  }
+  syncHubVoiceControls();
+}
+
+function sendHubVoicePending(groupId) {
+  const pending = hubVoicePending;
+  if (!pending || pending.groupId !== groupId) return;
+  const group = hub.groups.find((item) => item.id === groupId);
+  if (!group || !hub.joinedGroupIds.includes(groupId)) return;
+  group.messages = Array.isArray(group.messages) ? group.messages : [];
+  group.messages.push(stampHubChild({
+    id: hubUid(),
+    body: t("voiceMessage"),
+    audio: pending.audio,
+    duration: pending.duration,
+    createdAt: new Date().toISOString()
+  }));
+  group.messages = group.messages.slice(-200);
+  hubVoicePending = null;
+  hubChatReply = null;
+  saveHub();
+  renderHubApp();
+}
+
+async function startHubVoiceRecording(groupId) {
+  if (hubVoiceRecorder) return;
+  hubVoicePending = null;
+  document.querySelectorAll(".hub-voice-preview").forEach((node) => node.remove());
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    hubToast(t("voiceError"));
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    hubVoiceStream = stream;
+    hubVoiceChunks = [];
+    hubVoiceGroupId = groupId;
+    hubVoiceStartedAt = Date.now();
+    const recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (event) => { if (event.data?.size) hubVoiceChunks.push(event.data); };
+    recorder.onerror = () => {
+      clearInterval(hubVoiceTimer);
+      hubVoiceTimer = null;
+      hubVoiceRecorder = null;
+      hubVoiceGroupId = null;
+      releaseHubVoiceStream();
+      syncHubVoiceControls();
+      hubToast(t("voiceError"));
+    };
+    hubVoiceRecorder = recorder;
+    recorder.start();
+    hubVoiceTimer = setInterval(() => {
+      if (hubVoiceElapsed() >= HUB_VOICE_LIMIT_MS) {
+        stopHubVoiceRecording();
+        hubToast(t("voiceTooLong"));
+      } else {
+        syncHubVoiceControls();
+      }
+    }, 250);
+    syncHubVoiceControls();
+  } catch {
+    releaseHubVoiceStream();
+    syncHubVoiceControls();
+    hubToast(t("voiceError"));
+  }
 }
 
 function renderHubPosts() {
@@ -2078,11 +3265,11 @@ $("#hubGroupForm").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form).entries());
-  if (data.id) Object.assign(hub.groups.find((group) => group.id === data.id), { name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim() });
+  if (data.id) Object.assign(hub.groups.find((group) => group.id === data.id), { name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), publicConsent: data.publicConsent === "on" });
   else {
     const member = hubMemberIdentity();
     const groupId = hubUid();
-    hub.groups.unshift(stampHubItem({ id: groupId, name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), members: [{ ...member, progress: 0, joinedAt: new Date().toISOString() }], createdAt: new Date().toISOString() }));
+    hub.groups.unshift(stampHubItem({ id: groupId, name: data.name.trim(), subject: data.subject.trim(), description: data.description.trim(), publicConsent: data.publicConsent === "on", members: [{ ...member, progress: 0, joinedAt: new Date().toISOString() }], createdAt: new Date().toISOString() }));
     if (!hub.joinedGroupIds.includes(groupId)) hub.joinedGroupIds.push(groupId);
     addHubPoints(20, t("createGroup"));
   }
@@ -2092,6 +3279,47 @@ $("#hubGroupForm").addEventListener("submit", (event) => {
 });
 
 $("#hubGroupList").addEventListener("click", (event) => {
+  const replyButton = event.target.closest("[data-hub-reply-message]");
+  if (replyButton) {
+    const groupId = replyButton.dataset.hubReplyGroup;
+    const messageId = replyButton.dataset.hubReplyMessage;
+    const group = hub.groups.find((item) => item.id === groupId);
+    const message = group?.messages?.find((item) => item.id === messageId);
+    if (group && message) {
+      hubChatReply = {
+        groupId,
+        messageId,
+        author: hubAuthorName(message),
+        excerpt: hubSafeAudio(message.audio) ? t("voiceMessage") : String(message.body || "").slice(0, 80)
+      };
+      renderHubApp();
+      hubChatFormFor(groupId)?.querySelector('input[name="message"]')?.focus();
+    }
+    return;
+  }
+  const cancelReply = event.target.closest("[data-hub-cancel-reply]");
+  if (cancelReply) {
+    hubChatReply = null;
+    renderHubApp();
+    return;
+  }
+  const voiceButton = event.target.closest("[data-hub-voice-record]");
+  if (voiceButton) {
+    if (hubVoiceRecorder) stopHubVoiceRecording();
+    else startHubVoiceRecording(voiceButton.dataset.hubVoiceRecord);
+    return;
+  }
+  const sendVoice = event.target.closest("[data-hub-voice-send]");
+  if (sendVoice) {
+    sendHubVoicePending(sendVoice.dataset.hubVoiceSend);
+    return;
+  }
+  const discardVoice = event.target.closest("[data-hub-voice-discard]");
+  if (discardVoice) {
+    hubVoicePending = null;
+    renderHubApp();
+    return;
+  }
   const id = event.target.dataset.hubGroupToggle || event.target.dataset.hubGroupEdit || event.target.dataset.hubGroupDelete;
   if (!id) return;
   const group = hub.groups.find((item) => item.id === id);
@@ -2115,6 +3343,7 @@ $("#hubGroupList").addEventListener("click", (event) => {
     form.elements.name.value = group.name;
     form.elements.subject.value = group.subject;
     form.elements.description.value = group.description || "";
+    form.elements.publicConsent.checked = group.publicConsent === true;
     form.querySelector(".primary-button").textContent = t("saveGroup");
     $("#hubCancelGroupEdit").classList.remove("hidden");
   }
@@ -2135,9 +3364,16 @@ $("#hubGroupList").addEventListener("submit", (event) => {
     const group = hub.groups.find((item) => item.id === chatForm.dataset.hubGroupChat);
     const body = String(new FormData(chatForm).get("message") || "").trim();
     if (!group || !hub.joinedGroupIds.includes(group.id) || !body) return;
+    const reply = hubChatReply?.groupId === group.id ? hubChatReply : null;
     group.messages = Array.isArray(group.messages) ? group.messages : [];
-    group.messages.push(stampHubChild({ id: hubUid(), body, createdAt: new Date().toISOString() }));
+    group.messages.push(stampHubChild({
+      id: hubUid(),
+      body,
+      createdAt: new Date().toISOString(),
+      ...(reply ? { replyTo: { id: reply.messageId, author: reply.author, body: reply.excerpt } } : {})
+    }));
     group.messages = group.messages.slice(-200);
+    hubChatReply = null;
     saveHub();
     renderHubApp();
     return;
@@ -2560,10 +3796,40 @@ function readAssistantFile(file) {
   });
 }
 
+function renderFileChips(input, container) {
+  container.innerHTML = [...input.files].map((file, index) => `
+    <span class="file-chip">
+      <span class="file-chip-name">${escapeHtml(file.name)}</span>
+      <button class="file-chip-remove" type="button" data-file-index="${index}" aria-label="${t("removeFile")}" title="${t("removeFile")}">×</button>
+    </span>
+  `).join("");
+}
+
+function removeFileAt(input, container, index) {
+  const files = [...input.files];
+  if (!Number.isInteger(index) || index < 0 || index >= files.length) return;
+  files.splice(index, 1);
+  const transfer = new DataTransfer();
+  files.forEach((file) => transfer.items.add(file));
+  input.files = transfer.files;
+  renderFileChips(input, container);
+}
+
+function clearSelectedFiles(input, container) {
+  input.value = "";
+  renderFileChips(input, container);
+}
+
+$("#assistantFileNames").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-file-index]");
+  if (!button) return;
+  removeFileAt($("#assistantFiles"), $("#assistantFileNames"), Number(button.dataset.fileIndex));
+  $("#assistantStatus").textContent = t("fileRemoved");
+});
+
 $("#assistantNewChat").addEventListener("click", () => {
   activeAssistantChatId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  $("#assistantFiles").value = "";
-  $("#assistantFileNames").textContent = "";
+  clearSelectedFiles($("#assistantFiles"), $("#assistantFileNames"));
   $("#assistantStatus").textContent = t("assistantReady");
   renderAssistant();
 });
@@ -2618,8 +3884,7 @@ $("#assistantClearChats").addEventListener("click", async () => {
 });
 
 $("#assistantFiles").addEventListener("change", (event) => {
-  const files = [...event.target.files];
-  $("#assistantFileNames").textContent = files.map((file) => file.name).join(", ");
+  renderFileChips(event.target, $("#assistantFileNames"));
 });
 
 $("#assistantForm").addEventListener("submit", async (event) => {
@@ -2629,7 +3894,7 @@ $("#assistantForm").addEventListener("submit", async (event) => {
   const message = form.elements.message.value.trim();
   const files = [...$("#assistantFiles").files];
   const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-  if (files.length > 3 || files.reduce((size, file) => size + file.size, 0) > 6 * 1024 * 1024) {
+  if (files.length > 3 || files.reduce((size, file) => size + file.size, 0) > 20 * 1024 * 1024) {
     $("#assistantStatus").textContent = t("assistantFileLimit");
     return;
   }
@@ -2642,6 +3907,8 @@ $("#assistantForm").addEventListener("submit", async (event) => {
     form.elements.message.focus();
     return;
   }
+  form.elements.message.value = "";
+  clearSelectedFiles($("#assistantFiles"), $("#assistantFileNames"));
 
   assistantBusy = true;
   const submitButton = form.querySelector('button[type="submit"]');
@@ -2663,8 +3930,6 @@ $("#assistantForm").addEventListener("submit", async (event) => {
     if (existingIndex >= 0) assistantChats[existingIndex] = result.chat;
     else assistantChats.unshift(result.chat);
     activeAssistantChatId = result.chat.id;
-    form.reset();
-    $("#assistantFileNames").textContent = "";
     $("#assistantStatus").textContent = t("assistantReady");
     renderAssistant();
   } catch (error) {
@@ -2676,10 +3941,421 @@ $("#assistantForm").addEventListener("submit", async (event) => {
   }
 });
 
+const EXAM_DIFFICULTY_KEYS = { easy: "examEasy", medium: "examMedium", hard: "examHard", deadly: "examDeadly" };
+const EXAM_TYPE_KEYS = { mcq: "examTypeMcq", truefalse: "examTypeTrueFalse", fill: "examTypeFill", essay: "examTypeEssay" };
+
+function setExamStatus(message) {
+  $("#examStatus").textContent = message || "";
+}
+
+function setExamMode(active) {
+  examMode = Boolean(active);
+  $("#assistantNormalLayout").classList.toggle("hidden", examMode);
+  $("#examPanel").classList.toggle("hidden", !examMode);
+  const title = $("#assistantViewTitle");
+  const desc = $("#assistantViewDesc");
+  const label = $("#assistantExamToggleLabel");
+  title.dataset.i18n = examMode ? "examModeTitle" : "personalAssistant";
+  desc.dataset.i18n = examMode ? "examModeDesc" : "assistantDesc";
+  label.dataset.i18n = examMode ? "examBack" : "exam";
+  title.textContent = t(title.dataset.i18n);
+  desc.textContent = t(desc.dataset.i18n);
+  label.textContent = t(label.dataset.i18n);
+  setExamStatus(examMode ? t("examReady") : "");
+  if (examMode) {
+    renderExam();
+    loadExamSessions().catch(console.error);
+  }
+}
+
+async function loadExamSessions() {
+  if (!state.authenticated || !state.authToken) return;
+  try {
+    const result = await apiRequest("/api/exam/sessions", {
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    examHistory = Array.isArray(result.sessions) ? result.sessions : [];
+    renderExamHistory();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function renderExamHistory() {
+  const list = $("#examHistoryList");
+  if (!list) return;
+  $("#examClearHistory").disabled = examBusy || examHistory.length === 0;
+  list.innerHTML = examHistory.length
+    ? examHistory.map((item) => `
+      <div class="exam-history-item">
+        <button class="assistant-chat-button ${item.id === examSession?.id ? "active" : ""}" type="button" data-exam-session="${escapeHtml(item.id)}" ${examBusy ? "disabled" : ""}>${escapeHtml(item.title || t("exam"))}</button>
+        <button class="assistant-delete-chat" type="button" data-delete-exam-session="${escapeHtml(item.id)}" aria-label="${t("examDelete")}" title="${t("examDelete")}" ${examBusy ? "disabled" : ""}>×</button>
+        <small>${item.score === null || item.score === undefined ? t("examPending") : `${item.score}%`} · ${escapeHtml(new Date(item.createdAt).toLocaleDateString(state.lang === "ar" ? "ar-EG" : "en-US"))}</small>
+      </div>
+    `).join("")
+    : `<p class="assistant-empty">${t("examNoHistory")}</p>`;
+}
+
+function examBubble(role, content, files = []) {
+  const author = role === "assistant" ? t("nexoraName") : escapeHtml(state.user.profile.displayName || state.user.displayName);
+  return `
+    <article class="assistant-message ${role === "assistant" ? "assistant-message-bot" : "assistant-message-user"} exam-bubble">
+      <strong>${author}</strong>
+      <p>${escapeHtml(content || "")}</p>
+      ${files.length ? `<small>${files.map((file) => escapeHtml(typeof file === "string" ? file : file.name)).join(" · ")}</small>` : ""}
+    </article>`;
+}
+
+function examQuestionAnswered(question) {
+  const answer = examAnswers[question.id];
+  if (question.type === "fill" || question.type === "essay") return typeof answer === "string" && answer.trim().length > 0;
+  return Number.isInteger(answer);
+}
+
+function updateExamAnswerCount() {
+  const button = $("#examSubmitButton");
+  if (!button || !examSession) return;
+  const answered = examSession.questions.filter(examQuestionAnswered).length;
+  button.textContent = `${t("examSubmit")} (${answered}/${examSession.questions.length})`;
+}
+
+function examQuestionsMarkup() {
+  return (examSession?.questions || []).map((question, index) => {
+    const type = question.type || "mcq";
+    const savedAnswer = examAnswers[question.id];
+    let answerMarkup;
+    if (type === "fill") {
+      answerMarkup = `<input class="exam-text-answer" type="text" data-exam-answer data-exam-type="fill" maxlength="500" placeholder="${t("examAnswerPh")}" value="${escapeHtml(typeof savedAnswer === "string" ? savedAnswer : "")}">`;
+    } else if (type === "essay") {
+      answerMarkup = `<textarea class="exam-text-answer" data-exam-answer data-exam-type="essay" rows="4" maxlength="4000" placeholder="${t("examEssayPh")}">${escapeHtml(typeof savedAnswer === "string" ? savedAnswer : "")}</textarea>`;
+    } else {
+      answerMarkup = `<div class="exam-options">
+        ${(question.options || []).map((option, optionIndex) => `
+          <label class="exam-option ${savedAnswer === optionIndex ? "selected" : ""}">
+            <input type="radio" name="exam-question-${escapeHtml(String(question.id))}" value="${optionIndex}" data-exam-option ${savedAnswer === optionIndex ? "checked" : ""}>
+            <span class="exam-option-letter">${String.fromCharCode(65 + optionIndex)}</span>
+            <span>${escapeHtml(option)}</span>
+          </label>
+        `).join("")}
+      </div>`;
+    }
+    return `
+      <article class="exam-question" data-exam-question="${escapeHtml(String(question.id))}" data-exam-type="${escapeHtml(type)}">
+        <h5><span>${index + 1}.</span> <span class="exam-type-badge">${t(EXAM_TYPE_KEYS[type] || "examTypeMcq")}</span> ${escapeHtml(question.text)}</h5>
+        ${answerMarkup}
+      </article>`;
+  }).join("");
+}
+
+function examResultMarkup() {
+  return (examResult?.results || []).map((item, index) => {
+    const type = item.type || "mcq";
+    const studentAnswer = item.response || (item.selectedIndex === null || item.selectedIndex === undefined ? "" : (item.options || [])[item.selectedIndex] || "");
+    let details = "";
+    if (type === "fill") {
+      const correctAnswers = [item.answer, ...(item.acceptedAnswers || [])].filter(Boolean);
+      details = `
+        <p><strong>${t("examYourAnswer")}:</strong> ${studentAnswer ? escapeHtml(studentAnswer) : t("examNoAnswer")}</p>
+        <p><strong>${t("examCorrectAnswer")}:</strong> ${escapeHtml(correctAnswers.join(" / "))}</p>`;
+    } else if (type === "essay") {
+      details = `
+        <p><strong>${t("examYourAnswer")}:</strong> ${studentAnswer ? escapeHtml(studentAnswer) : t("examNoAnswer")}</p>
+        ${item.answerKey ? `<p><strong>${t("examAnswerKey")}:</strong> ${escapeHtml(item.answerKey)}</p>` : ""}
+        ${item.feedback ? `<p><strong>${t("examFeedback")}:</strong> ${escapeHtml(item.feedback)}</p>` : ""}`;
+    } else {
+      details = `
+        <p><strong>${t("examYourAnswer")}:</strong> ${studentAnswer ? escapeHtml(studentAnswer) : t("examNoAnswer")}</p>
+        ${item.correct ? "" : `<p><strong>${t("examCorrectAnswer")}:</strong> ${escapeHtml((item.options || [])[item.correctIndex] || "")}</p>`}`;
+    }
+    const badge = item.correct === true ? t("examCorrect") : item.correct === false ? t("examWrong") : `${Math.round((item.score || 0) * 100)}%`;
+    const stateClass = item.correct === true ? "is-correct" : item.correct === false ? "is-wrong" : "is-essay";
+    return `
+      <article class="exam-review-item ${stateClass}">
+        <h5><span>${index + 1}.</span> <span class="exam-type-badge">${t(EXAM_TYPE_KEYS[type] || "examTypeMcq")}</span> ${escapeHtml(item.text)} <span class="exam-review-badge">${badge}</span></h5>
+        ${details}
+        ${item.explanation ? `<p><strong>${t("examExplanation")}:</strong> ${escapeHtml(item.explanation)}</p>` : ""}
+      </article>`;
+  }).join("");
+}
+
+function renderExam() {
+  const countInput = $("#examCount");
+  if (!countInput) return;
+  $("#examCountValue").textContent = countInput.value;
+  const difficulty = $("#examComposer").querySelector('input[name="examDifficulty"]:checked')?.value || "easy";
+  $$(".exam-difficulty-option").forEach((option) => {
+    option.classList.toggle("active", option.querySelector("input")?.value === difficulty);
+  });
+  renderExamHistory();
+
+  const viewport = $("#examMessages");
+  if (!examSession) {
+    viewport.innerHTML = `<p class="assistant-welcome">${t("examWelcome")}</p>`;
+    return;
+  }
+
+  const difficultyLabel = t(EXAM_DIFFICULTY_KEYS[examSession.difficulty] || "examEasy");
+  const meta = tf("examPaperMeta", { count: examSession.questions.length, difficulty: difficultyLabel });
+  let markup = examBubble("user", examSession.instruction || t("examGenerate"), examSession.files || []);
+  markup += examBubble("assistant", t("examGenerated"));
+
+  if (examResult) {
+    markup += `
+      <section class="exam-result">
+        <div class="exam-score-card">
+          <strong>${examResult.score}%</strong>
+          <span>${t("examScore")} · ${tf("examCorrectCount", { correct: examResult.correctCount, total: examResult.total })}</span>
+        </div>
+        <div class="exam-review">${examResultMarkup()}</div>
+      </section>`;
+  } else {
+    markup += `
+      <section class="exam-paper">
+        <div class="exam-paper-head">
+          <h4>${escapeHtml(examSession.title || t("exam"))}</h4>
+          <p>${escapeHtml(meta)}</p>
+        </div>
+        <div class="exam-questions">${examQuestionsMarkup()}</div>
+        <div class="exam-paper-actions">
+          <button class="primary-button" id="examSubmitButton" type="button">${t("examSubmit")}</button>
+        </div>
+      </section>`;
+  }
+  viewport.innerHTML = markup;
+  updateExamAnswerCount();
+}
+
+function resetExam() {
+  examSession = null;
+  examAnswers = {};
+  examResult = null;
+  $("#examMessage").value = "";
+  clearSelectedFiles($("#examFiles"), $("#examFileNames"));
+  $("#examCountValue").textContent = $("#examCount").value;
+  setExamStatus("");
+  renderExam();
+}
+
+$("#assistantExamToggle").addEventListener("click", () => setExamMode(!examMode));
+$("#examBackButton").addEventListener("click", () => setExamMode(false));
+$("#examNewButton").addEventListener("click", resetExam);
+$("#examCount").addEventListener("input", (event) => { $("#examCountValue").textContent = event.target.value; });
+$("#examComposer").querySelectorAll('input[name="examDifficulty"]').forEach((input) => {
+  input.addEventListener("change", renderExam);
+});
+$("#examFiles").addEventListener("change", (event) => {
+  renderFileChips(event.target, $("#examFileNames"));
+});
+
+$("#examFileNames").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-file-index]");
+  if (!button) return;
+  removeFileAt($("#examFiles"), $("#examFileNames"), Number(button.dataset.fileIndex));
+  setExamStatus(t("fileRemoved"));
+});
+
+$("#examHistoryList").addEventListener("click", (event) => {
+  const deleteButton = event.target.closest("[data-delete-exam-session]");
+  if (deleteButton) {
+    deleteExamSession(deleteButton.dataset.deleteExamSession);
+    return;
+  }
+  const button = event.target.closest("[data-exam-session]");
+  if (button) openExamSession(button.dataset.examSession);
+});
+
+$("#examClearHistory").addEventListener("click", async () => {
+  if (examBusy || !examHistory.length || !confirm(t("examClearHistoryConfirm"))) return;
+  examBusy = true;
+  renderExamHistory();
+  try {
+    await apiRequest("/api/exam/sessions", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    examHistory = [];
+    resetExam();
+    setExamStatus(t("examHistoryDeleted"));
+  } catch (error) {
+    console.error(error);
+    setExamStatus(error.message || t("assistantSendError"));
+  } finally {
+    examBusy = false;
+    renderExamHistory();
+  }
+});
+
+async function deleteExamSession(id) {
+  if (examBusy || !confirm(t("examDeleteConfirm"))) return;
+  examBusy = true;
+  renderExamHistory();
+  try {
+    await apiRequest(`/api/exam/sessions/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    examHistory = examHistory.filter((item) => item.id !== id);
+    if (examSession?.id === id) resetExam();
+    else renderExamHistory();
+    setExamStatus(t("examSessionDeleted"));
+  } catch (error) {
+    console.error(error);
+    setExamStatus(error.message || t("assistantSendError"));
+  } finally {
+    examBusy = false;
+    renderExamHistory();
+  }
+}
+
+function handleExamAnswerInput(event) {
+  if (!examSession || examResult) return;
+  const field = event.target.closest("[data-exam-option], [data-exam-answer]");
+  if (!field) return;
+  const questionId = Number(field.closest("[data-exam-question]")?.dataset.examQuestion);
+  if (!Number.isInteger(questionId)) return;
+  examAnswers[questionId] = field.matches("input[data-exam-option]") ? Number(field.value) : field.value;
+  const questionCard = field.closest(".exam-question");
+  if (questionCard && field.matches("input[data-exam-option]")) {
+    questionCard.querySelectorAll(".exam-option").forEach((option) => option.classList.toggle("selected", option.contains(field)));
+  }
+  updateExamAnswerCount();
+}
+
+$("#examMessages").addEventListener("input", handleExamAnswerInput);
+$("#examMessages").addEventListener("change", handleExamAnswerInput);
+
+$("#examMessages").addEventListener("click", (event) => {
+  if (event.target.closest("#examSubmitButton")) submitExam();
+});
+
+async function openExamSession(id) {
+  if (examBusy) return;
+  setExamStatus(t("examLoading"));
+  try {
+    const result = await apiRequest(`/api/exam/sessions/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${state.authToken}` }
+    });
+    examSession = result.exam;
+    examAnswers = {};
+    examResult = result.exam.result || null;
+    if (examResult) {
+      (examResult.results || []).forEach((item) => {
+        examAnswers[item.questionId] = item.response !== undefined ? item.response : item.selectedIndex;
+      });
+    }
+    setExamStatus("");
+    renderExam();
+    $("#examMessages").scrollTop = $("#examMessages").scrollHeight;
+  } catch (error) {
+    console.error(error);
+    setExamStatus(error.message || t("assistantSendError"));
+  }
+}
+
+$("#examComposer").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (examBusy) return;
+  if (!state.authenticated || !state.authToken) {
+    setExamStatus(t("examNeedAuth"));
+    return;
+  }
+  const form = event.currentTarget;
+  const instruction = form.elements.message.value.trim();
+  if (!instruction) {
+    setExamStatus(t("examNeedInstruction"));
+    form.elements.message.focus();
+    return;
+  }
+  const files = [...$("#examFiles").files];
+  const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+  if (files.length !== 1) {
+    setExamStatus(t("examNeedOneFile"));
+    return;
+  }
+  if (files[0].size > 20 * 1024 * 1024) {
+    setExamStatus(t("examFileLimit"));
+    return;
+  }
+  if (!allowedTypes.includes(files[0].type)) {
+    setExamStatus(t("assistantFileType"));
+    return;
+  }
+  form.elements.message.value = "";
+  clearSelectedFiles($("#examFiles"), $("#examFileNames"));
+  const count = Number($("#examCount").value);
+  if (!Number.isInteger(count) || count < 10 || count > 60) {
+    setExamStatus(t("examCountRange"));
+    return;
+  }
+  const difficulty = form.querySelector('input[name="examDifficulty"]:checked')?.value || "easy";
+
+  examBusy = true;
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+  setExamStatus(t("examPreparing"));
+  try {
+    const encodedFiles = await Promise.all(files.map(async (file) => ({
+      name: file.name,
+      mimeType: file.type,
+      data: await readAssistantFile(file)
+    })));
+    const result = await apiRequest("/api/exam/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ difficulty, count, instruction, language: state.lang, files: encodedFiles })
+    });
+    examSession = result.exam;
+    examAnswers = {};
+    examResult = null;
+    setExamStatus("");
+    renderExam();
+    await loadExamSessions();
+    $("#examMessages").scrollTop = $("#examMessages").scrollHeight;
+  } catch (error) {
+    console.error(error);
+    setExamStatus(error.message || t("examNoQuestions"));
+  } finally {
+    examBusy = false;
+    button.disabled = false;
+  }
+});
+
+async function submitExam() {
+  if (examBusy || !examSession || examResult) return;
+  if (!confirm(t("examConfirmSubmit"))) return;
+  const answers = examSession.questions
+    .filter((question) => examQuestionAnswered(question))
+    .map((question) => {
+      const answer = examAnswers[question.id];
+      return question.type === "fill" || question.type === "essay"
+        ? { questionId: question.id, answer: String(answer || "") }
+        : { questionId: question.id, optionIndex: answer };
+    });
+  examBusy = true;
+  setExamStatus(t("examCorrecting"));
+  try {
+    const result = await apiRequest("/api/exam/grade", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.authToken}` },
+      body: JSON.stringify({ examId: examSession.id, answers })
+    });
+    examResult = result.result;
+    setExamStatus("");
+    renderExam();
+    await loadExamSessions();
+    $("#examMessages").scrollTop = $("#examMessages").scrollHeight;
+  } catch (error) {
+    console.error(error);
+    setExamStatus(error.message || t("assistantSendError"));
+  } finally {
+    examBusy = false;
+  }
+}
+
 $("#voiceAttachmentFiles").addEventListener("change", (event) => {
   const files = [...event.target.files];
   const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-  if (files.length > 3 || files.some((file) => !allowedTypes.includes(file.type)) || files.reduce((size, file) => size + file.size, 0) > 6 * 1024 * 1024) {
+  if (files.length > 3 || files.some((file) => !allowedTypes.includes(file.type)) || files.reduce((size, file) => size + file.size, 0) > 20 * 1024 * 1024) {
     $("#voiceAttachmentNames").textContent = t("assistantFileLimit");
     event.target.value = "";
     voicePendingFiles = [];
@@ -2923,7 +4599,7 @@ function voiceHandleLogoutConfirmation(text) {
   const normalized = String(text || "").toLowerCase().trim();
   if (/(نعم|ايوه|أيوه|موافق|نفذ|yes|yeah|confirm|okay|ok)/i.test(normalized)) {
     voicePendingLogout = false;
-    $("#logoutButton").click();
+    logoutAccount();
   } else if (/(لا|لأ|الغى|إلغاء|no|cancel)/i.test(normalized)) {
     voicePendingLogout = false;
   }
@@ -3376,6 +5052,15 @@ $("#voiceClearConversations").addEventListener("click", async () => {
   renderVoice();
 });
 
+// Any selected text is read aloud immediately — no icon or extra click needed.
+document.addEventListener("selectionchange", scheduleSelectionRead);
+document.addEventListener("mouseup", scheduleSelectionRead);
+document.addEventListener("keyup", (event) => {
+  if (event.key === "Escape") stopTtsAudio();
+  else scheduleSelectionRead();
+});
+document.addEventListener("touchend", scheduleSelectionRead);
+
 function boot() {
   if (!localStorage.getItem("nexora_dark_theme_restored_v2")) {
     localStorage.setItem("nexora_theme", "dark");
@@ -3383,6 +5068,8 @@ function boot() {
   }
   applyTheme();
   applyLanguage();
+  renderCairoClock();
+  setInterval(renderCairoClock, 1000);
   const lastAccount = localStorage.getItem("nexora_last_account") || "";
   $("#authIdentity").value = lastAccount;
   $("#platform").classList.add("hidden");

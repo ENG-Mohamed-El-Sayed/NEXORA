@@ -4,14 +4,22 @@
   "description": "NEXORA - local-first educational platform built with Express, HTML, CSS, and JavaScript.",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "migrate": "node scripts/migrate.js",
+    "test": "node --test --test-concurrency=1 --test-force-exit"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0",
     "express": "^4.19.2",
     "mysql2": "^3.24.6",
     "nodemailer": "^10.5.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@levischuck/tiny-cbor": "^0.2.11",
+    "puppeteer-core": "^24.43.1"
   }
 }
