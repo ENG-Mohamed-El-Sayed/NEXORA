@@ -209,7 +209,7 @@
       </label>
       <label>
         <span id="authPasswordLabel" data-i18n="authPasswordLabel">Password</span>
-        <input name="password" type="password" required minlength="4" autocomplete="current-password" dir="auto" lang="ar" data-i18n-placeholder="authPasswordPlaceholder" placeholder="At least 4 characters">
+        <input name="password" type="password" required minlength="4" autocomplete="current-password" dir="auto" lang="ar" data-i18n-placeholder="authPasswordPlaceholder" placeholder="At least 4 letters or digits">
       </label>
       <label class="auth-code-field hidden">
         <span data-i18n="otpCode">OTP code</span>
@@ -333,6 +333,23 @@
             <button class="primary-button" data-i18n="buildRoadmap">Build roadmap</button>
           </form>
           <div class="roadmap" id="roadmapList"></div>
+          <section class="future-chat-panel" id="futureChatPanel">
+            <div class="future-chat-head">
+              <div>
+                <h3 data-i18n="futureChatTitle">Ask the Future Map coach</h3>
+                <p data-i18n="futureChatHint">Grounded in your assessment and roadmap.</p>
+              </div>
+              <button class="ghost-button" id="futureChatClear" type="button" data-i18n="clearFutureChat">Clear chat</button>
+            </div>
+            <div id="futureChatMessages" class="assistant-messages future-chat-messages" aria-live="polite"></div>
+            <p id="futureChatStatus" class="assistant-status" role="status"></p>
+            <form id="futureChatForm" class="assistant-form">
+              <textarea id="futureChatInput" name="message" rows="3" maxlength="4000" data-i18n-placeholder="futureChatPh" placeholder="Ask about your future, career, or roadmap"></textarea>
+              <div class="assistant-form-actions">
+                <button class="primary-button" type="submit" data-i18n="sendMessage">Send</button>
+              </div>
+            </form>
+          </section>
         </section>
 
         <section class="view" id="view-school">

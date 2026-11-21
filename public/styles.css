@@ -1357,6 +1357,17 @@ body.modal-open { overflow: hidden; }
 .assistant-file-button input { position: absolute; z-index: 2; inset: 0; width: 100%; min-height: 100%; opacity: 0; cursor: pointer; }
 .assistant-privacy { font-size: 0.78rem; }
 
+.future-chat-panel { display: grid; gap: 12px; margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.future-chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.future-chat-head h3 { margin: 0 0 4px; }
+.future-chat-head p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.future-chat-messages { max-height: 420px; min-height: 140px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0, 0, 0, 0.12); }
+@media (max-width: 640px) {
+  .future-chat-panel { padding: 14px; }
+  .future-chat-messages { max-height: 360px; }
+  .future-chat-head .ghost-button { width: 100%; }
+}
+
 .assistant-exam-toggle {
   /* Match the Send button (.primary-button); only stop flex stretch in .tool-header. */
   align-self: center;
@@ -2038,6 +2049,16 @@ body.light .sis-mini-ring span {
 .sis-bar small {
   color: var(--muted);
   font-size: 0.74rem;
+}
+
+#sisHoursChart .sis-bar {
+  flex: 1 0 72px;
+  min-width: 72px;
+}
+
+#sisHoursChart .sis-bar small {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .sis-achievements {

@@ -33,48 +33,31 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const GEMINI_VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || "gemini-3.8-live";
 const PASSWORD_MIN_LENGTH = 4;
 const PASSWORD_MAX_LENGTH = 1024;
+const NEW_PASSWORD_PATTERN = /^[\p{L}\p{N}]+$/u;
+
+function isValidNewPassword(password) {
+  return password.length >= PASSWORD_MIN_LENGTH && password.length <= PASSWORD_MAX_LENGTH && NEW_PASSWORD_PATTERN.test(password);
+}
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const assistantRequests = new Map();
 const voiceRequests = new Map();
 const ttsRequests = new Map();
-// Munsit is an Arabic voice API. The key and model/voice settings stay on the
-// server: the browser only asks /api/tts to read a short piece of text aloud.
-const MUNSIT_API_KEY = process.env.MUNSIT_API_KEY || "";
-const MUNSIT_BASE_URL = (process.env.MUNSIT_BASE_URL || "https://api.munsit.com/api/v1").replace(/\/+$/, "");
-const MUNSIT_MODEL_ID = process.env.MUNSIT_MODEL_ID || "faseeh-v1-preview";
-// Munsit has no Egyptian-dialect voice yet; Lama (urban Hijazi, female) is the
-// Munsit has no Egyptian/Levantine voice. Omar (urban Hijazi male) is the
-// closest relaxed, conversational match. Override MUNSIT_VOICE_ID in .env if needed.
-const MUNSIT_VOICE_ID = process.env.MUNSIT_VOICE_ID || "ar-hijazi-male-1";
-const MUNSIT_SAMPLE_RATE = Number(process.env.MUNSIT_SAMPLE_RATE || 24000);
-const MUNSIT_STABILITY = Math.min(1, Math.max(0, Number(process.env.MUNSIT_STABILITY || 0.5)));
-const MUNSIT_SPEED = Math.min(1.5, Math.max(0.5, Number(process.env.MUNSIT_SPEED || 0.95)));
+// ElevenLabs text-to-speech. The key and voice settings stay on the server:
+// the browser only asks /api/tts to read a short piece of text aloud.
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || "";
+const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
+const ELEVENLABS_MODEL_ID = process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2";
+const ELEVENLABS_STABILITY = Math.min(1, Math.max(0, Number(process.env.ELEVENLABS_STABILITY || 0.45)));
+const ELEVENLABS_SIMILARITY = Math.min(1, Math.max(0, Number(process.env.ELEVENLABS_SIMILARITY || 0.75)));
 const TTS_MAX_CHARS = 800;
 const TTS_CACHE_LIMIT = 200;
 const ttsAudioCache = new Map();
-// Munsit allows only one concurrent generation on this plan. Serialize calls
-// so a second selection during the greeting does not hit a 429 and go silent.
-let ttsBusy = Promise.resolve();
-async function acquireTtsLock() {
-  let release;
-  const next = new Promise((resolve) => { release = resolve; });
-  const previous = ttsBusy;
-  ttsBusy = previous.then(() => next);
-  await previous;
-  return release;
-}
-// Outbound calls to Munsit/Gemini can fail when the network is down. They all
-// have graceful fallbacks, so keep those expected failures out of the console
-// unless NEXORA_DEBUG=1 is set.
+// Outbound calls to ElevenLabs/Gemini can fail when the network is down. They
+// have graceful fallbacks, so keep expected failures out of the console unless
+// NEXORA_DEBUG=1 is set.
 function logSoft(...args) {
   if (process.env.NEXORA_DEBUG === "1") console.warn(...args);
 }
-// One failed Munsit call pauses further attempts for a minute instead of
-// retrying on every selection/greeting and repeating the same failure.
-const TTS_COOLDOWN_MS = 60_000;
-let ttsUnavailableUntil = 0;
-function markTtsUnavailable() { ttsUnavailableUntil = Date.now() + TTS_COOLDOWN_MS; }
-function isTtsUnavailable() { return Date.now() < ttsUnavailableUntil; }
 // /api/tts is best-effort. Answering with 200 + a marker keeps the browser from
 // printing "Failed to load resource" for an expected provider outage.
 function ttsUnavailable(res) {
@@ -823,6 +806,7 @@ function createProfile(displayName, accountId) {
     hub: { groups: [], joinedGroupIds: [], posts: [], questions: [], notes: [], subjects: [], resources: [], points: 0, badges: ["New Member"], unlocked: [] },
     inc: null,
     assistantChats: [],
+    futureChats: [],
     voiceConversations: []
   };
 }
@@ -848,6 +832,7 @@ function getAccountForAssistant(accountId, res) {
     return null;
   }
   account.data.assistantChats = Array.isArray(account.data.assistantChats) ? account.data.assistantChats : [];
+  account.data.futureChats = Array.isArray(account.data.futureChats) ? account.data.futureChats : [];
   return { normalizedId, account, store };
 }
 
@@ -874,35 +859,16 @@ function voiceRateLimit(req, res, next) {
 
 function ttsCacheKey(text) {
   return crypto.createHash("sha256")
-    .update(`${MUNSIT_MODEL_ID}|${MUNSIT_VOICE_ID}|${MUNSIT_STABILITY}|${MUNSIT_SPEED}|${MUNSIT_SAMPLE_RATE}|${text}`)
+    .update(`${ELEVENLABS_MODEL_ID}|${ELEVENLABS_VOICE_ID}|${ELEVENLABS_STABILITY}|${ELEVENLABS_SIMILARITY}|${text}`)
     .digest("hex");
 }
 
 function sendCachedTts(res, audio) {
-  res.setHeader("Content-Type", "audio/wav");
+  res.setHeader("Content-Type", "audio/mpeg");
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-TTS-Cache", "HIT");
   res.setHeader("Content-Length", audio.length);
   res.send(audio);
-}
-
-function pcmChunksToWav(chunks, sampleRate) {
-  const pcm = Buffer.concat(chunks);
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + pcm.length, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 36);
-  header.write("data", 38);
-  header.writeUInt32LE(pcm.length, 40);
-  return Buffer.concat([header, pcm]);
 }
 
 function ttsRateLimit(req, res, next) {
@@ -921,7 +887,7 @@ function ttsRateLimit(req, res, next) {
 }
 
 async function createTtsHandler(req, res) {
-  if (!MUNSIT_API_KEY) return res.status(503).json({ message: "Read-aloud is not configured on this server yet." });
+  if (!ELEVENLABS_API_KEY) return res.status(503).json({ message: "Read-aloud is not configured on this server yet." });
 
   const rawText = typeof req.body?.text === "string" ? req.body.text : "";
   const text = rawText.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, TTS_MAX_CHARS);
@@ -930,35 +896,32 @@ async function createTtsHandler(req, res) {
   const cacheKey = ttsCacheKey(text);
   const cached = ttsAudioCache.get(cacheKey);
   if (cached) return sendCachedTts(res, cached);
-  // Cached audio above still works while the provider is cooling down.
-  if (isTtsUnavailable()) return ttsUnavailable(res);
 
-  const release = await acquireTtsLock();
   const controller = new AbortController();
-  // One deadline for the whole upstream call: connection, headers, stream read
-  // and non-stream download. A stalled reader used to hold the TTS lock forever.
-  const timeout = setTimeout(() => controller.abort(), 30_000);
+  // One deadline for the whole upstream call, including reading the body.
+  const timeout = setTimeout(() => controller.abort(), 15_000);
   try {
-    const stream = req.body?.stream === true;
-    const sampleRate = Number.isFinite(MUNSIT_SAMPLE_RATE) ? MUNSIT_SAMPLE_RATE : 24000;
     let upstream;
     try {
-      upstream = await fetch(`${MUNSIT_BASE_URL}/text-to-speech/${encodeURIComponent(MUNSIT_MODEL_ID)}`, {
+      upstream = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(ELEVENLABS_VOICE_ID)}`, {
         method: "POST",
-        headers: { "x-api-key": MUNSIT_API_KEY, "Content-Type": "application/json" },
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+          Accept: "audio/mpeg"
+        },
         body: JSON.stringify({
-          voice_id: MUNSIT_VOICE_ID,
           text,
-          stability: MUNSIT_STABILITY,
-          speed: MUNSIT_SPEED,
-          streaming: stream,
-          sample_rate: sampleRate
+          model_id: ELEVENLABS_MODEL_ID,
+          voice_settings: {
+            stability: ELEVENLABS_STABILITY,
+            similarity_boost: ELEVENLABS_SIMILARITY
+          }
         }),
         signal: controller.signal
       });
     } catch (error) {
-      markTtsUnavailable();
-      logSoft("Munsit text-to-speech request failed:", error.name === "AbortError" ? "timeout" : error.message);
+      logSoft("ElevenLabs text-to-speech request failed:", error.name === "AbortError" ? "timeout" : error.message);
       return ttsUnavailable(res);
     }
 
@@ -966,61 +929,23 @@ async function createTtsHandler(req, res) {
       let detail = "";
       try {
         const body = await upstream.json();
-        detail = String(body.errorMessage || body.message || body.errorCode || "");
-      } catch { /* Munsit error bodies are not always JSON */ }
-      logSoft("Munsit text-to-speech error:", upstream.status, detail);
-      markTtsUnavailable();
+        detail = String(body?.detail?.message || body.message || body.error || "");
+      } catch { /* ElevenLabs error bodies are not always JSON */ }
+      logSoft("ElevenLabs text-to-speech error:", upstream.status, detail);
       return ttsUnavailable(res);
-    }
-
-    res.setHeader("Cache-Control", "private, no-store");
-    res.setHeader("X-TTS-Cache", "MISS");
-
-    if (stream && upstream.body) {
-      // Relay raw PCM as it is generated so playback can start in ~0.5s.
-      res.setHeader("Content-Type", `audio/raw;codec=pcm16;rate=${sampleRate};channels=1`);
-      res.setHeader("X-TTS-Sample-Rate", String(sampleRate));
-      const reader = upstream.body.getReader();
-      const chunks = [];
-      let total = 0;
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = Buffer.from(value);
-          if (!chunk.length) continue;
-          chunks.push(chunk);
-          total += chunk.length;
-          res.write(chunk);
-        }
-      } catch (error) {
-        markTtsUnavailable();
-        logSoft("Munsit streaming read failed:", error.message);
-        res.end();
-        return;
-      }
-      res.end();
-      if (total) {
-        const wav = pcmChunksToWav(chunks, sampleRate);
-        ttsAudioCache.set(cacheKey, wav);
-        while (ttsAudioCache.size > TTS_CACHE_LIMIT) ttsAudioCache.delete(ttsAudioCache.keys().next().value);
-      }
-      return;
     }
 
     const audio = Buffer.from(await upstream.arrayBuffer());
-    if (!audio.length) {
-      markTtsUnavailable();
-      return ttsUnavailable(res);
-    }
+    if (!audio.length) return ttsUnavailable(res);
     ttsAudioCache.set(cacheKey, audio);
     while (ttsAudioCache.size > TTS_CACHE_LIMIT) ttsAudioCache.delete(ttsAudioCache.keys().next().value);
-    res.setHeader("Content-Type", "audio/wav");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-TTS-Cache", "MISS");
+    res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Content-Length", audio.length);
     res.send(audio);
   } finally {
     clearTimeout(timeout);
-    release();
   }
 }
 
@@ -1620,7 +1545,7 @@ function normalizedVoiceModel() {
 const voiceActionDeclarations = [
   {
     name: "navigate",
-    description: "Immediately open the requested existing NEXORA page or section. You MUST call this function for every navigation request instead of saying you cannot navigate. Use voice for the Voice Assistant and platforms for the dashboard. Arabic mappings: مركز الطلاب=student_hub, خريطة المستقبل=future_map, البقاء في المدرسة=stay_in_school, التعلم الشامل=inclusive_learning, المساعد الشخصي=personal_assistant, المساعد الصوتي=voice, تفاصيل الحساب/الحساب=profile, الرئيسية=home. English mappings: Student Hub=student_hub, Future Map=future_map, Stay in School=stay_in_school, Inclusive Learning=inclusive_learning, Personal Assistant=personal_assistant, Voice Assistant=voice, account details/profile=profile, home=home.",
+    description: "Immediately open the requested existing NEXORA page or section. You MUST call this function for every navigation request instead of saying you cannot navigate. Arabic mappings: مركز الطلاب=student_hub, خريطة المستقبل=future_map, البقاء في المدرسة=stay_in_school, التعلم الشامل=inclusive_learning, المساعد الشخصي=personal_assistant, المساعد الصوتي=voice, تفاصيل الحساب/الحساب=profile, الرئيسية=home. English mappings: Student Hub=student_hub, Future Map=future_map, Stay in School=stay_in_school, Inclusive Learning=inclusive_learning, Personal Assistant=personal_assistant, Voice Assistant=voice, account details/profile=profile, home=home.",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -1629,6 +1554,7 @@ const voiceActionDeclarations = [
           enum: [
             "home", "platforms", "future_map", "stay_in_school", "student_hub",
             "inclusive_learning", "personal_assistant", "voice", "profile",
+            "settings", "exam", "future_chat",
             "future", "school", "stay_school", "hub", "assistant", "inclusive",
             "study_goals", "weekly_planner", "study_tasks", "study_progress",
             "study_timer", "achievements",
@@ -1676,11 +1602,100 @@ const voiceActionDeclarations = [
   },
   {
     name: "manage_account",
-    description: "Open account profile or request logout. Logout always requires the user's explicit confirmation.",
+    description: "Open the account profile or site settings, or request logout. Logout always requires the user's explicit yes/no confirmation.",
     parameters: {
       type: "OBJECT",
       properties: {
-        action: { type: "STRING", enum: ["open_profile", "logout"] }
+        action: { type: "STRING", enum: ["open_profile", "open_settings", "logout"] }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "hub_action",
+    description: "Control Student Hub. Use for creating or joining a study group, posting a discussion, sending a message in a study group, asking a question, adding a note or resource, and changing whether group chat is shared on the public QR profile. Ask for the text when the user did not say it. Never invent someone else's words; always use what the user actually said.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["create_group", "join_group", "post_message", "send_group_message", "ask_question", "add_note", "add_resource", "toggle_consent", "list"] },
+        title: { type: "STRING", description: "Group name, note/resource title, or short title." },
+        body: { type: "STRING", description: "The message, question, or note content spoken by the user." },
+        group: { type: "STRING", description: "Name of an existing study group to join or message." },
+        subject: { type: "STRING", description: "Subject or category for a group, question, note or resource." },
+        url: { type: "STRING", description: "Web link for a resource, when the user gives one." },
+        enabled: { type: "BOOLEAN", description: "true to share a group chat publicly, false to keep it private." }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "qr_action",
+    description: "Show, copy, download, regenerate or revoke the user's own NEXORA student QR public link. Regenerating or revoking is irreversible and always requires the user's explicit yes/no confirmation before it happens.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["show", "copy", "download", "regenerate", "revoke"] }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "future_chat",
+    description: "Ask the smarter NEXORA Future Map coach a question about the student's assessment, roadmap, career direction, courses, projects or weekly plan. Use this whenever the user asks for advice about their future or roadmap, not navigate.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        message: { type: "STRING", description: "The full question spoken by the user." }
+      },
+      required: ["message"]
+    }
+  },
+  {
+    name: "assistant_chat",
+    description: "Ask the NEXORA Personal Assistant a general question, start a new chat, or delete all chats. Deleting all chats requires explicit yes/no confirmation.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["ask", "new_chat", "clear_chats"] },
+        message: { type: "STRING", description: "The question for the assistant when action is ask." }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "exam_action",
+    description: "Open the exam area, prepare a new exam, submit the current exam, or show exam history. Creating an exam needs an attached file, so tell the user to attach one when you open the exam form.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["open", "new", "submit", "history"] },
+        instruction: { type: "STRING", description: "What the exam should cover, when action is new." },
+        difficulty: { type: "STRING", enum: ["easy", "medium", "hard", "deadly"] },
+        count: { type: "NUMBER", description: "Number of questions, 10 to 60." }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "study_action",
+    description: "Control Stay In School: add a study goal, add a daily task, or start/pause/reset the study timer.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["add_goal", "add_task", "start_timer", "pause_timer", "reset_timer"] },
+        title: { type: "STRING", description: "Goal or task title spoken by the user." }
+      },
+      required: ["action"]
+    }
+  },
+  {
+    name: "read_aloud",
+    description: "Read a short piece of text aloud with the NEXORA voice, or stop the current reading.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        action: { type: "STRING", enum: ["read", "stop"] },
+        text: { type: "STRING", description: "Text to read aloud when action is read." }
       },
       required: ["action"]
     }
@@ -1698,10 +1713,16 @@ function getVoiceInstructions(language, displayName) {
     "Use a warm, natural female voice with human-like pacing, short pauses, expressive but subtle emphasis, and clear pronunciation. Do not sound robotic or read punctuation aloud.",
     "For every request to open, go to, show, enter, or navigate to any NEXORA page or section, you MUST call navigate with the matching target. Do not merely explain that you can navigate and do not refuse. Wait for the function result, then confirm it briefly.",
     "For every request to change the website theme, language, font size, contrast, reading mode, dyslexia mode, or color theme, immediately call set_theme, set_language, or set_accessibility. Never say that these controls are unavailable.",
-    "Use manage_account for profile or logout requests. For logout, the function will require confirmation; ask the user to say yes or no and do not claim that logout happened before confirmation.",
-    "Examples: 'افتح مركز الطلاب' -> navigate({target:'student_hub'}); 'افتح تفاصيل الحساب' -> navigate({target:'profile'}); 'open Student Hub' -> navigate({target:'student_hub'}); 'open account details' -> navigate({target:'profile'}).",
-    "You may use only the declared NEXORA navigation, theme, and language functions. Never claim an action succeeded unless the client returns a success response.",
-    "Never execute or generate JavaScript, shell commands, SQL, arbitrary URLs, or unrestricted API requests. Ask for confirmation before any irreversible action; no irreversible actions are currently available."
+    "Student Hub requests MUST call hub_action: create/join a study group, post a discussion, send a group message, ask a question, add a note or resource, show the hub, or change public-chat consent. Use the exact words the user said for the message body; do not make up content. If a needed detail is missing, ask for it instead of guessing.",
+    "Requests about the user's own QR code MUST call qr_action. Show/copy are immediate. Regenerate and revoke require confirmation: the function returns confirmationRequired, so ask the user to say yes or no and never claim it happened before they confirm.",
+    "Any question about the student's future, career, roadmap, subjects, courses, projects or weekly plan MUST call future_chat with the full question so the smarter Future Map coach can answer using their real assessment. Do not answer these from general knowledge.",
+    "General knowledge questions and requests to chat with the Personal Assistant MUST call assistant_chat. Use new_chat for a fresh chat and clear_chats only after yes/no confirmation.",
+    "Exam requests MUST call exam_action. Creating an exam needs a file attachment, so when opening the exam form tell the user to attach the PDF or image. Do not pretend an exam was generated without the file.",
+    "Study planning requests MUST call study_action for goals, tasks and the timer, and read-aloud requests MUST call read_aloud.",
+    "Use manage_account for profile, settings or logout requests. For logout, the function will require confirmation; ask the user to say yes or no and do not claim that logout happened before confirmation.",
+    "Examples: 'افتح مركز الطلاب' -> navigate({target:'student_hub'}); 'اعمل مجموعة رياضة' -> hub_action({action:'create_group', title:'رياضة'}); 'اسأل خريطة المستقبل هدرس إيه' -> future_chat({message:'هدرس إيه؟'}); 'انسخ رابط الـ QR' -> qr_action({action:'copy'}); 'افتح تفاصيل الحساب' -> navigate({target:'profile'}).",
+    "You may use only the declared NEXORA functions. Never claim an action succeeded unless the client returns a success response. If a function returns ok:false, say so honestly and offer the closest alternative.",
+    "Never execute or generate JavaScript, shell commands, SQL, arbitrary URLs, or unrestricted API requests. Ask for confirmation before any irreversible action such as logout, QR regenerate/revoke, or deleting chats."
   ].join("\n");
 }
 
@@ -1944,6 +1965,132 @@ async function assistantChatHandler(req, res) {
     return res.status(500).json({ message: "Gemini replied, but the conversation could not be saved." });
   }
   res.json({ chat });
+}
+
+function buildFutureContext(account) {
+  const user = account.data.user || {};
+  const assessment = user.assessment && typeof user.assessment === "object" ? user.assessment : {};
+  const legacy = user.assessments && typeof user.assessments === "object" ? user.assessments : {};
+  const pick = (key) => {
+    const value = assessment[key] ?? legacy[key];
+    return value === undefined || value === null ? "" : String(value).trim().slice(0, 300);
+  };
+  const profile = {
+    personality: pick("personality"),
+    interests: pick("interests"),
+    skills: pick("skills"),
+    career: pick("career"),
+    university: pick("university")
+  };
+  const roadmap = Array.isArray(user.roadmap)
+    ? user.roadmap.filter((item) => typeof item === "string" && item.trim()).slice(0, 30).map((item) => item.trim().slice(0, 300))
+    : [];
+  const goals = Array.isArray(account.data.sis?.goals)
+    ? account.data.sis.goals.slice(0, 10).map((goal) => String(goal?.title || goal?.name || goal?.text || "").trim()).filter(Boolean)
+    : [];
+  return {
+    assessment: Object.fromEntries(Object.entries(profile).filter(([, value]) => value)),
+    roadmap,
+    points: Number(user.points) || 0,
+    badges: Array.isArray(user.badges) ? user.badges.slice(0, 12).map((badge) => String(badge).slice(0, 80)) : [],
+    studyGoals: goals
+  };
+}
+
+const FUTURE_CHAT_SYSTEM_INSTRUCTION = `You are the NEXORA Future Map coach — a smart, practical career and learning advisor inside the NEXORA education platform.
+You are given the student's real assessment answers, their saved roadmap, points, badges and study goals as JSON context. Use them in every answer.
+Rules:
+- Answer in the same language as the student's message (Arabic for Arabic, English for English). Use clear, friendly Egyptian-friendly Arabic when writing in Arabic.
+- Ground every suggestion in the supplied context. Refer to their actual interests, skills, personality, target career and university by name.
+- Be genuinely useful: give concrete next steps, short weekly actions, suitable school subjects, project ideas, free courses or scholarships to look for, and how to measure progress. Prefer a short numbered plan over vague advice.
+- When the context is missing a detail, ask one focused follow-up question instead of inventing facts. Never claim admission, enrollment, grades, or opportunities the student did not mention.
+- If the student asks you to change the roadmap, suggest the exact new steps but make clear the saved roadmap only changes when they press "Build roadmap".
+- Keep replies focused (under 350 words) and end with one useful question or a clear next action.
+- Your name is NEXORA. Never call yourself "Personal Assistant" or "المساعد الشخصي".`;
+
+async function futureMapChatHandler(req, res) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return res.status(503).json({ message: "The Future Map coach is not configured yet. Add GEMINI_API_KEY to the server environment." });
+
+  const { message } = req.body || {};
+  if (typeof message !== "string" || !message.trim() || message.length > 4000) {
+    return res.status(400).json({ message: "Enter a message of up to 4,000 characters." });
+  }
+  const record = getAccountForAssistant(req.assistantAccountId, res);
+  if (!record) return;
+
+  const chats = record.account.data.futureChats;
+  const history = chats.slice(-20).map((item) => ({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(item.content || "").slice(0, 4000) }]
+  }));
+  const context = buildFutureContext(record.account);
+  const model = /^[A-Za-z0-9._-]{1,100}$/.test(GEMINI_MODEL) ? GEMINI_MODEL : "gemini-3.5-flash-lite";
+
+  let response;
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(60_000),
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: `${FUTURE_CHAT_SYSTEM_INSTRUCTION}\n\nSTUDENT CONTEXT (JSON):\n${JSON.stringify(context)}` }]
+        },
+        contents: [...history, { role: "user", parts: [{ text: message.trim() }] }],
+        generationConfig: { maxOutputTokens: 2048, temperature: 0.65 }
+      })
+    });
+  } catch (error) {
+    console.error("Future Map Gemini request failed:", error);
+    return res.status(502).json({ message: "Could not reach the Future Map coach. Please try again shortly." });
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    console.error("Future Map Gemini returned an invalid response:", error);
+    return res.status(502).json({ message: "The Future Map coach returned an invalid response. Please try again." });
+  }
+  if (!response.ok) {
+    console.error("Future Map Gemini request failed:", response.status, result?.error?.message || response.statusText);
+    return res.status(502).json({ message: "The Future Map coach could not process the request. Check the model, API key, and quota." });
+  }
+  const reply = (result.candidates?.[0]?.content?.parts || [])
+    .map((part) => part.text || "")
+    .join("")
+    .trim();
+  if (!reply) return res.status(502).json({ message: "The Future Map coach returned an empty response. Please try again." });
+
+  const now = new Date().toISOString();
+  chats.push(
+    { role: "user", content: message.trim(), createdAt: now },
+    { role: "assistant", content: reply, createdAt: now }
+  );
+  if (chats.length > 50) chats.splice(0, chats.length - 50);
+  record.account.updatedAt = now;
+  try {
+    await writeStore(record.store);
+  } catch (error) {
+    console.error("Could not save the Future Map conversation:", error);
+    return res.status(500).json({ message: "The coach replied, but the conversation could not be saved." });
+  }
+  res.json({ messages: chats.slice(-40), context });
+}
+
+async function getFutureChatsHandler(req, res) {
+  const record = getAccountForAssistant(req.assistantAccountId, res);
+  if (!record) return;
+  res.json({ messages: (record.account.data.futureChats || []).slice(-40) });
+}
+
+async function clearFutureChatsHandler(req, res) {
+  const record = getAccountForAssistant(req.assistantAccountId, res);
+  if (!record) return;
+  record.account.data.futureChats = [];
+  record.account.updatedAt = new Date().toISOString();
+  await writeStore(record.store);
+  res.json({ ok: true });
 }
 
 function getAccountForExam(accountId, res) {
@@ -2406,10 +2553,10 @@ async function loginHandler(req, res) {
   const registering = req.authMode === "register";
 
   if (!requestedAccountId || !password || password.length > PASSWORD_MAX_LENGTH || (registering && displayName.length < 2)) {
-    return res.status(400).json({ message: registering ? `Enter a display name and a password of at least ${PASSWORD_MIN_LENGTH} characters.` : "Enter your account ID and password." });
+    return res.status(400).json({ message: registering ? `Enter a display name and a password of at least ${PASSWORD_MIN_LENGTH} letters or digits.` : "Enter your account ID and password." });
   }
-  if (registering && password.length < PASSWORD_MIN_LENGTH) {
-    return res.status(400).json({ message: `Choose a password of at least ${PASSWORD_MIN_LENGTH} characters.` });
+  if (registering && !isValidNewPassword(password)) {
+    return res.status(400).json({ message: `Choose a password of at least ${PASSWORD_MIN_LENGTH} letters or digits, with no spaces or symbols.` });
   }
 
   const store = readStore();
@@ -2513,8 +2660,8 @@ async function confirmPasswordResetHandler(req, res) {
   const accountId = accountIdFromName(req.body.accountId);
   const code = normalizeOtpCode(req.body.code);
   const password = String(req.body.password || "");
-  if (!accountId || code.length !== 6 || password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
-    return res.status(400).json({ message: `Enter your account ID, the six-digit code, and a password of at least ${PASSWORD_MIN_LENGTH} characters.` });
+  if (!accountId || code.length !== 6 || !isValidNewPassword(password)) {
+    return res.status(400).json({ message: `Enter your account ID, the six-digit code, and a password of at least ${PASSWORD_MIN_LENGTH} letters or digits, with no spaces or symbols.` });
   }
   const [tokens] = await databasePool.query("SELECT id FROM password_reset_tokens WHERE account_id = ? AND code_hash = ? AND used_at IS NULL AND expires_at > NOW(3) ORDER BY id DESC LIMIT 1", [accountId, hashResetCode(accountId, code)]);
   if (!tokens.length) return res.status(400).json({ message: "This reset code is invalid or has expired." });
@@ -2546,6 +2693,7 @@ async function saveAccountHandler(req, res) {
     hub: accountHubPersonal(req.body.hub || account.data.hub),
     inc: req.body.inc ?? account.data.inc,
     assistantChats: Array.isArray(account.data.assistantChats) ? account.data.assistantChats : [],
+    futureChats: Array.isArray(account.data.futureChats) ? account.data.futureChats : [],
     voiceConversations: Array.isArray(account.data.voiceConversations) ? account.data.voiceConversations : []
   };
   account.updatedAt = new Date().toISOString();
@@ -2852,6 +3000,9 @@ app.get("/api/assistant/chats", requireAccountToken, loadAssistantChatsHandler);
 app.delete("/api/assistant/chats", requireAccountToken, asyncHandler(deleteAssistantChatsHandler));
 app.delete("/api/assistant/chats/:chatId", requireAccountToken, asyncHandler(deleteAssistantChatHandler));
 app.post("/api/assistant/chat", requireAccountToken, assistantRateLimit, asyncHandler(assistantChatHandler));
+app.get("/api/future/chats", requireAccountToken, asyncHandler(getFutureChatsHandler));
+app.delete("/api/future/chats", requireAccountToken, asyncHandler(clearFutureChatsHandler));
+app.post("/api/future/chat", requireAccountToken, assistantRateLimit, asyncHandler(futureMapChatHandler));
 app.post("/api/exam/generate", requireAccountToken, assistantRateLimit, asyncHandler(examGenerateHandler));
 app.get("/api/exam/sessions", requireAccountToken, examSessionsListHandler);
 app.get("/api/exam/sessions/:id", requireAccountToken, examSessionDetailHandler);

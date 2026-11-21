@@ -114,7 +114,7 @@ async function api(pathname, options = {}) {
 async function registerAccount(prefix) {
   const stamp = Date.now();
   const displayName = `${prefix} ${stamp} ${crypto.randomInt(1000, 9999)}`;
-  const password = "TestPass!2345";
+  const password = "TestPass2345";
   const email = `nexora.test.${stamp}.${crypto.randomInt(1000, 9999)}@gmail.com`;
   const result = await api("/api/auth/register", {
     method: "POST",
@@ -474,6 +474,12 @@ test("password reset confirmation enforces the minimum password length", async (
   });
   assert.equal(shortPassword.status, 400);
   assert.match(shortPassword.json.message, /at least 4/i);
+  const symbolPassword = await api("/api/auth/password-reset/confirm", {
+    method: "POST",
+    body: { accountId: account.accountId, code: "123456", password: "abcd!234" }
+  });
+  assert.equal(symbolPassword.status, 400);
+  assert.match(symbolPassword.json.message, /letters or digits/i);
 });
 
 test("Camera face scan enrollment, sign-in, and removal work in a real browser", { timeout: 180000 }, async () => {
