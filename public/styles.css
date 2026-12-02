@@ -776,16 +776,15 @@ body.light .nav { background: rgba(245, 248, 251, 0.74); }
   letter-spacing: 0;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  color: #051016;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
-  box-shadow: 0 0 28px rgba(54, 244, 181, 0.42);
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+  max-width: 100%;
+  object-fit: contain;
 }
+
+body.light .brand-logo { filter: brightness(0.42) contrast(1.15); }
 
 .nav-links a {
   color: var(--muted);
@@ -1757,8 +1756,9 @@ input:focus, textarea:focus, select:focus {
   border-top: 1px solid var(--line);
 }
 
-.footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); }
-.footer-brand-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #041114; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 0.82rem; font-weight: 1000; box-shadow: 0 0 14px rgba(54, 244, 181, 0.3); }
+.footer-brand { display: inline-flex; align-items: center; color: var(--text); }
+.footer-brand-logo { display: block; width: auto; height: 36px; max-width: 100%; object-fit: contain; }
+body.light .footer-brand-logo { filter: brightness(0.42) contrast(1.15); }
 
 .reveal {
   opacity: 0;
@@ -2422,7 +2422,10 @@ body.light .sis-mini-ring span {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-inline-end: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.14);
 }
 
 .hub-chat-message {
@@ -2450,6 +2453,8 @@ body.light .sis-mini-ring span {
 [dir="rtl"] .hub-chat-message.is-own { justify-self: start; }
 
 .hub-chat-message small { color: var(--accent); font-weight: 800; }
+
+.hub-message-time { display: block; color: var(--muted); font-size: 0.68rem; line-height: 1.4; }
 
 .hub-chat-meta {
   display: flex;
@@ -3013,6 +3018,9 @@ body.reading-mode .inc-panel {
   .brand {
     max-width: calc(100% - 112px);
   }
+
+  .brand-logo { height: 38px; }
+  .footer-brand-logo { height: 32px; }
 
   .nav-actions { width: 100%; margin-inline-start: 0; justify-content: center; flex-wrap: wrap; gap: 8px; }
   .hub-group-progress {

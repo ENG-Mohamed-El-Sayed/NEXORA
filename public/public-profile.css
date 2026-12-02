@@ -31,8 +31,8 @@ body {
 a { color: var(--accent-2); }
 .pub-nav { position: sticky; inset-block-start: 0; z-index: 5; border-block-end: 1px solid var(--line); background: rgba(3, 9, 14, 0.82); backdrop-filter: blur(10px); }
 .pub-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(880px, calc(100% - 28px)); min-height: 58px; margin-inline: auto; }
-.pub-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 950; letter-spacing: 0.08em; text-decoration: none; }
-.pub-brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: #041114; font-size: 1rem; background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3)); }
+.pub-brand { display: inline-flex; align-items: center; color: var(--text); text-decoration: none; }
+.pub-brand-logo { display: block; width: auto; height: 40px; max-width: 100%; object-fit: contain; }
 .pub-nav-label { color: var(--muted); font-size: 0.76rem; text-align: end; }
 .pub-wrap { width: min(880px, calc(100% - 28px)); margin: 22px auto 48px; }
 .pub-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 20px 60px rgba(0,0,0,.24); }
@@ -68,16 +68,22 @@ a { color: var(--accent-2); }
 .pub-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pub-group-head strong { font-size: 0.95rem; overflow-wrap: anywhere; }
 .pub-empty { margin: 0; padding: 12px 0; color: var(--muted); font-size: 0.88rem; }
+.pub-message-group-card { border-color: rgba(54,244,181,.28); }
+.pub-message-group { margin: 0 0 10px; color: var(--muted); font-size: 0.76rem; font-weight: 700; }
+.pub-message-list { display: grid; min-width: 0; padding-inline: 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.12); }
 .pub-message { padding-block: 10px; border-block-start: 1px solid var(--line); }
 .pub-message:first-child { border-block-start: 0; }
 .pub-message-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .pub-message-head strong { color: var(--accent-2); font-size: 0.84rem; overflow-wrap: anywhere; }
-.pub-message-head time { color: var(--muted); font-size: 0.74rem; }
 .pub-message p { margin: 3px 0 0; font-size: 0.88rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-.pub-message-group { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
+.pub-message-time { display: block; margin-block-start: 4px; color: var(--muted); font-size: 0.68rem; line-height: 1.4; }
 .pub-footer { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block-start: 30px; padding: 22px 0 8px; border-block-start: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
-.pub-footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); letter-spacing: 0.08em; }
-.pub-footer-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: #041114; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 0.82rem; font-weight: 1000; box-shadow: 0 0 14px rgba(54, 244, 181, 0.3); }
+.pub-footer-brand { display: inline-flex; align-items: center; color: var(--text); }
+.pub-footer-logo { display: block; width: auto; height: 30px; max-width: 100%; object-fit: contain; }
+
+@media (prefers-color-scheme: light) {
+  .pub-brand-logo, .pub-footer-logo { filter: brightness(0.42) contrast(1.15); }
+}
 [hidden] { display: none !important; }
 @media (min-width: 720px) {
   .pub-task-columns { grid-template-columns: 1fr 1fr; }
@@ -100,7 +106,7 @@ a { color: var(--accent-2); }
   .pub-item { padding: 12px; }
   .pub-item strong { font-size: 0.96rem; }
   .pub-item p, .pub-message p { font-size: 0.9rem; }
-  .pub-message-head time { font-size: 0.78rem; }
+  .pub-message-time { font-size: 0.74rem; }
   .pub-empty { font-size: 0.9rem; }
   .pub-footer { flex-direction: column; align-items: flex-start; gap: 8px; margin-block-start: 24px; padding-block-start: 18px; font-size: 0.78rem; line-height: 1.6; }
   .pub-wrap { padding-inline-end: env(safe-area-inset-right); padding-inline-start: env(safe-area-inset-left); }

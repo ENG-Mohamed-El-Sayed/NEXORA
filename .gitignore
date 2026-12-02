@@ -2,3 +2,14 @@
 .env.*
 !.env.example
 node_modules/
+
+# Vercel
+.vercel
+.vercel/
+
+# Local database dumps contain account data and password hashes.
+nexora_app.sql
+
+# Never commit private keys or certificates.
+*.pem
+*.key

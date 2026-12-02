@@ -65,6 +65,10 @@ function ttsUnavailable(res) {
   return res.status(200).json({ ok: false });
 }
 const publicDir = path.join(__dirname, "public");
+// Managed MySQL providers (PlanetScale, Aiven, Railway, ...) require TLS and
+// close idle connections aggressively, which is why the pool is tuned for a
+// serverless environment where each instance lives for a short time.
+const dbSslEnabled = /^(1|true|required|yes)$/i.test(String(process.env.DB_SSL || ""));
 const databasePool = mysql.createPool({
   host: process.env.DB_HOST || "127.0.0.1",
   port: Number(process.env.DB_PORT || 3306),
@@ -73,7 +77,11 @@ const databasePool = mysql.createPool({
   database: process.env.DB_NAME || "nexora_app",
   waitForConnections: true,
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
-  enableKeepAlive: true
+  maxIdle: Number(process.env.DB_MAX_IDLE || 2),
+  idleTimeout: Number(process.env.DB_IDLE_TIMEOUT_MS || 60_000),
+  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT_MS || 10_000),
+  enableKeepAlive: true,
+  ...(dbSslEnabled ? { ssl: { rejectUnauthorized: false } } : {})
 });
 let databaseStore = null;
 const passwordResetSecret = process.env.PASSWORD_RESET_SECRET || process.env.ASSISTANT_SESSION_SECRET || "";
@@ -96,7 +104,12 @@ const FACE_TEMPLATE_LIMIT = 4;
 const faceMatchThreshold = Math.min(0.45, Math.max(0.25, Number(process.env.FACE_MATCH_THRESHOLD || 0.38)));
 
 app.disable("x-powered-by");
-if (String(process.env.TRUST_PROXY || "").toLowerCase() === "true") {
+// Vercel terminates TLS at its edge and forwards the client IP through
+// `x-forwarded-for`, so Express must trust exactly one proxy hop there.
+// Players can only spoof that header when the app is exposed directly, so the
+// flag stays opt-in for non-Vercel deployments.
+const runningOnVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.NOW_REGION);
+if (runningOnVercel || String(process.env.TRUST_PROXY || "").toLowerCase() === "true") {
   app.set("trust proxy", 1);
 }
 
@@ -130,6 +143,21 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "32mb" }));
 app.use(express.static(publicDir));
 
+// Sensitive JSON must never be cached by browsers or shared proxies.
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  next();
+});
+
+// Serverless platforms do not run a long-lived "startup" phase, so the
+// database is initialised lazily on the first request and reused by every
+// warm invocation of this function instance. `npm start` still initialises
+// eagerly below for fail-fast local behaviour.
+app.use((req, res, next) => {
+  ensureDatabaseReady().then(() => next(), next);
+});
+
 const emptyHub = {
   groups: [],
   posts: [],
@@ -152,7 +180,11 @@ function parseDatabaseJson(value, fallback) {
 }
 
 async function initializeDatabase() {
-  await runDatabaseMigrations(databasePool, console);
+  // On serverless platforms run the DDL once with `npm run migrate` and set
+  // NEXORA_SKIP_MIGRATIONS=true, so cold starts only read the schema.
+  if (String(process.env.NEXORA_SKIP_MIGRATIONS || "").toLowerCase() !== "true") {
+    await runDatabaseMigrations(databasePool, console);
+  }
   const [accounts] = await databasePool.query("SELECT account_id, display_name, email, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at FROM accounts");
   const [states] = await databasePool.query("SELECT state_value FROM app_state WHERE state_key = 'shared_hub' LIMIT 1");
   const store = emptyStore();
@@ -192,6 +224,20 @@ async function initializeDatabase() {
   }
 }
 
+// One initialisation per function instance. On serverless cold starts the
+// promise is shared by all requests that arrive before the database is ready,
+// and a failed attempt is retried on the next request instead of being cached.
+let databaseReadyPromise = null;
+function ensureDatabaseReady() {
+  if (!databaseReadyPromise) {
+    databaseReadyPromise = initializeDatabase().catch((error) => {
+      databaseReadyPromise = null;
+      throw error;
+    });
+  }
+  return databaseReadyPromise;
+}
+
 function readStore() {
   if (!databaseStore) {
     const error = new Error("Database is not ready. Import nexora_app.sql and verify DB_* environment variables.");
@@ -201,11 +247,36 @@ function readStore() {
   return structuredClone(databaseStore);
 }
 
-async function persistStore(store) {
+function accountRowChanged(current, previous) {
+  if (!previous) return true;
+  return current.displayName !== previous.displayName
+    || (current.email || "") !== (previous.email || "")
+    || current.salt !== previous.salt
+    || current.passwordHash !== previous.passwordHash
+    || Boolean(current.isAdmin) !== Boolean(previous.isAdmin)
+    || (current.lastLoginAt || null) !== (previous.lastLoginAt || null)
+    || (current.lastSeenAt || null) !== (previous.lastSeenAt || null)
+    || (current.createdAt || null) !== (previous.createdAt || null)
+    || (current.updatedAt || null) !== (previous.updatedAt || null)
+    || JSON.stringify(current.data || {}) !== JSON.stringify(previous.data || {});
+}
+
+// Writing the whole store on every change is unsafe on serverless: two warm
+// instances would overwrite each other's changes with their stale snapshot.
+// Only rows that actually changed are persisted, which keeps concurrent
+// instances from reverting unrelated accounts.
+async function persistStore(store, previous = null) {
+  const changedAccountIds = Object.entries(store.accounts)
+    .filter(([accountId, account]) => accountRowChanged(account, previous?.accounts?.[accountId]))
+    .map(([accountId]) => accountId);
+  const hubChanged = !previous || JSON.stringify(store.sharedHub || {}) !== JSON.stringify(previous.sharedHub || {});
+  if (!changedAccountIds.length && !hubChanged) return;
+
   const connection = await databasePool.getConnection();
   try {
     await connection.beginTransaction();
-    for (const [accountId, account] of Object.entries(store.accounts)) {
+    for (const accountId of changedAccountIds) {
+      const account = store.accounts[accountId];
       await connection.query(
         `INSERT INTO accounts (account_id, display_name, email, salt, password_hash, account_data, is_admin, last_login_at, last_seen_at, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -213,11 +284,13 @@ async function persistStore(store) {
         [accountId, account.displayName, account.email || null, account.salt, account.passwordHash, JSON.stringify(account.data), account.isAdmin ? 1 : 0, account.lastLoginAt, account.lastSeenAt, account.createdAt, account.updatedAt]
       );
     }
-    await connection.query(
-      `INSERT INTO app_state (state_key, state_value, updated_at) VALUES ('shared_hub', ?, NOW(3))
-       ON DUPLICATE KEY UPDATE state_value = VALUES(state_value), updated_at = NOW(3)`,
-      [JSON.stringify(store.sharedHub)]
-    );
+    if (hubChanged) {
+      await connection.query(
+        `INSERT INTO app_state (state_key, state_value, updated_at) VALUES ('shared_hub', ?, NOW(3))
+         ON DUPLICATE KEY UPDATE state_value = VALUES(state_value), updated_at = NOW(3)`,
+        [JSON.stringify(store.sharedHub)]
+      );
+    }
     await connection.commit();
   } catch (error) {
     await connection.rollback();
@@ -228,8 +301,10 @@ async function persistStore(store) {
 }
 
 function writeStore(store) {
-  databaseStore = normalizeStore(store);
-  return persistStore(databaseStore);
+  const normalized = normalizeStore(store);
+  const previous = databaseStore;
+  databaseStore = normalized;
+  return persistStore(normalized, previous);
 }
 
 function accountIdFromName(displayName) {
@@ -3034,6 +3109,10 @@ app.get("/u/:token", publicNoStore, asyncHandler(async (req, res) => {
   res.sendFile(path.join(publicDir, "public-profile.html"), { cacheControl: false });
 }));
 
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true });
+});
+
 app.use("/api", (req, res) => {
   res.status(404).json({ message: `API endpoint not found: ${req.method} ${req.originalUrl}` });
 });
@@ -3053,7 +3132,7 @@ app.get("*", (req, res) => {
 });
 
 if (require.main === module) {
-  initializeDatabase()
+  ensureDatabaseReady()
     .then(() => app.listen(PORT, () => {
       console.log(`NEXORA is running locally at http://localhost:${PORT}`);
     }))

@@ -14,7 +14,45 @@ Open `http://localhost:3000`.
 
 `npm run migrate` applies the idempotent database migrations, including account
 sessions, encrypted face profiles, password-reset tokens, and the email column/index.
-The server also runs the same migrations at startup.
+The server also runs the same migrations lazily on the first request (so it works
+on serverless platforms). Migrations only add missing tables/columns/indexes; they
+never delete or overwrite existing accounts.
+
+## Deploy to Vercel
+
+Vercel runs the Express app through a serverless function (`api/index.js`), so
+**the database must be a managed MySQL/MariaDB instance that Vercel can reach over
+the internet**. `127.0.0.1` / `localhost` only works on your own machine.
+
+1. Create or use a managed MySQL 8 / MariaDB database (PlanetScale, Aiven,
+   Railway, TiDB Cloud, cPanel, a VPS, ...) and import your existing data.
+2. Run the migrations once from your machine against that database:
+   set `DB_*` in `.env`, then run `npm run migrate`.
+3. Push the repository to GitHub and import it in Vercel (or run `vercel`).
+4. Add these Environment Variables in **Vercel → Settings → Environment Variables**:
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - `DB_SSL=true` if the provider requires TLS
+   - `NEXORA_SKIP_MIGRATIONS=true` after step 2 (cold starts then skip DDL)
+   - `ASSISTANT_SESSION_SECRET`, `PASSWORD_RESET_SECRET`, `PUBLIC_TOKEN_SECRET`,
+     `WEBAUTHN_CHALLENGE_SECRET`, `FACE_BIOMETRIC_SECRET` (each one unique)
+   - `GEMINI_API_KEY`, `GEMINI_API_KEY_QUIZ`, `GEMINI_VOICE_API_KEY`
+   - `ELEVENLABS_API_KEY`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`
+   - `WEBAUTHN_RP_ID=your-project.vercel.app` (hostname only, no `https://`)
+   - `WEBAUTHN_ORIGIN=https://your-project.vercel.app`
+   - `PUBLIC_PROFILE_ORIGIN=https://your-project.vercel.app`
+5. Redeploy and check `GET /api/health` returns `{"ok":true}`.
+
+> **Vercel request-size limit:** serverless functions accept roughly 4.5 MB per
+> request. The 20 MB PDF/image attachments (and large face scans) only work on a
+> normal Node host/VPS. On Vercel, keep attachments small or move uploads to
+> object storage.
+
+Run `npm run preflight:prod` after copying the production values into `.env` (or
+exporting them) to catch missing secrets, placeholder values, reused secrets, and
+a leftover localhost database/origin before deploying.
+
+`.env` is gitignored and excluded by `.vercelignore`, and `api/` only exports the
+Express app, so database credentials and API keys are never sent to the browser.
 
 ## Camera face sign-in
 
@@ -59,7 +97,8 @@ management, session revocation, and Student Hub ownership enforcement.
 
 ## Notes
 
-- Before the first start, import `nexora_app.sql` into MySQL. It creates the `nexora_app` schema with the existing accounts and their data, including assistant chats, voice conversations, points, progress, and shared Student Hub data.
+- Before the first start, import your existing database dump into MySQL. `nexora_app.sql` (a local dump with real accounts) is intentionally gitignored and excluded from Vercel uploads.
+- Passwords are accepted with a minimum of 4 characters (letters/numbers only), per product requirement. Prefer longer passwords for the admin account.
 - Copy `.env.example` to `.env` and set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. The app reads and writes MySQL only.
 - Password recovery uses a six-digit OTP sent by SMTP. To send through Gmail, add `SMTP_USER`, a Gmail App Password as `SMTP_PASSWORD`, `MAIL_FROM`, and `PASSWORD_RESET_SECRET` to `.env`. Never use a normal Gmail password.
 - The Personal Assistant uses the Gemini API. Copy the key into `GEMINI_API_KEY` in the root `.env` file; the server loads it on startup. Never place the key in frontend code or commit it to Git.

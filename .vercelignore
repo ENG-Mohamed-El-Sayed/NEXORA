@@ -1,0 +1,20 @@
+# Never upload secrets or local-only files to Vercel.
+.env
+.env.*
+!.env.example
+
+# Local database dumps / seeds contain account data and password hashes.
+nexora_app.sql
+migrations/
+
+# Not needed at runtime.
+.git/
+.github/
+.vscode/
+.agents/
+.codex/
+data/
+pdf/
+test/
+desktop.ini
+*.log

@@ -176,18 +176,25 @@
       if (group.messagesShared !== true) return;
       var messages = group.messages || [];
       if (!messages.length) return;
-      var block = make("article", "pub-item");
+      var block = make("article", "pub-item pub-message-group-card");
       block.appendChild(make("p", "pub-message-group", group.name || c.fallbackName));
+      var list = make("div", "pub-message-list");
       messages.forEach(function (message) {
         var row = make("div", "pub-message");
         var head = make("div", "pub-message-head");
         head.appendChild(make("strong", "", message.author || c.fallbackName));
-        var timestamp = String(message.timestamp || "").trim();
-        if (timestamp) head.appendChild(make("time", "", formatDate(timestamp)));
         row.appendChild(head);
         row.appendChild(make("p", "", message.body || ""));
-        block.appendChild(row);
+        var timestamp = String(message.timestamp || "").trim();
+        var label = formatDate(timestamp);
+        if (label) {
+          var time = make("time", "pub-message-time", label);
+          if (!isNaN(new Date(timestamp).getTime())) time.setAttribute("datetime", timestamp);
+          row.appendChild(time);
+        }
+        list.appendChild(row);
       });
+      block.appendChild(list);
       target.appendChild(block);
     });
   }

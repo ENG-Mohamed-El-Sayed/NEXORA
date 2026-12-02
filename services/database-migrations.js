@@ -1,11 +1,9 @@
 const crypto = require("crypto");
 
-const WEBAUTHN_SCHEMA = [
-  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email VARCHAR(254) NULL AFTER display_name`,
-  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER updated_at`,
-  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_encrypted VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER public_token_hash`,
-  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_created_at DATETIME(3) NULL AFTER public_token_encrypted`,
-  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS public_token_revoked_at DATETIME(3) NULL AFTER public_token_created_at`,
+// Tables are created first (idempotent on both MariaDB and MySQL 8).
+// Column additions are handled separately below, because `ADD COLUMN IF NOT EXISTS`
+// is MariaDB-only syntax and breaks on MySQL 8 / PlanetScale / managed MySQL.
+const CREATE_TABLE_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS password_reset_tokens (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     account_id VARCHAR(48) NOT NULL,
@@ -79,13 +77,46 @@ const WEBAUTHN_SCHEMA = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
 ];
 
-async function ensureUniqueEmailIndex(pool, logger = console) {
-  const [indexes] = await pool.query(
-    `SELECT INDEX_NAME FROM information_schema.statistics
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND INDEX_NAME = 'uniq_accounts_email'
-     LIMIT 1`
+const ADD_COLUMN_STATEMENTS = [
+  { table: "accounts", column: "email", definition: "VARCHAR(254) NULL AFTER `display_name`" },
+  {
+    table: "accounts",
+    column: "public_token_hash",
+    definition: "CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER `updated_at`"
+  },
+  {
+    table: "accounts",
+    column: "public_token_encrypted",
+    definition: "VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL AFTER `public_token_hash`"
+  },
+  { table: "accounts", column: "public_token_created_at", definition: "DATETIME(3) NULL AFTER `public_token_encrypted`" },
+  { table: "accounts", column: "public_token_revoked_at", definition: "DATETIME(3) NULL AFTER `public_token_created_at`" }
+];
+
+async function columnExists(pool, table, column) {
+  const [rows] = await pool.query(
+    `SELECT 1 FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?
+     LIMIT 1`,
+    [table, column]
   );
-  if (indexes.length) return { added: false, reason: "already-present" };
+  return rows.length > 0;
+}
+
+async function indexExists(pool, table, index) {
+  const [rows] = await pool.query(
+    `SELECT 1 FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
+     LIMIT 1`,
+    [table, index]
+  );
+  return rows.length > 0;
+}
+
+async function ensureUniqueEmailIndex(pool, logger = console) {
+  if (await indexExists(pool, "accounts", "uniq_accounts_email")) {
+    return { added: false, reason: "already-present" };
+  }
 
   const [duplicates] = await pool.query(
     `SELECT email FROM accounts
@@ -102,12 +133,16 @@ async function ensureUniqueEmailIndex(pool, logger = console) {
 }
 
 async function ensurePublicTokenIndex(pool, logger = console) {
-  const [indexes] = await pool.query(
-    `SELECT INDEX_NAME FROM information_schema.statistics
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND INDEX_NAME = 'uniq_accounts_public_token_hash'
-     LIMIT 1`
-  );
-  if (indexes.length) return { added: false, reason: "already-present" };
+  if (await indexExists(pool, "accounts", "uniq_accounts_public_token_hash")) {
+    return { added: false, reason: "already-present" };
+  }
+
+  // On a fresh or fully migrated database the column always exists, but guard
+  // anyway so a partial migration gives a clear warning instead of a hard crash.
+  if (!(await columnExists(pool, "accounts", "public_token_hash"))) {
+    logger.warn("Skipped the unique accounts.public_token_hash index because the column is missing.");
+    return { added: false, reason: "missing-column" };
+  }
 
   const [duplicates] = await pool.query(
     `SELECT public_token_hash FROM accounts
@@ -129,9 +164,15 @@ async function runDatabaseMigrations(pool, logger = console) {
     throw new Error("The accounts table does not exist. Import nexora_app.sql before running NEXORA.");
   }
 
-  for (const statement of WEBAUTHN_SCHEMA) {
+  for (const statement of CREATE_TABLE_STATEMENTS) {
     await pool.query(statement);
   }
+
+  for (const { table, column, definition } of ADD_COLUMN_STATEMENTS) {
+    if (await columnExists(pool, table, column)) continue;
+    await pool.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
+  }
+
   const emailIndex = await ensureUniqueEmailIndex(pool, logger);
   const publicTokenIndex = await ensurePublicTokenIndex(pool, logger);
   return { emailIndex, publicTokenIndex };

@@ -2990,6 +2990,22 @@ function hubDurationLabel(seconds) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function hubMessageTimeMarkup(message) {
+  const raw = String(message.createdAt || message.timestamp || "").trim();
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return "";
+  let label;
+  try {
+    label = new Intl.DateTimeFormat(state.lang === "ar" ? "ar-EG" : "en-GB", {
+      year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    }).format(date);
+  } catch (error) {
+    label = raw.slice(0, 40);
+  }
+  return `<time class="hub-message-time" datetime="${escapeHtml(raw)}">${escapeHtml(label)}</time>`;
+}
+
 function hubChatMessageMarkup(group, message) {
   const own = hubIsOwnMessage(message);
   const quote = message.replyTo
@@ -3006,6 +3022,7 @@ function hubChatMessageMarkup(group, message) {
         <button class="hub-message-reply" type="button" data-hub-reply-group="${escapeHtml(group.id)}" data-hub-reply-message="${escapeHtml(message.id)}" aria-label="${t("replyToMessage")}" title="${t("replyToMessage")}">↩</button>
       </div>
       ${quote}${content}
+      ${hubMessageTimeMarkup(message)}
     </div>
   `;
 }
